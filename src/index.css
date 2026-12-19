@@ -4,11 +4,11 @@
   --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-display: "Outfit", "Syne", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
-  --color-studio: #F6F5F2;
-  --color-studio-card: #FFFFFF;
+  --color-studio: #f6f6f6;
+  --color-studio-card: #ffffff;
   --color-ink: #111111;
-  --color-ink-muted: #6B6A66;
-  --color-accent-red: #D92D20;
+  --color-ink-muted: #6b6b6b;
+  --color-accent-red: #d92d20;
 }
 
 @layer base {
@@ -16,7 +16,7 @@
   body,
   #root {
     height: 100%;
-    background-color: #F6F5F2;
+    background-color: #f6f6f6;
     color: #111111;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -24,17 +24,17 @@
   }
 }
 
-/* Architectural light-studio subtle radial ambient falloff */
+/* Crisp architectural light-studio backdrop (#ffffff hotspot to #f6f6f6 field) */
 .studio-canvas-bg {
   background:
-    radial-gradient(65% 55% at 50% 45%, #FFFFFF 0%, #F7F6F3 58%, #EFEDE8 100%);
+    radial-gradient(65% 55% at 50% 45%, #ffffff 0%, #f6f6f6 62%, #eeeeee 100%);
 }
 
-/* Subtle fine architectural grid overlay */
+/* Subtle architectural grid lines */
 .studio-hairline-grid {
   background-image:
-    linear-gradient(to right, rgba(17, 17, 17, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(17, 17, 17, 0.025) 1px, transparent 1px);
+    linear-gradient(to right, rgba(17, 17, 17, 0.024) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 17, 0.024) 1px, transparent 1px);
   background-size: 96px 96px;
 }
 

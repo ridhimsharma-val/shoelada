@@ -301,6 +301,9 @@ export function SneakerStage() {
                   src={shoe.image}
                   alt={`${shoe.modelName} — ${shoe.colorway} side profile`}
                   draggable={false}
+                  onError={(e) => {
+                    e.currentTarget.src = shoe.fallbackSvg;
+                  }}
                   className="w-full h-full object-contain no-select-drag drop-shadow-[0_14px_22px_rgba(17,17,17,0.08)]"
                 />
               </div>

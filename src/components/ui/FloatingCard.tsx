@@ -23,7 +23,7 @@ export function FloatingCard({
   const [justAdded, setJustAdded] = useState(false);
 
   const selectedEu = resolveEuForSneaker(sneaker, selectedSize.eu);
-  const isWishlisted = Boolean(wishlist[sneaker.id]);
+  const isWishlisted = wishlist.includes(sneaker.id);
 
   const handleAdd = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -50,6 +50,9 @@ export function FloatingCard({
           <img
             src={sneaker.image}
             alt={sneaker.modelName}
+            onError={(e) => {
+              e.currentTarget.src = sneaker.fallbackSvg;
+            }}
             className="w-full h-full object-contain no-select-drag"
             draggable={false}
           />

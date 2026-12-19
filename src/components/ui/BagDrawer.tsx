@@ -85,6 +85,9 @@ export function BagDrawer() {
                       <img
                         src={item.sneaker.image}
                         alt={item.sneaker.modelName}
+                        onError={(e) => {
+                          e.currentTarget.src = item.sneaker.fallbackSvg;
+                        }}
                         className="w-full h-full object-contain"
                       />
                     </div>

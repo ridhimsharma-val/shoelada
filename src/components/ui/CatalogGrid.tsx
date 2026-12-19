@@ -49,7 +49,7 @@ export function CatalogGrid() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {SNEAKERS.map((shoe, idx) => {
           const isCurrent = idx === activeIndex;
-          const isWishlisted = Boolean(wishlist[shoe.id]);
+          const isWishlisted = wishlist.includes(shoe.id);
           const isAdded = addedId === shoe.id;
 
           return (
@@ -104,6 +104,9 @@ export function CatalogGrid() {
                 <img
                   src={shoe.image}
                   alt={shoe.modelName}
+                  onError={(e) => {
+                    e.currentTarget.src = shoe.fallbackSvg;
+                  }}
                   className="relative z-10 w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
                 />
               </div>

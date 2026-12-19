@@ -27,7 +27,7 @@ export function BottomBar() {
   const resolvedEu = resolveEuForSneaker(sneaker, selectedSize.eu);
   const activeSize =
     sneaker.sizes.find((s) => s.eu === resolvedEu) ?? sneaker.sizes[0];
-  const isWishlisted = Boolean(wishlist[sneaker.id]);
+  const isWishlisted = wishlist.includes(sneaker.id);
 
   const handleSheetAdd = () => {
     addToBag(sneaker, activeSize.eu);
@@ -246,6 +246,9 @@ export function BottomBar() {
                   <img
                     src={sneaker.image}
                     alt={sneaker.modelName}
+                    onError={(e) => {
+                      e.currentTarget.src = sneaker.fallbackSvg;
+                    }}
                     className="relative z-10 w-full h-full object-contain"
                   />
                 </div>

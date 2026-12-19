@@ -16,6 +16,7 @@ export interface Sneaker {
   price: number;
   description: string;
   image: string;
+  fallbackSvg: string;
   swatch: string;
   specs: {
     origin: string;
@@ -27,6 +28,24 @@ export interface Sneaker {
   sizes: SizeOption[];
 }
 
+function makeFallbackSvg(
+  primary: string,
+  secondary: string,
+  sole: string,
+  isHighTop = false
+): string {
+  const collarPath = isHighTop
+    ? 'M64 132 L78 52 L145 78 L215 112 L338 148 C362 156 368 176 364 190 L58 190 Z'
+    : 'M62 146 L78 106 L142 114 L208 110 L338 148 C362 156 368 176 364 190 L58 190 Z';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 220" fill="none">
+    <path d="${collarPath}" fill="${primary}" stroke="#111111" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M56 188 L368 188 C370 198 362 206 346 206 L64 206 C56 206 54 196 56 188 Z" fill="${sole}" stroke="#111111" stroke-width="2"/>
+    <path d="M160 120 L218 145 M172 114 L232 139" stroke="${secondary}" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="96" cy="142" r="10" fill="${secondary}" opacity="0.85"/>
+  </svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
 export const STANDARD_SIZES: SizeOption[] = [
   { eu: 38, us: 5.5, uk: 5, cm: 23.5 },
   { eu: 39, us: 6.5, uk: 5.5, cm: 24.5 },
@@ -36,6 +55,7 @@ export const STANDARD_SIZES: SizeOption[] = [
   { eu: 43, us: 10, uk: 9, cm: 27.0 },
   { eu: 44, us: 11, uk: 10, cm: 27.5 },
   { eu: 45, us: 12, uk: 11, cm: 28.5 },
+  { eu: 46, us: 13, uk: 12, cm: 29.0 },
 ];
 
 export const SNEAKERS: Sneaker[] = [
@@ -44,20 +64,21 @@ export const SNEAKERS: Sneaker[] = [
     number: '01',
     wordmark: 'LUXE',
     modelName: 'Luxe Low',
-    sku: 'SLD-01-LUX',
-    colorway: 'Chalk Calfskin / Bone',
-    sizeRange: 'EU 38–45',
-    price: 420,
+    sku: 'SKU 04',
+    colorway: 'Ivory / Gold',
+    sizeRange: 'EU 38–46',
+    price: 220,
     description:
-      'Hand-lasted in Marche from full-grain Tuscan calfskin with a Blake-stitched Margom cupsole.',
+      'A minimal Italian leather low-top, hand-finished with a stitched cupsole and gold accents.',
     image: '/sneakers/luxe.png',
-    swatch: '#E7E1D6',
+    fallbackSvg: makeFallbackSvg('#F3EFE6', '#C9A45C', '#EAE4D7'),
+    swatch: '#D8BE82',
     specs: {
       origin: 'Civitanova Marche, Italy',
-      upper: '1.4 mm Full-Grain Tuscan Calfskin',
-      sole: 'Stitched Bone Natural Rubber Cupsole',
+      upper: 'Full-Grain Ivory Calfskin + Brushed Gold Heel Tab',
+      sole: 'Stitched Ivory Natural Rubber Cupsole',
       construction: '360° Blake Sidewall Stitch + Calfskin Lining',
-      weight: '385 g (US 9)',
+      weight: '380 g (US 9)',
     },
     sizes: STANDARD_SIZES,
   },
@@ -66,74 +87,68 @@ export const SNEAKERS: Sneaker[] = [
     number: '02',
     wordmark: 'COURT',
     modelName: 'Court High',
-    sku: 'SLD-02-CRT',
-    colorway: 'Optic Ivory / Obsidian',
-    sizeRange: 'EU 38–46',
-    price: 365,
+    sku: 'SKU 01',
+    colorway: 'Varsity Red / Black',
+    sizeRange: 'EU 39–46',
+    price: 185,
     description:
-      'Architectural 1980s court proportion in matte nappa leather with an obsidian suede heel tab.',
+      'A tumbled leather high-top with a padded ankle collar and a pivot-point cupsole.',
     image: '/sneakers/court.png',
-    swatch: '#1F1F1F',
+    fallbackSvg: makeFallbackSvg('#1C1C1C', '#C81E2B', '#F4F1EA', true),
+    swatch: '#C81E2B',
     specs: {
       origin: 'Porto, Portugal',
-      upper: 'Matte Drum-Dyed Nappa & Suede Collar',
-      sole: 'Vintage Ivory Herringbone Cupsole',
-      construction: 'Reinforced Toe-Box Last + Cork Footbed',
-      weight: '398 g (US 9)',
+      upper: 'Tumbled Varsity Red & Matte Black Leather',
+      sole: 'Pivot-Point Stitched Rubber Cupsole',
+      construction: 'Padded High-Top Collar + Reinforced Toe Box',
+      weight: '430 g (US 9)',
     },
-    sizes: [
-      ...STANDARD_SIZES,
-      { eu: 46, us: 13, uk: 12, cm: 29.0 },
-    ],
+    sizes: STANDARD_SIZES.slice(1),
   },
   {
     id: 'suede',
     number: '03',
     wordmark: 'SUEDE',
     modelName: 'Suede Classic',
-    sku: 'SLD-03-SDE',
-    colorway: 'Sandstone Nubuck / Gum',
-    sizeRange: 'EU 37–45',
-    price: 385,
+    sku: 'SKU 02',
+    colorway: 'Forest / Gum',
+    sizeRange: 'EU 38–45',
+    price: 150,
     description:
-      'Supple water-repellent sandstone suede paired with a raw-edge tongue and honey-gum tread.',
+      'A low-profile terrace sneaker in velvet nubuck suede with leather caps and twin stripes.',
     image: '/sneakers/suede.png',
-    swatch: '#C5B096',
+    fallbackSvg: makeFallbackSvg('#1F4633', '#F2EDE2', '#BD8A52'),
+    swatch: '#1F4633',
     specs: {
       origin: 'Civitanova Marche, Italy',
-      upper: 'Charles F. Stead Sandstone Suede',
-      sole: 'Natural Honey Crepe-Textured Gum Rubber',
-      construction: 'Strobel Flex Last + Vegetable-Tanned Collar',
-      weight: '360 g (US 9)',
+      upper: 'Forest Velvet Nubuck Suede & Leather T-Toe Cap',
+      sole: 'Low-Profile Natural Honey-Gum Terrace Sole',
+      construction: 'Strobel Flex Last + Twin Leather Side Stripes',
+      weight: '355 g (US 9)',
     },
-    sizes: [
-      { eu: 37, us: 5, uk: 4, cm: 23.0 },
-      ...STANDARD_SIZES,
-    ],
+    sizes: STANDARD_SIZES.slice(0, -1),
   },
   {
     id: 'racer',
     number: '04',
     wordmark: 'RACER',
     modelName: 'Racer Carbon',
-    sku: 'SLD-04-RCR',
-    colorway: 'Graphite Ripstop / Bone',
+    sku: 'SKU 03',
+    colorway: 'Plasma / Violet',
     sizeRange: 'EU 39–46',
-    price: 450,
+    price: 250,
     description:
-      'Engineered graphite ripstop and slate nubuck layered atop a beveled dual-density bone midsole.',
+      'A featherlight race shoe with a full carbon plate in a high-rebound foam stack.',
     image: '/sneakers/racer.png',
-    swatch: '#3B3D42',
+    fallbackSvg: makeFallbackSvg('#6D28D9', '#111111', '#F5F3FF'),
+    swatch: '#6D28D9',
     specs: {
       origin: 'Montebelluna, Italy',
-      upper: 'Japanese Ballistic Ripstop & Slate Nubuck',
-      sole: 'Dual-Density EVA Wedge + Carbon Tread',
-      construction: 'Seamless Thermowelded Quarter + Speed Lace',
-      weight: '310 g (US 9)',
+      upper: 'Translucent Plasma Violet Technical Monomesh',
+      sole: 'High-Rebound Nitrogen Foam + Full Carbon Plate',
+      construction: 'Seamless Featherweight Race Last',
+      weight: '215 g (US 9)',
     },
-    sizes: [
-      ...STANDARD_SIZES.slice(1),
-      { eu: 46, us: 13, uk: 12, cm: 29.0 },
-    ],
+    sizes: STANDARD_SIZES.slice(1),
   },
 ];

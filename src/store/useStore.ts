@@ -4,8 +4,8 @@ import { SNEAKERS, type SizeOption, type Sneaker } from '../data/sneakers';
 export interface BagItem {
   key: string;
   sneaker: Sneaker;
-  euSize: number;
   quantity: number;
+  euSize: number;
 }
 
 export type ViewMode = 'stage' | 'grid';
@@ -14,42 +14,44 @@ const DEFAULT_SIZE: SizeOption = { eu: 42, us: 9, uk: 8, cm: 26.0 };
 
 interface ShoeladaStore {
   activeIndex: number;
+  bag: BagItem[];
+  wishlist: string[];
   viewMode: ViewMode;
   selectedSize: SizeOption;
-  bag: BagItem[];
-  wishlist: Record<string, boolean>;
-  isSizeModalOpen: boolean;
   isBagOpen: boolean;
+  isSizeModalOpen: boolean;
   isShopOpen: boolean;
   isMenuOpen: boolean;
   isSearchOpen: boolean;
 
   setActiveIndex: (index: number) => void;
-  prevSneaker: () => void;
   nextSneaker: () => void;
+  prevSneaker: () => void;
+  addToBag: (sneaker: Sneaker, euSize?: number) => void;
+  removeFromBag: (keyOrId: string) => void;
+  updateBagQty: (key: string, delta: number) => void;
+  toggleWishlist: (id: string) => void;
   setViewMode: (mode: ViewMode) => void;
   toggleViewMode: () => void;
-  setSelectedSize: (size: SizeOption) => void;
-  toggleWishlist: (id: Sneaker['id']) => void;
-  addToBag: (sneaker: Sneaker, euSize: number) => void;
-  updateBagQty: (key: string, delta: number) => void;
-  removeFromBag: (key: string) => void;
-  setSizeModalOpen: (open: boolean) => void;
+  toggleBag: () => void;
+  toggleSizeModal: () => void;
   setBagOpen: (open: boolean) => void;
+  setSizeModalOpen: (open: boolean) => void;
   setShopOpen: (open: boolean) => void;
   setMenuOpen: (open: boolean) => void;
   setSearchOpen: (open: boolean) => void;
+  setSelectedSize: (size: SizeOption) => void;
   closeAllOverlays: () => void;
 }
 
-export const useStore = create<ShoeladaStore>((set) => ({
+export const useStore = create<ShoeladaStore>((set, get) => ({
   activeIndex: 0,
+  bag: [],
+  wishlist: [],
   viewMode: 'stage',
   selectedSize: DEFAULT_SIZE,
-  bag: [],
-  wishlist: {},
-  isSizeModalOpen: false,
   isBagOpen: false,
+  isSizeModalOpen: false,
   isShopOpen: false,
   isMenuOpen: false,
   isSearchOpen: false,
@@ -59,38 +61,23 @@ export const useStore = create<ShoeladaStore>((set) => ({
       activeIndex: Math.max(0, Math.min(SNEAKERS.length - 1, index)),
     }),
 
-  prevSneaker: () =>
-    set((state) => ({
-      viewMode: 'stage',
-      activeIndex: Math.max(0, state.activeIndex - 1),
-    })),
-
   nextSneaker: () =>
     set((state) => ({
       viewMode: 'stage',
       activeIndex: Math.min(SNEAKERS.length - 1, state.activeIndex + 1),
     })),
 
-  setViewMode: (viewMode) => set({ viewMode }),
-
-  toggleViewMode: () =>
+  prevSneaker: () =>
     set((state) => ({
-      viewMode: state.viewMode === 'stage' ? 'grid' : 'stage',
-    })),
-
-  setSelectedSize: (selectedSize) => set({ selectedSize }),
-
-  toggleWishlist: (id) =>
-    set((state) => ({
-      wishlist: {
-        ...state.wishlist,
-        [id]: !state.wishlist[id],
-      },
+      viewMode: 'stage',
+      activeIndex: Math.max(0, state.activeIndex - 1),
     })),
 
   addToBag: (sneaker, euSize) =>
     set((state) => {
-      const key = `${sneaker.id}-eu-${euSize}`;
+      const resolvedEu =
+        euSize ?? resolveEuForSneaker(sneaker, get().selectedSize.eu);
+      const key = `${sneaker.id}-eu-${resolvedEu}`;
       const existing = state.bag.find((item) => item.key === key);
       if (existing) {
         return {
@@ -100,9 +87,16 @@ export const useStore = create<ShoeladaStore>((set) => ({
         };
       }
       return {
-        bag: [...state.bag, { key, sneaker, euSize, quantity: 1 }],
+        bag: [...state.bag, { key, sneaker, euSize: resolvedEu, quantity: 1 }],
       };
     }),
+
+  removeFromBag: (keyOrId) =>
+    set((state) => ({
+      bag: state.bag.filter(
+        (item) => item.key !== keyOrId && item.sneaker.id !== keyOrId
+      ),
+    })),
 
   updateBagQty: (key, delta) =>
     set((state) => ({
@@ -113,21 +107,39 @@ export const useStore = create<ShoeladaStore>((set) => ({
         .filter((item) => item.quantity > 0),
     })),
 
-  removeFromBag: (key) =>
+  toggleWishlist: (id) =>
+    set((state) => {
+      const exists = state.wishlist.includes(id);
+      return {
+        wishlist: exists
+          ? state.wishlist.filter((item) => item !== id)
+          : [...state.wishlist, id],
+      };
+    }),
+
+  setViewMode: (viewMode) => set({ viewMode }),
+
+  toggleViewMode: () =>
     set((state) => ({
-      bag: state.bag.filter((item) => item.key !== key),
+      viewMode: state.viewMode === 'stage' ? 'grid' : 'stage',
     })),
 
-  setSizeModalOpen: (isSizeModalOpen) => set({ isSizeModalOpen }),
+  toggleBag: () => set((state) => ({ isBagOpen: !state.isBagOpen })),
+
+  toggleSizeModal: () =>
+    set((state) => ({ isSizeModalOpen: !state.isSizeModalOpen })),
+
   setBagOpen: (isBagOpen) => set({ isBagOpen }),
+  setSizeModalOpen: (isSizeModalOpen) => set({ isSizeModalOpen }),
   setShopOpen: (isShopOpen) => set({ isShopOpen }),
   setMenuOpen: (isMenuOpen) => set({ isMenuOpen }),
   setSearchOpen: (isSearchOpen) => set({ isSearchOpen }),
+  setSelectedSize: (selectedSize) => set({ selectedSize }),
 
   closeAllOverlays: () =>
     set({
-      isSizeModalOpen: false,
       isBagOpen: false,
+      isSizeModalOpen: false,
       isShopOpen: false,
       isMenuOpen: false,
       isSearchOpen: false,

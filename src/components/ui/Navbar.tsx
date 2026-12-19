@@ -22,7 +22,7 @@ export function Navbar() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const bagCount = bag.reduce((sum, item) => sum + item.quantity, 0);
-  const wishlistCount = Object.values(wishlist).filter(Boolean).length;
+  const wishlistCount = wishlist.length;
 
   useEffect(() => {
     if (isSearchOpen) {
