@@ -21,7 +21,7 @@ export function SoleRuler() {
   return (
     <div
       aria-label={`Precision sole ruler from 0 to 25 centimeters, calibrated at ${calibratedLabel}`}
-      className="w-full select-none pointer-events-none"
+      className="relative z-20 w-full max-w-[680px] xl:max-w-[740px] mx-auto -mt-3 sm:-mt-5 xl:-mt-6 select-none pointer-events-none"
     >
       <div className="w-[87.14%] mx-auto relative pt-0.5">
         {/* Horizontal SVG ruler with 1cm/mm ticks in #d4d4d4 */}
@@ -30,7 +30,6 @@ export function SoleRuler() {
           preserveAspectRatio="none"
           className="w-full h-[20px] sm:h-[22px] overflow-visible block"
         >
-          {/* Baseline */}
           <line
             x1="0"
             y1="1"

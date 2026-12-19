@@ -23,8 +23,10 @@ interface ShoeladaStore {
   isShopOpen: boolean;
   isMenuOpen: boolean;
   isSearchOpen: boolean;
+  dragDeltaX: number;
 
   setActiveIndex: (index: number) => void;
+  setDragDeltaX: (dx: number) => void;
   nextSneaker: () => void;
   prevSneaker: () => void;
   addToBag: (sneaker: Sneaker, euSize?: number) => void;
@@ -55,11 +57,14 @@ export const useStore = create<ShoeladaStore>((set, get) => ({
   isShopOpen: false,
   isMenuOpen: false,
   isSearchOpen: false,
+  dragDeltaX: 0,
 
   setActiveIndex: (index) =>
     set({
       activeIndex: Math.max(0, Math.min(SNEAKERS.length - 1, index)),
     }),
+
+  setDragDeltaX: (dragDeltaX) => set({ dragDeltaX }),
 
   nextSneaker: () =>
     set((state) => ({

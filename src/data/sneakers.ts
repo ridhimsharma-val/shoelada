@@ -8,6 +8,7 @@ export interface SizeOption {
 export interface Sneaker {
   id: 'luxe' | 'court' | 'suede' | 'racer';
   number: string;
+  bigWord: string;
   wordmark: string;
   modelName: string;
   sku: string;
@@ -62,6 +63,7 @@ export const SNEAKERS: Sneaker[] = [
   {
     id: 'luxe',
     number: '01',
+    bigWord: 'LUXE',
     wordmark: 'LUXE',
     modelName: 'Luxe Low',
     sku: 'SKU 04',
@@ -85,6 +87,7 @@ export const SNEAKERS: Sneaker[] = [
   {
     id: 'court',
     number: '02',
+    bigWord: 'COURT',
     wordmark: 'COURT',
     modelName: 'Court High',
     sku: 'SKU 01',
@@ -108,6 +111,7 @@ export const SNEAKERS: Sneaker[] = [
   {
     id: 'suede',
     number: '03',
+    bigWord: 'SUEDE',
     wordmark: 'SUEDE',
     modelName: 'Suede Classic',
     sku: 'SKU 02',
@@ -131,6 +135,7 @@ export const SNEAKERS: Sneaker[] = [
   {
     id: 'racer',
     number: '04',
+    bigWord: 'RACER',
     wordmark: 'RACER',
     modelName: 'Racer Carbon',
     sku: 'SKU 03',
