@@ -1,0 +1,152 @@
+import { ArrowUpRight, Check, Heart } from 'lucide-react';
+import { useState } from 'react';
+import type { Sneaker } from '../data/sneakers';
+
+interface GridCatalogViewProps {
+  sneakers: Sneaker[];
+  activeIndex: number;
+  selectedEu: number;
+  wishlist: Record<string, boolean>;
+  onToggleWishlist: (id: Sneaker['id']) => void;
+  onSelectSneaker: (index: number) => void;
+  onAddToBag: (sneaker: Sneaker, euSize: number) => void;
+}
+
+export function GridCatalogView({
+  sneakers,
+  activeIndex,
+  selectedEu,
+  wishlist,
+  onToggleWishlist,
+  onSelectSneaker,
+  onAddToBag,
+}: GridCatalogViewProps) {
+  const [addedId, setAddedId] = useState<string | null>(null);
+
+  const handleQuickAdd = (e: React.MouseEvent, sneaker: Sneaker) => {
+    e.stopPropagation();
+    onAddToBag(sneaker, selectedEu);
+    setAddedId(sneaker.id);
+    window.setTimeout(() => setAddedId(null), 1100);
+  };
+
+  return (
+    <section
+      data-testid="grid-catalog-view"
+      aria-label="Flagship silhouettes grid overview"
+      className="flex-1 w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12 py-4 sm:py-6 overflow-y-auto"
+    >
+      <div className="flex items-baseline justify-between mb-5 border-b border-black/[0.08] pb-3">
+        <div>
+          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#6B6A66]">
+            ARCHIVE · 01—04
+          </span>
+          <h2 className="font-display font-bold text-[22px] sm:text-[26px] tracking-[-0.025em] text-[#111111]">
+            Flagship Silhouettes
+          </h2>
+        </div>
+        <span className="font-mono text-[11px] text-[#6B6A66]">
+          Select any profile to inspect on stage
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        {sneakers.map((shoe, idx) => {
+          const isCurrent = idx === activeIndex;
+          const isWishlisted = Boolean(wishlist[shoe.id]);
+          const isAdded = addedId === shoe.id;
+
+          return (
+            <article
+              key={shoe.id}
+              onClick={() => onSelectSneaker(idx)}
+              className={`group relative rounded-2xl bg-white/90 border p-4 flex flex-col justify-between transition-all duration-200 cursor-pointer hover:shadow-lg hover:-translate-y-0.5 ${
+                isCurrent ? 'border-[#111111] shadow-md' : 'border-black/[0.07]'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-[10px] text-[#6B6A66]">{shoe.number}</span>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#6B6A66]">
+                    {shoe.sku}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onToggleWishlist(shoe.id);
+                  }}
+                  aria-label={`Toggle wishlist for ${shoe.modelName}`}
+                  className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-black/[0.05] cursor-pointer"
+                >
+                  <Heart
+                    className={`w-4 h-4 ${
+                      isWishlisted ? 'fill-[#D92D20] text-[#D92D20]' : 'text-[#111111]/60'
+                    }`}
+                    strokeWidth={1.75}
+                  />
+                </button>
+              </div>
+
+              <div className="relative my-4 aspect-[16/9] rounded-xl bg-[#F6F5F2] flex items-center justify-center p-3 overflow-hidden">
+                <span
+                  aria-hidden="true"
+                  className="absolute font-display font-black uppercase text-[44px] tracking-[-0.04em] text-[#111111]/[0.06] select-none"
+                >
+                  {shoe.wordmark}
+                </span>
+                <img
+                  src={shoe.image}
+                  alt={shoe.modelName}
+                  className="relative z-10 w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between">
+                  <h3 className="font-display font-bold text-[17px] tracking-[-0.015em] text-[#111111]">
+                    {shoe.wordmark}
+                  </h3>
+                  <span className="font-mono text-[13px] font-medium tabular-nums text-[#111111]">
+                    ${shoe.price}
+                  </span>
+                </div>
+
+                <p className="text-[11.5px] text-[#6B6A66] mt-0.5 truncate">
+                  {shoe.colorway} · {shoe.sizeRange}
+                </p>
+
+                <div className="mt-3.5 pt-3 border-t border-black/[0.06] flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#111111]/75 group-hover:text-[#111111]">
+                    <span>Inspect</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={(e) => handleQuickAdd(e, shoe)}
+                    className={`rounded-full px-3.5 py-1.5 text-[11.5px] font-medium transition-colors cursor-pointer ${
+                      isAdded
+                        ? 'bg-[#1F5E3B] text-white'
+                        : 'bg-[#111111] text-white hover:bg-[#2A2A2A]'
+                    }`}
+                  >
+                    {isAdded ? (
+                      <span className="inline-flex items-center gap-1">
+                        <Check className="w-3 h-3" /> Added
+                      </span>
+                    ) : (
+                      'Add to bag'
+                    )}
+                  </button>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Outfit", "Syne", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-studio: #F6F5F2;
+  --color-studio-card: #FFFFFF;
+  --color-ink: #111111;
+  --color-ink-muted: #6B6A66;
+  --color-accent-red: #D92D20;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    background-color: #F6F5F2;
+    color: #111111;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Architectural light-studio subtle radial ambient falloff */
+.studio-canvas-bg {
+  background:
+    radial-gradient(65% 55% at 50% 45%, #FFFFFF 0%, #F7F6F3 58%, #EFEDE8 100%);
+}
+
+/* Subtle fine architectural grid overlay (barely perceptible 2% contrast) */
+.studio-hairline-grid {
+  background-image:
+    linear-gradient(to right, rgba(17, 17, 17, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 17, 0.025) 1px, transparent 1px);
+  background-size: 96px 96px;
+}
+
+/* Disable native image dragging while pointer-dragging sneakers */
+.no-select-drag {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+@keyframes card-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-card-reveal {
+  animation: card-reveal 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes drawer-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes drawer-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-drawer-left {
+  animation: drawer-in-left 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-drawer-right {
+  animation: drawer-in-right 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
