@@ -14,12 +14,12 @@ interface TransitionState {
 
 interface DragSnapshot {
   x: number;
-  y: number;
   rotation: number;
   scale: number;
-  wordX: number;
   wordOpacity: number;
 }
+
+const ORBITAL_ORIGIN = '50% 240%';
 
 export function SneakerStage() {
   const activeIndex = useStore((s) => s.activeIndex);
@@ -48,7 +48,6 @@ export function SneakerStage() {
     transitionId: 0,
   });
 
-  // Synchronously promote activeIndex -> currentIndex and preserve prevIndex for mid-air overlap
   if (activeIndex !== transition.currentIndex) {
     const dir: 1 | -1 = activeIndex > transition.currentIndex ? 1 : -1;
     setTransition({
@@ -59,7 +58,7 @@ export function SneakerStage() {
     });
   }
 
-  // Dual-layer top-arc swoop + blur-drop GSAP choreography (from above, never below the ruler)
+  // Orbital wheel sweep for sneakers + heavy blur crossfade strictly on the giant background word
   useLayoutEffect(() => {
     const { prevIndex, direction, transitionId } = transition;
     if (prevIndex === null) return;
@@ -78,17 +77,47 @@ export function SneakerStage() {
       },
     });
 
-    // 1. Incoming sneaker swoops down from above & to the side onto the sole ruler
+    // 1. Outgoing sneaker sweeps off along wide orbital arc (minimal blur(2px) ghost trail)
+    if (outgoingShoeRef.current) {
+      tl.fromTo(
+        outgoingShoeRef.current,
+        {
+          x: snap?.x ?? 0,
+          y: 0,
+          rotation: snap?.rotation ?? 0,
+          scale: snap?.scale ?? 1,
+          opacity: 1,
+          filter: 'blur(0px)',
+          transformOrigin: ORBITAL_ORIGIN,
+        },
+        {
+          x: -direction * 260,
+          y: 0,
+          rotation: -direction * 14,
+          scale: 0.88,
+          opacity: 0,
+          filter: 'blur(2px)',
+          transformOrigin: ORBITAL_ORIGIN,
+          duration: 0.55,
+          ease: 'power3.inOut',
+          overwrite: 'auto',
+        },
+        0
+      );
+    }
+
+    // 2. Incoming sneaker enters razor-sharp (filter: "none") from opposite side of the orbital arc
     if (incomingShoeRef.current) {
       tl.fromTo(
         incomingShoeRef.current,
         {
-          x: direction * 140,
-          y: -60,
-          rotation: direction * 7,
-          scale: 0.92,
+          x: direction * 260,
+          y: 0,
+          rotation: direction * 14,
+          scale: 0.9,
           opacity: 0,
-          filter: 'blur(6px)',
+          filter: 'none',
+          transformOrigin: ORBITAL_ORIGIN,
         },
         {
           x: 0,
@@ -96,7 +125,8 @@ export function SneakerStage() {
           rotation: 0,
           scale: 1,
           opacity: 1,
-          filter: 'blur(0px)',
+          filter: 'none',
+          transformOrigin: ORBITAL_ORIGIN,
           duration: 0.65,
           ease: 'power3.out',
           overwrite: 'auto',
@@ -105,70 +135,48 @@ export function SneakerStage() {
       );
     }
 
-    // 2. Outgoing sneaker lifts upward and exits cleanly through the upper arc
-    if (outgoingShoeRef.current) {
+    // 3. Outgoing background word heavy blur crossfade (centered behind shoe)
+    if (outgoingWordRef.current) {
       tl.fromTo(
-        outgoingShoeRef.current,
+        outgoingWordRef.current,
         {
-          x: snap?.x ?? 0,
-          y: snap?.y ?? 0,
-          rotation: snap?.rotation ?? 0,
-          scale: snap?.scale ?? 1,
-          opacity: 1,
+          x: 0,
+          y: 0,
+          scale: 1,
+          opacity: snap?.wordOpacity ?? 1,
           filter: 'blur(0px)',
         },
         {
-          x: -direction * 140,
-          y: -45,
-          rotation: -direction * 7,
-          scale: 0.92,
+          x: 0,
+          y: 0,
+          scale: 0.94,
           opacity: 0,
-          filter: 'blur(8px)',
-          duration: 0.65,
-          ease: 'power3.out',
+          filter: 'blur(14px)',
+          duration: 0.5,
+          ease: 'power2.inOut',
           overwrite: 'auto',
         },
         0
       );
     }
 
-    // 3. Incoming kinetic word blur-drops from above
+    // 4. Incoming background word sharpens from heavy blur
     if (incomingWordRef.current) {
       tl.fromTo(
         incomingWordRef.current,
         {
           x: 0,
-          y: -48,
+          y: 0,
+          scale: 1.06,
           opacity: 0,
-          filter: 'blur(10px)',
+          filter: 'blur(14px)',
         },
         {
           x: 0,
           y: 0,
+          scale: 1,
           opacity: 1,
           filter: 'blur(0px)',
-          duration: 0.6,
-          ease: 'power3.out',
-          overwrite: 'auto',
-        },
-        0
-      );
-    }
-
-    // 4. Outgoing kinetic word drifts slightly upward into heavy blur & fades out
-    if (outgoingWordRef.current) {
-      tl.fromTo(
-        outgoingWordRef.current,
-        {
-          x: snap?.wordX ?? 0,
-          y: 0,
-          opacity: snap?.wordOpacity ?? 1,
-          filter: 'blur(0px)',
-        },
-        {
-          y: -30,
-          opacity: 0,
-          filter: 'blur(12px)',
           duration: 0.6,
           ease: 'power3.out',
           overwrite: 'auto',
@@ -182,7 +190,6 @@ export function SneakerStage() {
     };
   }, [transition.transitionId]);
 
-  // Dismiss pinned floating card on outside tap or Escape
   useEffect(() => {
     if (!isPinned) return;
     const onKey = (e: KeyboardEvent) => {
@@ -229,7 +236,8 @@ export function SneakerStage() {
         scale: 1,
         rotation: 0,
         opacity: 1,
-        filter: 'blur(0px)',
+        filter: 'none',
+        transformOrigin: ORBITAL_ORIGIN,
         duration: 0.5,
         ease: 'power3.out',
         overwrite: 'auto',
@@ -239,6 +247,7 @@ export function SneakerStage() {
       gsap.to(incomingWordRef.current, {
         x: 0,
         y: 0,
+        scale: 1,
         opacity: 1,
         filter: 'blur(0px)',
         duration: 0.5,
@@ -261,10 +270,8 @@ export function SneakerStage() {
     let velocityPxMs = 0;
     let latestSnap: DragSnapshot = {
       x: 0,
-      y: 0,
       rotation: 0,
       scale: 1,
-      wordX: 0,
       wordOpacity: 1,
     };
 
@@ -294,28 +301,25 @@ export function SneakerStage() {
 
       const atStart = activeIndex === 0 && dx > 0;
       const atEnd = activeIndex === SNEAKERS.length - 1 && dx < 0;
-      const resistance = atStart || atEnd ? 0.28 : 0.62;
+      const resistance = atStart || atEnd ? 0.25 : 0.65;
       const effectiveDx = dx * resistance;
-      const liftY = -Math.min(28, Math.abs(effectiveDx) * 0.16);
-      const rot = effectiveDx * 0.032;
-      const scl = 1 - Math.min(0.05, Math.abs(effectiveDx) * 0.00028);
-      const wordX = effectiveDx * 0.35;
+      const rot = effectiveDx * 0.054;
+      const scl = 1 - Math.min(0.08, Math.abs(effectiveDx) * 0.00035);
       const wordOpacity = Math.max(0.55, 1 - Math.abs(effectiveDx) * 0.0018);
 
-      latestSnap = { x: effectiveDx, y: liftY, rotation: rot, scale: scl, wordX, wordOpacity };
+      latestSnap = { x: effectiveDx, rotation: rot, scale: scl, wordOpacity };
       setDragDeltaX(effectiveDx);
 
       if (incomingShoeRef.current) {
         gsap.set(incomingShoeRef.current, {
           x: effectiveDx,
-          y: liftY,
           rotation: rot,
           scale: scl,
+          transformOrigin: ORBITAL_ORIGIN,
         });
       }
       if (incomingWordRef.current) {
         gsap.set(incomingWordRef.current, {
-          x: wordX,
           opacity: wordOpacity,
         });
       }
@@ -400,7 +404,7 @@ export function SneakerStage() {
         isDragging ? 'cursor-grabbing' : 'cursor-grab'
       }`}
     >
-      {/* Dual-Layer Giant Kinetic Background Words */}
+      {/* Centered Giant Background Words (heavy blur crossfade strictly on text) */}
       <div
         aria-hidden="true"
         className="absolute inset-x-0 top-[37%] sm:top-[46%] -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-10 overflow-visible"
@@ -423,7 +427,7 @@ export function SneakerStage() {
         </span>
       </div>
 
-      {/* Dual-Layer Side-Profile Sneakers & Hover/Tap Floating Card */}
+      {/* Orbital Dual-Layer Sneakers & Hover/Tap Floating Card */}
       <div
         className="relative z-20 w-full max-w-[680px] xl:max-w-[740px] aspect-[1400/680] flex items-center justify-center"
         onMouseEnter={handleZoneEnter}
@@ -451,11 +455,12 @@ export function SneakerStage() {
           <div className="absolute w-[88%] h-[4px] rounded-full bg-black/[0.22] blur-[2.5px]" />
         </div>
 
-        {/* Outgoing Sneaker (exits upward through upper arc) */}
+        {/* Outgoing Sneaker (clean ghost trail sweeping along wide orbital arc) */}
         {outgoingSneaker && (
           <div
             key={`out-shoe-${outgoingSneaker.id}-${transition.transitionId}`}
             ref={outgoingShoeRef}
+            style={{ transformOrigin: ORBITAL_ORIGIN }}
             className="absolute inset-0 flex items-center justify-center pointer-events-none no-select-drag"
           >
             <img
@@ -471,11 +476,12 @@ export function SneakerStage() {
           </div>
         )}
 
-        {/* Incoming / Active Sneaker (swoops in from above to rest on the sole ruler) */}
+        {/* Incoming / Active Sneaker (razor-sharp orbital sweep landing at center) */}
         <div
           key={`in-shoe-${activeSneaker.id}`}
           ref={incomingShoeRef}
           data-sneaker-hitbox="true"
+          style={{ transformOrigin: ORBITAL_ORIGIN }}
           className="relative w-full h-full flex items-center justify-center no-select-drag"
         >
           <img
