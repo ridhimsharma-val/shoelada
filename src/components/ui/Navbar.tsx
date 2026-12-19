@@ -1,4 +1,4 @@
-import { ArrowRight, Search, ShoppingBag, X } from 'lucide-react';
+import { ArrowRight, Menu, Search, ShoppingBag, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { SNEAKERS } from '../../data/sneakers';
@@ -47,24 +47,20 @@ export function Navbar() {
 
   return (
     <>
-      <header className="relative z-30 w-full px-5 sm:px-8 lg:px-12 pt-4 sm:pt-6 pb-2 flex items-center justify-between">
-        {/* Left: Hamburger menu trigger */}
+      <header className="relative z-30 w-full bg-transparent px-5 sm:px-8 lg:px-12 pt-4 sm:pt-6 pb-2 flex items-center justify-between">
+        {/* Left: Hamburger Menu icon */}
         <div className="flex items-center w-24">
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
             aria-label="Open navigation menu"
-            className="group relative -ml-2 p-2.5 rounded-full hover:bg-black/[0.045] active:scale-95 transition-all cursor-pointer"
+            className="-ml-2 p-2.5 rounded-full text-[#111111] hover:bg-black/[0.045] active:scale-95 transition-all cursor-pointer"
           >
-            <span className="flex flex-col gap-[4.5px] w-[19px]">
-              <span className="block h-[1.5px] w-full bg-[#111111] transition-transform duration-200 group-hover:translate-x-[1px]" />
-              <span className="block h-[1.5px] w-[14px] bg-[#111111] transition-all duration-200 group-hover:w-full" />
-              <span className="block h-[1.5px] w-full bg-[#111111] transition-transform duration-200 group-hover:-translate-x-[1px]" />
-            </span>
+            <Menu className="w-[19px] h-[19px]" strokeWidth={1.75} />
           </button>
         </div>
 
-        {/* Center: Brand emblem + lowercase wordmark */}
+        {/* Center: Solid black circle emblem with geometric cutout + lowercase shoelada wordmark */}
         <button
           type="button"
           onClick={() => {
@@ -75,33 +71,41 @@ export function Navbar() {
           className="group flex items-center gap-2.5 py-1 px-2 rounded-full hover:opacity-80 transition-opacity cursor-pointer"
         >
           <svg
-            width="24"
-            height="16"
-            viewBox="0 0 24 16"
+            width="22"
+            height="22"
+            viewBox="0 0 22 22"
             fill="none"
             aria-hidden="true"
-            className="text-[#111111] shrink-0"
+            className="shrink-0"
           >
-            <path
-              d="M2 12.25H22"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
+            <defs>
+              <mask id="shoelada-emblem-cutout">
+                <circle cx="11" cy="11" r="10" fill="white" />
+                {/* Geometric diagonal architectural sole-arch cutout */}
+                <path
+                  d="M4.5 13.5 L11.5 6.5 L14.2 6.5 L7.2 13.5 Z"
+                  fill="black"
+                />
+                <path
+                  d="M9.8 15.2 L16.2 8.8 L17.6 10.2 L12.6 15.2 Z"
+                  fill="black"
+                />
+              </mask>
+            </defs>
+            <circle
+              cx="11"
+              cy="11"
+              r="10"
+              fill="#111111"
+              mask="url(#shoelada-emblem-cutout)"
             />
-            <path
-              d="M3.5 12.25C3.5 7.4 7.1 3.75 11.75 3.75C15.8 3.75 18.6 6.4 20.5 10.2"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-            <circle cx="12" cy="12.25" r="1.35" fill="#D92D20" />
           </svg>
           <span className="font-display font-extrabold lowercase tracking-[-0.045em] text-[20px] sm:text-[22px] leading-none text-[#111111]">
             shoelada
           </span>
         </button>
 
-        {/* Right: Search icon + Shopping Bag icon with live item-count badge */}
+        {/* Right: Search + ShoppingBag icons with solid black circular badge when bag.length > 0 */}
         <div className="flex items-center justify-end gap-1 sm:gap-2 w-24">
           <button
             type="button"
@@ -119,20 +123,21 @@ export function Navbar() {
             className="relative -mr-1.5 p-2.5 rounded-full text-[#111111] hover:bg-black/[0.045] active:scale-95 transition-all cursor-pointer"
           >
             <ShoppingBag className="w-[18px] h-[18px]" strokeWidth={1.65} />
-            <motion.span
-              key={bagCount}
-              initial={{ scale: 0.78 }}
-              animate={{ scale: 1 }}
-              transition={{ type: 'spring', stiffness: 520, damping: 24 }}
-              data-testid="bag-count-badge"
-              className={`absolute top-1 right-0.5 min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center font-mono text-[10px] font-medium leading-none tabular-nums transition-colors duration-200 ${
-                bagCount > 0
-                  ? 'bg-[#111111] text-white shadow-xs'
-                  : 'bg-[#E5E3DD] text-[#555450]'
-              }`}
-            >
-              {bagCount}
-            </motion.span>
+            <AnimatePresence>
+              {bag.length > 0 && (
+                <motion.span
+                  key={bagCount}
+                  initial={{ scale: 0.4, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.4, opacity: 0 }}
+                  transition={{ type: 'spring', stiffness: 520, damping: 24 }}
+                  data-testid="bag-count-badge"
+                  className="absolute top-1 right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#111111] text-white flex items-center justify-center font-mono text-[10px] font-medium leading-none tabular-nums shadow-xs"
+                >
+                  {bagCount}
+                </motion.span>
+              )}
+            </AnimatePresence>
           </button>
         </div>
       </header>
@@ -159,7 +164,7 @@ export function Navbar() {
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', stiffness: 360, damping: 34 }}
-              className="relative z-10 w-full max-w-[360px] h-full bg-[#F6F5F2] border-r border-black/[0.08] p-6 sm:p-8 flex flex-col justify-between shadow-2xl"
+              className="relative z-10 w-full max-w-[360px] h-full bg-[#f6f6f6] border-r border-black/[0.08] p-6 sm:p-8 flex flex-col justify-between shadow-2xl"
             >
               <div>
                 <div className="flex items-center justify-between pb-6 border-b border-black/[0.08]">
@@ -177,7 +182,7 @@ export function Navbar() {
                 </div>
 
                 <div className="mt-6">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#6B6A66] mb-3">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#737373] mb-3">
                     Flagship Silhouettes
                   </p>
                   <nav className="space-y-1.5">
@@ -199,14 +204,14 @@ export function Navbar() {
                           }`}
                         >
                           <div className="flex items-center gap-3">
-                            <span className="font-mono text-[10.5px] text-[#6B6A66]">
+                            <span className="font-mono text-[10.5px] text-[#737373]">
                               {shoe.number}
                             </span>
                             <div>
                               <div className="font-display font-bold text-[15px] text-[#111111]">
                                 {shoe.modelName}
                               </div>
-                              <div className="text-[11px] text-[#6B6A66]">
+                              <div className="text-[11px] text-[#737373]">
                                 {shoe.colorway}
                               </div>
                             </div>
@@ -243,7 +248,7 @@ export function Navbar() {
                     <span>Last &amp; Size Calibration</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
-                  <div className="flex items-center justify-between py-2 text-[13px] text-[#6B6A66]">
+                  <div className="flex items-center justify-between py-2 text-[13px] text-[#737373]">
                     <span>Saved Silhouettes</span>
                     <span className="font-mono text-[#111111]">
                       {wishlistCount}
@@ -252,7 +257,7 @@ export function Navbar() {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-black/[0.08] flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.12em] text-[#6B6A66]">
+              <div className="pt-4 border-t border-black/[0.08] flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.12em] text-[#737373]">
                 <span>Atelier · Marche &amp; Porto</span>
                 <span>Edition 2026</span>
               </div>
@@ -286,7 +291,7 @@ export function Navbar() {
               className="relative z-10 w-full max-w-[540px] rounded-2xl bg-white shadow-2xl border border-black/[0.08] overflow-hidden"
             >
               <div className="flex items-center gap-3 px-4 py-3.5 border-b border-black/[0.07]">
-                <Search className="w-4 h-4 text-[#6B6A66] shrink-0" />
+                <Search className="w-4 h-4 text-[#737373] shrink-0" />
                 <input
                   ref={inputRef}
                   type="text"
@@ -300,8 +305,8 @@ export function Navbar() {
                       setSearchOpen(false);
                     }
                   }}
-                  placeholder="Search by model, SKU, or material (e.g. Luxe Low, Suede, SLD-04)..."
-                  className="w-full bg-transparent text-[14px] text-[#111111] placeholder:text-[#6B6A66]/70 focus:outline-none"
+                  placeholder="Search by model, SKU, or material (e.g. Luxe Low, Suede, SKU 03)..."
+                  className="w-full bg-transparent text-[14px] text-[#111111] placeholder:text-[#737373]/70 focus:outline-none"
                 />
                 <button
                   type="button"
@@ -309,13 +314,13 @@ export function Navbar() {
                   aria-label="Close search"
                   className="p-1.5 rounded-full hover:bg-black/[0.05] cursor-pointer"
                 >
-                  <X className="w-4 h-4 text-[#6B6A66]" />
+                  <X className="w-4 h-4 text-[#737373]" />
                 </button>
               </div>
 
               <div className="max-h-[340px] overflow-y-auto p-2">
                 {filtered.length === 0 ? (
-                  <div className="py-10 text-center text-[13px] text-[#6B6A66]">
+                  <div className="py-10 text-center text-[13px] text-[#737373]">
                     No matching shoelada silhouettes found for “{query}”.
                   </div>
                 ) : (
@@ -328,12 +333,15 @@ export function Navbar() {
                         setViewMode('stage');
                         setSearchOpen(false);
                       }}
-                      className="w-full flex items-center gap-3.5 p-2.5 rounded-xl hover:bg-[#F6F5F2] transition-colors text-left cursor-pointer"
+                      className="w-full flex items-center gap-3.5 p-2.5 rounded-xl hover:bg-[#f6f6f6] transition-colors text-left cursor-pointer"
                     >
-                      <div className="w-16 h-11 rounded-lg bg-[#F6F5F2] border border-black/[0.05] p-1 flex items-center justify-center shrink-0">
+                      <div className="w-16 h-11 rounded-lg bg-[#f6f6f6] border border-black/[0.05] p-1 flex items-center justify-center shrink-0">
                         <img
                           src={shoe.image}
                           alt={shoe.modelName}
+                          onError={(e) => {
+                            e.currentTarget.src = shoe.fallbackSvg;
+                          }}
                           className="w-full h-full object-contain"
                         />
                       </div>
@@ -342,11 +350,11 @@ export function Navbar() {
                           <span className="font-display font-bold text-[14px] text-[#111111]">
                             {shoe.modelName}
                           </span>
-                          <span className="font-mono text-[10px] text-[#6B6A66]">
+                          <span className="font-mono text-[10px] text-[#737373]">
                             {shoe.sku}
                           </span>
                         </div>
-                        <p className="text-[11.5px] text-[#6B6A66] truncate">
+                        <p className="text-[11.5px] text-[#737373] truncate">
                           {shoe.colorway} · {shoe.sizeRange}
                         </p>
                       </div>

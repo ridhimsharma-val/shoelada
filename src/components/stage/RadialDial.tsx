@@ -1,16 +1,16 @@
 interface RadialDialProps {
   /** Continuous stage index from 0..3 (updates smoothly during drag & spring transitions) */
   visualIndex: number;
-  activeLabel: string;
+  activeLabel?: string;
 }
 
-const TOTAL_TICKS = 64;
-const ARC_RADIUS = 620;
+const TOTAL_TICKS = 72;
+const ARC_RADIUS = 640;
 const CENTER_X = 400;
-const CENTER_Y = 655;
-const SPAN_DEG = 56;
+const CENTER_Y = 670;
+const SPAN_DEG = 60;
 
-export function RadialDial({ visualIndex, activeLabel }: RadialDialProps) {
+export function RadialDial({ visualIndex }: RadialDialProps) {
   const dialOffsetDeg = (1.5 - visualIndex) * 7;
 
   const ticks = Array.from({ length: TOTAL_TICKS + 1 }, (_, i) => {
@@ -18,9 +18,9 @@ export function RadialDial({ visualIndex, activeLabel }: RadialDialProps) {
     const angle = baseAngle + (dialOffsetDeg % (SPAN_DEG / TOTAL_TICKS)) * 4;
     const rad = ((angle - 90) * Math.PI) / 180;
 
-    const isMajor = i % 8 === 0;
-    const isMedium = !isMajor && i % 4 === 0;
-    const tickLen = isMajor ? 14 : isMedium ? 9 : 5.5;
+    const isMajor = i % 9 === 0;
+    const isMedium = !isMajor && i % 3 === 0;
+    const tickLen = isMajor ? 13 : isMedium ? 8.5 : 5;
 
     const rOuter = ARC_RADIUS;
     const rInner = ARC_RADIUS - tickLen;
@@ -31,13 +31,13 @@ export function RadialDial({ visualIndex, activeLabel }: RadialDialProps) {
     const y2 = CENTER_Y + rInner * Math.sin(rad);
 
     const distFromCenter = Math.abs(angle) / (SPAN_DEG / 2);
-    const opacity = Math.max(0.08, 1 - Math.pow(distFromCenter, 1.8));
+    const fade = Math.max(0.12, 1 - Math.pow(distFromCenter, 1.8));
 
-    return { i, x1, y1, x2, y2, isMajor, opacity };
+    return { i, x1, y1, x2, y2, isMajor, fade };
   });
 
-  const centerTopY = CENTER_Y - ARC_RADIUS - 3;
-  const centerBotY = CENTER_Y - ARC_RADIUS + 18;
+  const apexOuterY = CENTER_Y - ARC_RADIUS - 3;
+  const apexInnerY = CENTER_Y - ARC_RADIUS + 17;
 
   const startRad = ((-SPAN_DEG / 2 - 90) * Math.PI) / 180;
   const endRad = ((SPAN_DEG / 2 - 90) * Math.PI) / 180;
@@ -46,41 +46,35 @@ export function RadialDial({ visualIndex, activeLabel }: RadialDialProps) {
   const arcX2 = CENTER_X + ARC_RADIUS * Math.cos(endRad);
   const arcY2 = CENTER_Y + ARC_RADIUS * Math.sin(endRad);
 
-  const angleReadout = ((visualIndex - 1.5) * 15).toFixed(1);
-
   return (
     <div
       aria-hidden="true"
-      className="relative w-full max-w-[660px] mx-auto px-4 pointer-events-none select-none"
+      className="relative w-full max-w-[720px] mx-auto px-4 pointer-events-none select-none"
     >
-      <div className="flex items-center justify-center mb-0.5">
-        <span className="font-mono text-[9.5px] sm:text-[10px] tracking-[0.18em] uppercase text-[#6B6A66]/85 tabular-nums">
-          STUDIO ELEVATION · {activeLabel} · {Number(angleReadout) >= 0 ? `+${angleReadout}` : angleReadout}°
-        </span>
-      </div>
-
       <svg
-        viewBox="0 0 800 94"
-        className="w-full h-auto overflow-visible"
+        viewBox="0 0 800 92"
+        className="w-full h-auto overflow-visible block"
         preserveAspectRatio="xMidYMid meet"
       >
         <defs>
-          <linearGradient id="dial-arc-fade" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#111111" stopOpacity="0" />
-            <stop offset="18%" stopColor="#111111" stopOpacity="0.16" />
-            <stop offset="50%" stopColor="#111111" stopOpacity="0.22" />
-            <stop offset="82%" stopColor="#111111" stopOpacity="0.16" />
-            <stop offset="100%" stopColor="#111111" stopOpacity="0" />
+          <linearGradient id="radial-arc-stroke" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#d4d4d4" stopOpacity="0" />
+            <stop offset="16%" stopColor="#d4d4d4" stopOpacity="0.65" />
+            <stop offset="50%" stopColor="#d4d4d4" stopOpacity="0.9" />
+            <stop offset="84%" stopColor="#d4d4d4" stopOpacity="0.65" />
+            <stop offset="100%" stopColor="#d4d4d4" stopOpacity="0" />
           </linearGradient>
         </defs>
 
+        {/* Subtle wide light-grey curved guide arc */}
         <path
           d={`M ${arcX1.toFixed(1)} ${arcY1.toFixed(1)} A ${ARC_RADIUS} ${ARC_RADIUS} 0 0 1 ${arcX2.toFixed(1)} ${arcY2.toFixed(1)}`}
           fill="none"
-          stroke="url(#dial-arc-fade)"
+          stroke="url(#radial-arc-stroke)"
           strokeWidth="1"
         />
 
+        {/* Fine light-grey radial tick marks */}
         {ticks.map((t) => (
           <line
             key={t.i}
@@ -88,24 +82,23 @@ export function RadialDial({ visualIndex, activeLabel }: RadialDialProps) {
             y1={t.y1.toFixed(2)}
             x2={t.x2.toFixed(2)}
             y2={t.y2.toFixed(2)}
-            stroke="#111111"
-            strokeWidth={t.isMajor ? 1.35 : 0.9}
-            strokeOpacity={t.isMajor ? t.opacity * 0.55 : t.opacity * 0.28}
+            stroke={t.isMajor ? '#bdbdbd' : '#d4d4d4'}
+            strokeWidth={t.isMajor ? 1.25 : 0.9}
+            strokeOpacity={t.fade}
             strokeLinecap="round"
           />
         ))}
 
-        {/* Crisp red center indicator tick */}
+        {/* Single crisp red (#ef4444) center indicator tick at top apex */}
         <line
           x1={CENTER_X}
-          y1={centerTopY}
+          y1={apexOuterY}
           x2={CENTER_X}
-          y2={centerBotY}
-          stroke="#D92D20"
+          y2={apexInnerY}
+          stroke="#ef4444"
           strokeWidth="2.1"
           strokeLinecap="round"
         />
-        <circle cx={CENTER_X} cy={centerTopY - 4.5} r="2" fill="#D92D20" />
       </svg>
     </div>
   );

@@ -11,10 +11,11 @@ export function SoleRuler() {
   const calibratedLabel = `US ${selectedSize.us} · ${cmText} cm`;
 
   const ticks = Array.from({ length: TOTAL_MM + 1 }, (_, mm) => {
+    const isMajor5 = mm % 50 === 0;
     const isCm = mm % 10 === 0;
     const isHalfCm = !isCm && mm % 5 === 0;
     const xPct = (mm / TOTAL_MM) * 100;
-    return { mm, isCm, isHalfCm, xPct };
+    return { mm, isMajor5, isCm, isHalfCm, xPct };
   });
 
   return (
@@ -23,26 +24,27 @@ export function SoleRuler() {
       className="w-full select-none pointer-events-none"
     >
       <div className="w-[87.14%] mx-auto relative pt-0.5">
+        {/* Horizontal SVG ruler with 1cm/mm ticks in #d4d4d4 */}
         <svg
-          viewBox="0 0 1000 32"
+          viewBox="0 0 1000 24"
           preserveAspectRatio="none"
-          className="w-full h-[22px] sm:h-[26px] overflow-visible block"
+          className="w-full h-[20px] sm:h-[22px] overflow-visible block"
         >
+          {/* Baseline */}
           <line
             x1="0"
             y1="1"
             x2="1000"
             y2="1"
-            stroke="#111111"
-            strokeOpacity="0.28"
+            stroke="#d4d4d4"
             strokeWidth="1"
             vectorEffect="non-scaling-stroke"
           />
 
           {ticks.map((t) => {
             const x = t.xPct * 10;
-            const y2 = t.isCm ? 15 : t.isHalfCm ? 10 : 5.5;
-            const opacity = t.isCm ? 0.65 : t.isHalfCm ? 0.36 : 0.18;
+            const y2 = t.isMajor5 ? 16 : t.isCm ? 12 : t.isHalfCm ? 8 : 5;
+            const stroke = t.isMajor5 ? '#a3a3a3' : '#d4d4d4';
             return (
               <line
                 key={t.mm}
@@ -50,44 +52,36 @@ export function SoleRuler() {
                 y1="1"
                 x2={x}
                 y2={y2}
-                stroke="#111111"
-                strokeOpacity={opacity}
-                strokeWidth={t.isCm ? 1.15 : 0.8}
+                stroke={stroke}
+                strokeWidth={t.isMajor5 ? 1.15 : 0.9}
                 vectorEffect="non-scaling-stroke"
               />
             );
           })}
         </svg>
 
-        <div className="relative h-4 mt-0.5">
-          {Array.from({ length: TOTAL_CM + 1 }, (_, cm) => {
-            const isMajorLabel = cm % 5 === 0;
+        {/* Major numeric labels (0, 5, 10, 15, 20, 25) in #737373 */}
+        <div className="relative h-4 mt-1">
+          {[0, 5, 10, 15, 20, 25].map((cm) => {
             const leftPct = (cm / TOTAL_CM) * 100;
             return (
               <span
                 key={cm}
                 style={{ left: `${leftPct}%` }}
-                className={`absolute -translate-x-1/2 whitespace-nowrap font-mono tabular-nums leading-none ${
-                  isMajorLabel
-                    ? 'text-[9.5px] sm:text-[10px] font-medium text-[#111111]/75'
-                    : 'hidden lg:inline text-[8.5px] text-[#111111]/30'
-                }`}
+                className="absolute -translate-x-1/2 whitespace-nowrap font-mono text-[10px] font-normal tabular-nums leading-none text-[#737373]"
               >
-                {cm === 25 ? '25 cm' : cm}
+                {cm}
               </span>
             );
           })}
         </div>
 
-        <div className="mt-1.5 sm:mt-2 flex items-center justify-between text-[10px] font-mono tracking-[0.06em] text-[#6B6A66]">
-          <span className="uppercase tracking-[0.12em] text-[9px] text-[#6B6A66]/80">
-            OUTSOLE DATUM · 1:1 LAST
-          </span>
+        {/* Right-aligned US 9 · 26 cm readout */}
+        <div className="mt-1.5 flex items-center justify-end">
           <span
             data-testid="ruler-size-label"
-            className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/85 border border-black/[0.08] text-[#111111] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+            className="font-mono text-[10.5px] sm:text-[11px] tracking-[0.04em] text-[#737373] tabular-nums"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#D92D20]" />
             {calibratedLabel}
           </span>
         </div>
