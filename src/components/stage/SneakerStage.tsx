@@ -1,98 +1,52 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Sneaker } from '../data/sneakers';
-import { FloatingQuickAddCard } from './FloatingQuickAddCard';
+import {
+  AnimatePresence,
+  useMotionValue,
+  useMotionValueEvent,
+  useSpring,
+} from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import { SNEAKERS } from '../../data/sneakers';
+import { useStore } from '../../store/useStore';
+import { FloatingCard } from '../ui/FloatingCard';
 import { RadialDial } from './RadialDial';
 import { SoleRuler } from './SoleRuler';
 
-interface SneakerStageProps {
-  sneakers: Sneaker[];
-  activeIndex: number;
-  onSelectIndex: (index: number) => void;
-  selectedEu: number;
-  rulerLabel: string;
-  wishlist: Record<string, boolean>;
-  onToggleWishlist: (id: Sneaker['id']) => void;
-  onAddToBag: (sneaker: Sneaker, euSize: number) => void;
-}
+export function SneakerStage() {
+  const activeIndex = useStore((s) => s.activeIndex);
+  const setActiveIndex = useStore((s) => s.setActiveIndex);
 
-export function SneakerStage({
-  sneakers,
-  activeIndex,
-  onSelectIndex,
-  selectedEu,
-  rulerLabel,
-  wishlist,
-  onToggleWishlist,
-  onAddToBag,
-}: SneakerStageProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [visualPos, setVisualPos] = useState<number>(activeIndex);
   const [isDragging, setIsDragging] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isPinned, setIsPinned] = useState(false);
 
-  const posRef = useRef<number>(activeIndex);
-  const velRef = useRef<number>(0); // units of index per ms
-  const targetRef = useRef<number>(activeIndex);
-  const draggingRef = useRef<boolean>(false);
-  const rafRef = useRef<number | null>(null);
+  // Motion value + physics spring powering drag, inertia, kinetic text, and radial dial
+  const rawIndex = useMotionValue(activeIndex);
+  const springIndex = useSpring(rawIndex, {
+    stiffness: 230,
+    damping: 27,
+    mass: 0.9,
+  });
+
+  const draggingRef = useRef(false);
   const hoverTimerRef = useRef<number | null>(null);
   const wheelLockRef = useRef<number>(0);
 
-  const activeSneaker = sneakers[activeIndex];
-
-  const stopAnim = useCallback(() => {
-    if (rafRef.current !== null) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
+  useMotionValueEvent(springIndex, 'change', (latest) => {
+    if (!draggingRef.current) {
+      setVisualPos(latest);
     }
-  }, []);
+  });
 
-  const startSpringTo = useCallback(
-    (target: number) => {
-      targetRef.current = target;
-      stopAnim();
-
-      let lastTime = performance.now();
-
-      const step = (now: number) => {
-        if (draggingRef.current) return;
-        const dt = Math.min(32, Math.max(4, now - lastTime));
-        lastTime = now;
-
-        const diff = targetRef.current - posRef.current;
-        // Critically damped spring step
-        const stiffness = 0.00052;
-        const damping = Math.pow(0.84, dt / 16.667);
-        velRef.current = (velRef.current + diff * stiffness * dt) * damping;
-        posRef.current += velRef.current * dt;
-
-        if (Math.abs(diff) < 0.0012 && Math.abs(velRef.current) < 0.00008) {
-          posRef.current = targetRef.current;
-          velRef.current = 0;
-          setVisualPos(targetRef.current);
-          rafRef.current = null;
-          return;
-        }
-
-        setVisualPos(posRef.current);
-        rafRef.current = requestAnimationFrame(step);
-      };
-
-      rafRef.current = requestAnimationFrame(step);
-    },
-    [stopAnim]
-  );
-
-  // Sync external activeIndex changes (buttons, keyboard, grid view, search)
+  // Sync external store updates (pagination arrows, grid click, search, keyboard)
   useEffect(() => {
     if (!draggingRef.current) {
-      startSpringTo(activeIndex);
+      rawIndex.set(activeIndex);
     }
-    return () => stopAnim();
-  }, [activeIndex, startSpringTo, stopAnim]);
+  }, [activeIndex, rawIndex]);
 
-  // Dismiss pinned floating card on outside click or Escape
+  // Dismiss pinned floating card on outside tap or Escape
   useEffect(() => {
     if (!isPinned) return;
     const onKey = (e: KeyboardEvent) => {
@@ -133,11 +87,10 @@ export function SneakerStage({
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
 
-    stopAnim();
     const startX = e.clientX;
     const startY = e.clientY;
-    const startPos = posRef.current;
-    const maxIdx = sneakers.length - 1;
+    const startPos = visualPos;
+    const maxIdx = SNEAKERS.length - 1;
     const stageWidth = Math.max(320, stageRef.current?.clientWidth ?? 680);
     const pxPerStep = Math.min(460, stageWidth * 0.56);
 
@@ -146,9 +99,10 @@ export function SneakerStage({
     let maxMoved = 0;
     let didDrag = false;
     let axisLocked: 'x' | 'y' | null = null;
+    let currentDragPos = startPos;
+    let velocity = 0;
 
     draggingRef.current = true;
-    velRef.current = 0;
 
     const onMove = (ev: PointerEvent) => {
       const dx = ev.clientX - startX;
@@ -158,7 +112,6 @@ export function SneakerStage({
       if (!axisLocked && maxMoved > 6) {
         axisLocked = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
       }
-
       if (axisLocked === 'y') return;
 
       if (Math.abs(dx) > 6 && !didDrag) {
@@ -166,14 +119,12 @@ export function SneakerStage({
         setIsDragging(true);
         setIsPinned(false);
       }
-
       if (!didDrag) return;
 
       const now = performance.now();
       const dt = Math.max(1, now - lastTime);
       const rawPos = startPos - dx / pxPerStep;
 
-      // Rubber-band resistance at both ends
       let dampedPos = rawPos;
       if (rawPos < 0) {
         dampedPos = rawPos * 0.28;
@@ -182,9 +133,11 @@ export function SneakerStage({
       }
 
       const instVel = -(ev.clientX - lastX) / pxPerStep / dt;
-      velRef.current = velRef.current * 0.55 + instVel * 0.45;
+      velocity = velocity * 0.55 + instVel * 0.45;
+      currentDragPos = dampedPos;
 
-      posRef.current = dampedPos;
+      rawIndex.jump(dampedPos);
+      springIndex.jump(dampedPos);
       setVisualPos(dampedPos);
 
       lastX = ev.clientX;
@@ -200,36 +153,33 @@ export function SneakerStage({
       setIsDragging(false);
 
       if (!didDrag && maxMoved <= 7) {
-        // Clean click/tap on the sneaker toggles the floating quick-add card
         const targetEl = ev.target as HTMLElement | null;
         if (targetEl?.closest('[data-sneaker-hitbox="true"]')) {
           setIsPinned((prev) => !prev);
         } else {
           setIsPinned(false);
         }
-        startSpringTo(activeIndex);
+        rawIndex.set(activeIndex);
         return;
       }
 
       if (axisLocked === 'y') {
-        startSpringTo(activeIndex);
+        rawIndex.set(activeIndex);
         return;
       }
 
-      // Momentum projection + flick bias
-      const flickOffset = velRef.current * 155;
-      let next = Math.round(posRef.current + flickOffset);
+      const flickOffset = velocity * 155;
+      let next = Math.round(currentDragPos + flickOffset);
 
-      // Ensure fast flick moves at least one shoe if intent was clear
       const dxTotal = ev.clientX - startX;
       if (next === activeIndex) {
-        if (velRef.current > 0.00055 || dxTotal < -65) next = activeIndex + 1;
-        else if (velRef.current < -0.00055 || dxTotal > 65) next = activeIndex - 1;
+        if (velocity > 0.00055 || dxTotal < -65) next = activeIndex + 1;
+        else if (velocity < -0.00055 || dxTotal > 65) next = activeIndex - 1;
       }
 
       next = Math.max(0, Math.min(maxIdx, next));
-      onSelectIndex(next);
-      startSpringTo(next);
+      setActiveIndex(next);
+      rawIndex.set(next);
     };
 
     window.addEventListener('pointermove', onMove, { passive: true });
@@ -244,16 +194,17 @@ export function SneakerStage({
       const now = performance.now();
       if (now - wheelLockRef.current < 420) return;
       wheelLockRef.current = now;
-      if (e.deltaX > 0 && activeIndex < sneakers.length - 1) {
+      if (e.deltaX > 0 && activeIndex < SNEAKERS.length - 1) {
         setIsPinned(false);
-        onSelectIndex(activeIndex + 1);
+        setActiveIndex(activeIndex + 1);
       } else if (e.deltaX < 0 && activeIndex > 0) {
         setIsPinned(false);
-        onSelectIndex(activeIndex - 1);
+        setActiveIndex(activeIndex - 1);
       }
     }
   };
 
+  const activeSneaker = SNEAKERS[activeIndex];
   const showQuickAdd = (isHovered || isPinned) && !isDragging;
 
   return (
@@ -266,19 +217,19 @@ export function SneakerStage({
         isDragging ? 'cursor-grabbing' : 'cursor-grab'
       }`}
     >
-      {/* Top: Radial Precision Arc */}
+      {/* Curved Radial Precision Arc */}
       <div className="w-full mb-1 sm:mb-2 z-20">
         <RadialDial visualIndex={visualPos} activeLabel={activeSneaker.sku} />
       </div>
 
-      {/* Centerpiece: Giant Kinetic Typography + Interactive Side-Profile Sneaker + Quick-Add Card */}
+      {/* Centerpiece Stage */}
       <div className="relative w-full max-w-[920px] flex flex-col items-center justify-center">
-        {/* Kinetic Background Wordmark Layer */}
+        {/* Giant Kinetic Typography */}
         <div
           aria-hidden="true"
           className="absolute inset-x-0 top-[37%] sm:top-[43%] -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-10 overflow-visible"
         >
-          {sneakers.map((shoe, idx) => {
+          {SNEAKERS.map((shoe, idx) => {
             const offset = idx - visualPos;
             const opacity = Math.max(0, 1 - Math.abs(offset) * 1.25);
             const scale = 1 - Math.min(0.08, Math.abs(offset) * 0.06);
@@ -298,28 +249,26 @@ export function SneakerStage({
           })}
         </div>
 
-        {/* Sneaker Showcase + Hover/Tap Hitbox */}
+        {/* Interactive Side-Profile Sneaker & Hover/Tap Floating Quick-Add Card */}
         <div
           className="relative z-20 w-full max-w-[740px] aspect-[1400/680] flex items-center justify-center"
           onMouseEnter={handleZoneEnter}
           onMouseLeave={handleZoneLeave}
         >
-          {/* Floating Quick-Add Card (On Hover / Tap) */}
-          {showQuickAdd && (
-            <div className="absolute z-40 right-1/2 translate-x-1/2 sm:translate-x-0 sm:right-[3%] md:right-[5%] -top-3 sm:top-[6%] pointer-events-none">
-              <FloatingQuickAddCard
-                sneaker={activeSneaker}
-                selectedEu={selectedEu}
-                isWishlisted={Boolean(wishlist[activeSneaker.id])}
-                onToggleWishlist={onToggleWishlist}
-                onAddToBag={onAddToBag}
-                onMouseEnterCard={handleZoneEnter}
-                onMouseLeaveCard={handleZoneLeave}
-              />
-            </div>
-          )}
+          <AnimatePresence>
+            {showQuickAdd && (
+              <div className="absolute z-40 right-1/2 translate-x-1/2 sm:translate-x-0 sm:right-[3%] md:right-[5%] -top-3 sm:top-[6%] pointer-events-none">
+                <FloatingCard
+                  key={activeSneaker.id}
+                  sneaker={activeSneaker}
+                  onMouseEnterCard={handleZoneEnter}
+                  onMouseLeaveCard={handleZoneLeave}
+                />
+              </div>
+            )}
+          </AnimatePresence>
 
-          {/* Soft Studio Contact Shadow anchored to the outsole baseline (y ~ 91.9%) */}
+          {/* Soft Studio Contact Shadow anchored beneath outsole */}
           <div
             aria-hidden="true"
             className="absolute left-1/2 -translate-x-1/2 bottom-[7.4%] w-[78%] h-[20px] pointer-events-none flex items-center justify-center"
@@ -328,8 +277,7 @@ export function SneakerStage({
             <div className="absolute w-[88%] h-[4px] rounded-full bg-black/[0.18] blur-[2.5px]" />
           </div>
 
-          {/* 4 Side-Profile Sneakers with inertia translation & subtle counter-tilt */}
-          {sneakers.map((shoe, idx) => {
+          {SNEAKERS.map((shoe, idx) => {
             const offset = idx - visualPos;
             const opacity = Math.max(0, 1 - Math.abs(offset) * 1.18);
             const scale = 1 - Math.min(0.11, Math.abs(offset) * 0.08);
@@ -360,13 +308,13 @@ export function SneakerStage({
           })}
         </div>
 
-        {/* Precision Sole Ruler aligned flush beneath the sneaker's outsole */}
+        {/* Architectural 0–25 cm Sole Ruler */}
         <div className="relative z-20 w-full max-w-[740px] -mt-[5.2%]">
-          <SoleRuler calibratedLabel={rulerLabel} />
+          <SoleRuler />
         </div>
       </div>
 
-      {/* Subtle interaction hint (fades smoothly, non-intrusive) */}
+      {/* Subtle interaction hint */}
       <div className="mt-3 sm:mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-center text-[10px] sm:text-[10.5px] font-mono tracking-[0.11em] uppercase text-[#6B6A66]/75 select-none pointer-events-none">
         <span className="whitespace-nowrap">Drag to rotate</span>
         <span className="text-[#111111]/25">·</span>

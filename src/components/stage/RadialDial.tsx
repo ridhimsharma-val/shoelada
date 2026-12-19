@@ -1,5 +1,5 @@
 interface RadialDialProps {
-  /** Continuous stage index from 0..3 (updates smoothly during drag) */
+  /** Continuous stage index from 0..3 (updates smoothly during drag & spring transitions) */
   visualIndex: number;
   activeLabel: string;
 }
@@ -7,16 +7,15 @@ interface RadialDialProps {
 const TOTAL_TICKS = 64;
 const ARC_RADIUS = 620;
 const CENTER_X = 400;
-const CENTER_Y = 655; // places top of arc near y=35 inside 800x104 viewBox
-const SPAN_DEG = 56; // -28deg to +28deg
+const CENTER_Y = 655;
+const SPAN_DEG = 56;
 
 export function RadialDial({ visualIndex, activeLabel }: RadialDialProps) {
-  // Subtle kinetic dial shift coupled to drag/index (-10.5deg to +10.5deg)
   const dialOffsetDeg = (1.5 - visualIndex) * 7;
 
   const ticks = Array.from({ length: TOTAL_TICKS + 1 }, (_, i) => {
     const baseAngle = -SPAN_DEG / 2 + (i / TOTAL_TICKS) * SPAN_DEG;
-    const angle = baseAngle + (dialOffsetDeg % (SPAN_DEG / TOTAL_TICKS) * 4);
+    const angle = baseAngle + (dialOffsetDeg % (SPAN_DEG / TOTAL_TICKS)) * 4;
     const rad = ((angle - 90) * Math.PI) / 180;
 
     const isMajor = i % 8 === 0;
@@ -31,18 +30,15 @@ export function RadialDial({ visualIndex, activeLabel }: RadialDialProps) {
     const x2 = CENTER_X + rInner * Math.cos(rad);
     const y2 = CENTER_Y + rInner * Math.sin(rad);
 
-    // Soft fade near the edges of the arc
     const distFromCenter = Math.abs(angle) / (SPAN_DEG / 2);
     const opacity = Math.max(0.08, 1 - Math.pow(distFromCenter, 1.8));
 
     return { i, x1, y1, x2, y2, isMajor, opacity };
   });
 
-  // Fixed red center datum tick at 0deg (12 o'clock)
   const centerTopY = CENTER_Y - ARC_RADIUS - 3;
   const centerBotY = CENTER_Y - ARC_RADIUS + 18;
 
-  // Arc baseline endpoints
   const startRad = ((-SPAN_DEG / 2 - 90) * Math.PI) / 180;
   const endRad = ((SPAN_DEG / 2 - 90) * Math.PI) / 180;
   const arcX1 = CENTER_X + ARC_RADIUS * Math.cos(startRad);
@@ -78,7 +74,6 @@ export function RadialDial({ visualIndex, activeLabel }: RadialDialProps) {
           </linearGradient>
         </defs>
 
-        {/* Subtle outer guide arc */}
         <path
           d={`M ${arcX1.toFixed(1)} ${arcY1.toFixed(1)} A ${ARC_RADIUS} ${ARC_RADIUS} 0 0 1 ${arcX2.toFixed(1)} ${arcY2.toFixed(1)}`}
           fill="none"
@@ -86,7 +81,6 @@ export function RadialDial({ visualIndex, activeLabel }: RadialDialProps) {
           strokeWidth="1"
         />
 
-        {/* Curved tick marks */}
         {ticks.map((t) => (
           <line
             key={t.i}

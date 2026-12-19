@@ -1,45 +1,50 @@
 import { Check, Heart } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useState } from 'react';
-import type { Sneaker } from '../data/sneakers';
+import type { Sneaker } from '../../data/sneakers';
+import { resolveEuForSneaker, useStore } from '../../store/useStore';
 
-interface FloatingQuickAddCardProps {
+interface FloatingCardProps {
   sneaker: Sneaker;
-  selectedEu: number;
-  isWishlisted: boolean;
-  onToggleWishlist: (id: Sneaker['id']) => void;
-  onAddToBag: (sneaker: Sneaker, euSize: number) => void;
   onMouseEnterCard: () => void;
   onMouseLeaveCard: () => void;
 }
 
-export function FloatingQuickAddCard({
+export function FloatingCard({
   sneaker,
-  selectedEu,
-  isWishlisted,
-  onToggleWishlist,
-  onAddToBag,
   onMouseEnterCard,
   onMouseLeaveCard,
-}: FloatingQuickAddCardProps) {
+}: FloatingCardProps) {
+  const selectedSize = useStore((s) => s.selectedSize);
+  const wishlist = useStore((s) => s.wishlist);
+  const toggleWishlist = useStore((s) => s.toggleWishlist);
+  const addToBag = useStore((s) => s.addToBag);
+
   const [justAdded, setJustAdded] = useState(false);
+
+  const selectedEu = resolveEuForSneaker(sneaker, selectedSize.eu);
+  const isWishlisted = Boolean(wishlist[sneaker.id]);
 
   const handleAdd = (e: React.MouseEvent) => {
     e.stopPropagation();
-    onAddToBag(sneaker, selectedEu);
+    addToBag(sneaker, selectedEu);
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1200);
   };
 
   return (
-    <div
+    <motion.div
       data-testid="floating-quick-add-card"
+      initial={{ opacity: 0, y: 14, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: 8, scale: 0.97 }}
+      transition={{ type: 'spring', stiffness: 420, damping: 30, mass: 0.8 }}
       onClick={(e) => e.stopPropagation()}
       onPointerDown={(e) => e.stopPropagation()}
       onMouseEnter={onMouseEnterCard}
       onMouseLeave={onMouseLeaveCard}
-      className="animate-card-reveal w-[308px] sm:w-[332px] bg-white/95 backdrop-blur-md rounded-xl shadow-xl border border-black/[0.07] p-3.5 sm:p-4 text-left pointer-events-auto"
+      className="w-[308px] sm:w-[332px] bg-white/95 backdrop-blur-md rounded-xl shadow-xl border border-black/[0.07] p-3.5 sm:p-4 text-left pointer-events-auto"
     >
-      {/* Top section: Thumbnail + SKU/Model/Colorway + Wishlist heart */}
       <div className="flex items-start gap-3">
         <div className="w-[68px] h-[52px] shrink-0 rounded-lg bg-[#F5F4F1] border border-black/[0.05] flex items-center justify-center p-1.5 overflow-hidden">
           <img
@@ -51,27 +56,30 @@ export function FloatingQuickAddCard({
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-[0.09em] text-[#6B6A66]">
-              {sneaker.sku}
-            </span>
-          </div>
+          <span className="font-mono text-[10px] uppercase tracking-[0.09em] text-[#6B6A66]">
+            {sneaker.sku}
+          </span>
           <h3 className="font-display font-bold text-[15px] tracking-[-0.01em] text-[#111111] leading-tight mt-0.5">
-            {sneaker.wordmark}
+            {sneaker.modelName}
           </h3>
           <p className="text-[11px] text-[#6B6A66] leading-snug mt-0.5">
             {sneaker.colorway} · <span className="whitespace-nowrap">{sneaker.sizeRange}</span>
           </p>
         </div>
 
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.85 }}
           onClick={(e) => {
             e.stopPropagation();
-            onToggleWishlist(sneaker.id);
+            toggleWishlist(sneaker.id);
           }}
-          aria-label={isWishlisted ? `Remove ${sneaker.modelName} from wishlist` : `Save ${sneaker.modelName} to wishlist`}
-          className="w-8 h-8 -mt-0.5 -mr-1 shrink-0 rounded-full flex items-center justify-center hover:bg-black/[0.05] active:scale-90 transition-all cursor-pointer"
+          aria-label={
+            isWishlisted
+              ? `Remove ${sneaker.modelName} from wishlist`
+              : `Save ${sneaker.modelName} to wishlist`
+          }
+          className="w-8 h-8 -mt-0.5 -mr-1 shrink-0 rounded-full flex items-center justify-center hover:bg-black/[0.05] transition-colors cursor-pointer"
         >
           <Heart
             className={`w-[16px] h-[16px] transition-colors ${
@@ -79,13 +87,11 @@ export function FloatingQuickAddCard({
             }`}
             strokeWidth={1.75}
           />
-        </button>
+        </motion.button>
       </div>
 
-      {/* Hairline separator */}
       <div className="h-px w-full bg-black/[0.07] my-3" />
 
-      {/* Bottom section: Price + Add to bag pill */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col">
           <span className="text-[16px] font-semibold tracking-tight tabular-nums text-[#111111] leading-none">
@@ -96,11 +102,12 @@ export function FloatingQuickAddCard({
           </span>
         </div>
 
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.96 }}
           onClick={handleAdd}
           data-testid="quick-add-to-bag-btn"
-          className={`inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-[12px] font-medium tracking-[-0.01em] transition-all cursor-pointer active:scale-[0.97] ${
+          className={`inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-[12px] font-medium tracking-[-0.01em] transition-colors cursor-pointer ${
             justAdded
               ? 'bg-[#1F5E3B] text-white'
               : 'bg-[#111111] text-white hover:bg-[#272727]'
@@ -114,8 +121,8 @@ export function FloatingQuickAddCard({
           ) : (
             <span>Add to bag</span>
           )}
-        </button>
+        </motion.button>
       </div>
-    </div>
+    </motion.div>
   );
 }

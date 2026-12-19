@@ -1,18 +1,20 @@
-interface SoleRulerProps {
-  calibratedLabel?: string;
-}
+import { useStore } from '../../store/useStore';
 
 const TOTAL_CM = 25;
-const TOTAL_MM = TOTAL_CM * 10; // 250 mm ticks
+const TOTAL_MM = TOTAL_CM * 10;
 
-export function SoleRuler({ calibratedLabel = 'US 9 · 26 cm' }: SoleRulerProps) {
+export function SoleRuler() {
+  const selectedSize = useStore((s) => s.selectedSize);
+  const cmText = Number.isInteger(selectedSize.cm)
+    ? `${selectedSize.cm}`
+    : `${selectedSize.cm}`;
+  const calibratedLabel = `US ${selectedSize.us} · ${cmText} cm`;
+
   const ticks = Array.from({ length: TOTAL_MM + 1 }, (_, mm) => {
     const isCm = mm % 10 === 0;
     const isHalfCm = !isCm && mm % 5 === 0;
-    const cmVal = mm / 10;
     const xPct = (mm / TOTAL_MM) * 100;
-
-    return { mm, isCm, isHalfCm, cmVal, xPct };
+    return { mm, isCm, isHalfCm, xPct };
   });
 
   return (
@@ -20,15 +22,12 @@ export function SoleRuler({ calibratedLabel = 'US 9 · 26 cm' }: SoleRulerProps)
       aria-label={`Precision sole ruler from 0 to 25 centimeters, calibrated at ${calibratedLabel}`}
       className="w-full select-none pointer-events-none"
     >
-      {/* Matches the 87.14% width of the normalized sneaker silhouette inside the 1400px canvas */}
       <div className="w-[87.14%] mx-auto relative pt-0.5">
-        {/* SVG ruler for razor-sharp hairline millimeter ticks */}
         <svg
           viewBox="0 0 1000 32"
           preserveAspectRatio="none"
           className="w-full h-[22px] sm:h-[26px] overflow-visible block"
         >
-          {/* Top datum line */}
           <line
             x1="0"
             y1="1"
@@ -40,7 +39,6 @@ export function SoleRuler({ calibratedLabel = 'US 9 · 26 cm' }: SoleRulerProps)
             vectorEffect="non-scaling-stroke"
           />
 
-          {/* 0 to 25 cm millimeter ticks */}
           {ticks.map((t) => {
             const x = t.xPct * 10;
             const y2 = t.isCm ? 15 : t.isHalfCm ? 10 : 5.5;
@@ -61,7 +59,6 @@ export function SoleRuler({ calibratedLabel = 'US 9 · 26 cm' }: SoleRulerProps)
           })}
         </svg>
 
-        {/* CM labels row */}
         <div className="relative h-4 mt-0.5">
           {Array.from({ length: TOTAL_CM + 1 }, (_, cm) => {
             const isMajorLabel = cm % 5 === 0;
@@ -82,7 +79,6 @@ export function SoleRuler({ calibratedLabel = 'US 9 · 26 cm' }: SoleRulerProps)
           })}
         </div>
 
-        {/* Calibration readout: US 9 · 26 cm */}
         <div className="mt-1.5 sm:mt-2 flex items-center justify-between text-[10px] font-mono tracking-[0.06em] text-[#6B6A66]">
           <span className="uppercase tracking-[0.12em] text-[9px] text-[#6B6A66]/80">
             OUTSOLE DATUM · 1:1 LAST
