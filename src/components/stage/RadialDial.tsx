@@ -2,11 +2,18 @@ import gsap from 'gsap';
 import { useEffect, useRef } from 'react';
 import { useStore } from '../../store/useStore';
 
-const TOTAL_TICKS = 72;
 const ARC_RADIUS = 640;
 const CENTER_X = 400;
 const CENTER_Y = 670;
-const SPAN_DEG = 60;
+const VISIBLE_SPAN_DEG = 60;
+const DIAL_STEP_DEG = 22;
+
+// Generate ticks wide enough (-56deg to +122deg) so rotating up to -66deg keeps the arc filled cleanly
+const MIN_TICK_DEG = -56;
+const MAX_TICK_DEG = 122;
+const TICK_INTERVAL_DEG = 2;
+
+const ACCENT_DEGREES = new Set([0, 22, 44, 66]);
 
 export function RadialDial() {
   const activeIndex = useStore((s) => s.activeIndex);
@@ -16,50 +23,57 @@ export function RadialDial() {
 
   useEffect(() => {
     if (!dialGroupRef.current) return;
-    const baseRotation = (1.5 - activeIndex) * 4.5;
-    const dragRotation = Math.max(-10, Math.min(10, dragDeltaX * 0.04));
+    const baseRotation = -activeIndex * DIAL_STEP_DEG;
+    const dragRotation = Math.max(-14, Math.min(14, dragDeltaX * 0.08));
     const isDragging = Math.abs(dragDeltaX) > 0.5;
 
     gsap.to(dialGroupRef.current, {
       rotation: baseRotation + dragRotation,
       svgOrigin: `${CENTER_X} ${CENTER_Y}`,
-      duration: isDragging ? 0.08 : 0.65,
+      duration: isDragging ? 0.08 : 0.7,
       ease: isDragging ? 'power2.out' : 'power3.out',
       overwrite: 'auto',
     });
   }, [activeIndex, dragDeltaX]);
 
-  const ticks = Array.from({ length: TOTAL_TICKS + 1 }, (_, i) => {
-    const angle = -SPAN_DEG / 2 + (i / TOTAL_TICKS) * SPAN_DEG;
-    const rad = ((angle - 90) * Math.PI) / 180;
+  const ticks: {
+    deg: number;
+    x1: number;
+    y1: number;
+    x2: number;
+    y2: number;
+    isRedAccent: boolean;
+    isMajor: boolean;
+  }[] = [];
 
-    const isMajor = i % 9 === 0;
-    const isMedium = !isMajor && i % 3 === 0;
-    const tickLen = isMajor ? 13 : isMedium ? 8.5 : 5;
+  for (let deg = MIN_TICK_DEG; deg <= MAX_TICK_DEG; deg += TICK_INTERVAL_DEG) {
+    const rad = ((deg - 90) * Math.PI) / 180;
+    const isRedAccent = ACCENT_DEGREES.has(deg);
+    const isMajor = !isRedAccent && deg % 10 === 0;
+    const tickLen = isRedAccent ? 18 : isMajor ? 12 : 6;
 
     const rOuter = ARC_RADIUS;
     const rInner = ARC_RADIUS - tickLen;
 
-    const x1 = CENTER_X + rOuter * Math.cos(rad);
-    const y1 = CENTER_Y + rOuter * Math.sin(rad);
-    const x2 = CENTER_X + rInner * Math.cos(rad);
-    const y2 = CENTER_Y + rInner * Math.sin(rad);
+    ticks.push({
+      deg,
+      x1: CENTER_X + rOuter * Math.cos(rad),
+      y1: CENTER_Y + rOuter * Math.sin(rad),
+      x2: CENTER_X + rInner * Math.cos(rad),
+      y2: CENTER_Y + rInner * Math.sin(rad),
+      isRedAccent,
+      isMajor,
+    });
+  }
 
-    const distFromCenter = Math.abs(angle) / (SPAN_DEG / 2);
-    const fade = Math.max(0.14, 1 - Math.pow(distFromCenter, 1.8));
-
-    return { i, x1, y1, x2, y2, isMajor, fade };
-  });
-
-  const apexOuterY = CENTER_Y - ARC_RADIUS - 3;
-  const apexInnerY = CENTER_Y - ARC_RADIUS + 17;
-
-  const startRad = ((-SPAN_DEG / 2 - 90) * Math.PI) / 180;
-  const endRad = ((SPAN_DEG / 2 - 90) * Math.PI) / 180;
+  const startRad = ((-VISIBLE_SPAN_DEG / 2 - 90) * Math.PI) / 180;
+  const endRad = ((VISIBLE_SPAN_DEG / 2 - 90) * Math.PI) / 180;
   const arcX1 = CENTER_X + ARC_RADIUS * Math.cos(startRad);
   const arcY1 = CENTER_Y + ARC_RADIUS * Math.sin(startRad);
   const arcX2 = CENTER_X + ARC_RADIUS * Math.cos(endRad);
   const arcY2 = CENTER_Y + ARC_RADIUS * Math.sin(endRad);
+
+  const apexTopY = CENTER_Y - ARC_RADIUS;
 
   return (
     <div
@@ -75,10 +89,23 @@ export function RadialDial() {
           <linearGradient id="radial-arc-stroke" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="#d4d4d4" stopOpacity="0" />
             <stop offset="16%" stopColor="#d4d4d4" stopOpacity="0.65" />
-            <stop offset="50%" stopColor="#d4d4d4" stopOpacity="0.9" />
+            <stop offset="50%" stopColor="#d4d4d4" stopOpacity="0.95" />
             <stop offset="84%" stopColor="#d4d4d4" stopOpacity="0.65" />
             <stop offset="100%" stopColor="#d4d4d4" stopOpacity="0" />
           </linearGradient>
+
+          <linearGradient id="dial-window-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="black" stopOpacity="0" />
+            <stop offset="14%" stopColor="white" stopOpacity="0" />
+            <stop offset="28%" stopColor="white" stopOpacity="1" />
+            <stop offset="72%" stopColor="white" stopOpacity="1" />
+            <stop offset="86%" stopColor="white" stopOpacity="0" />
+            <stop offset="100%" stopColor="black" stopOpacity="0" />
+          </linearGradient>
+
+          <mask id="dial-window-mask">
+            <rect x="0" y="-60" width="800" height="220" fill="url(#dial-window-grad)" />
+          </mask>
         </defs>
 
         {/* Subtle wide light-grey curved guide arc */}
@@ -89,33 +116,26 @@ export function RadialDial() {
           strokeWidth="1"
         />
 
-        {/* Rotating radial tick marks synced with drag & sneaker transition */}
-        <g ref={dialGroupRef}>
-          {ticks.map((t) => (
-            <line
-              key={t.i}
-              x1={t.x1.toFixed(2)}
-              y1={t.y1.toFixed(2)}
-              x2={t.x2.toFixed(2)}
-              y2={t.y2.toFixed(2)}
-              stroke={t.isMajor ? '#bdbdbd' : '#d4d4d4'}
-              strokeWidth={t.isMajor ? 1.25 : 0.9}
-              strokeOpacity={t.fade}
-              strokeLinecap="round"
-            />
-          ))}
+        {/* Rotating radial ticks masked softly at the window edges */}
+        <g mask="url(#dial-window-mask)">
+          <g ref={dialGroupRef}>
+            {ticks.map((t) => (
+              <line
+                key={t.deg}
+                x1={t.x1.toFixed(2)}
+                y1={t.y1.toFixed(2)}
+                x2={t.x2.toFixed(2)}
+                y2={t.y2.toFixed(2)}
+                stroke={t.isRedAccent ? '#ef4444' : t.isMajor ? '#bdbdbd' : '#d4d4d4'}
+                strokeWidth={t.isRedAccent ? 2.1 : t.isMajor ? 1.2 : 0.9}
+                strokeLinecap="round"
+              />
+            ))}
+          </g>
         </g>
 
-        {/* Single crisp red (#ef4444) center indicator tick at top apex */}
-        <line
-          x1={CENTER_X}
-          y1={apexOuterY}
-          x2={CENTER_X}
-          y2={apexInnerY}
-          stroke="#ef4444"
-          strokeWidth="2.1"
-          strokeLinecap="round"
-        />
+        {/* Crisp stationary apex datum dot above center */}
+        <circle cx={CENTER_X} cy={apexTopY - 6} r="1.8" fill="#ef4444" />
       </svg>
     </div>
   );

@@ -57,7 +57,7 @@ export function App() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.22 }}
-              className="flex-1 w-full flex flex-col items-center justify-center px-4 sm:px-8 lg:px-12 py-2 sm:py-3 overflow-hidden"
+              className="flex-1 w-full flex flex-col items-center justify-center px-4 sm:px-8 lg:px-12 py-2 sm:py-3 overflow-x-clip overflow-y-visible"
             >
               <RadialDial />
               <SneakerStage />

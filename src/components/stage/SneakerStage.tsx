@@ -1,9 +1,25 @@
 import gsap from 'gsap';
 import { AnimatePresence } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { SNEAKERS } from '../../data/sneakers';
 import { useStore } from '../../store/useStore';
 import { FloatingCard } from '../ui/FloatingCard';
+
+interface TransitionState {
+  currentIndex: number;
+  prevIndex: number | null;
+  direction: 1 | -1;
+  transitionId: number;
+}
+
+interface DragSnapshot {
+  x: number;
+  y: number;
+  rotation: number;
+  scale: number;
+  wordX: number;
+  wordOpacity: number;
+}
 
 export function SneakerStage() {
   const activeIndex = useStore((s) => s.activeIndex);
@@ -11,70 +27,160 @@ export function SneakerStage() {
   const setDragDeltaX = useStore((s) => s.setDragDeltaX);
 
   const stageRef = useRef<HTMLDivElement>(null);
-  const shoeRef = useRef<HTMLDivElement>(null);
-  const wordRef = useRef<HTMLSpanElement>(null);
-  const prevIndexRef = useRef<number>(activeIndex);
-  const hasMountedRef = useRef(false);
+  const incomingShoeRef = useRef<HTMLDivElement>(null);
+  const outgoingShoeRef = useRef<HTMLDivElement>(null);
+  const incomingWordRef = useRef<HTMLSpanElement>(null);
+  const outgoingWordRef = useRef<HTMLSpanElement>(null);
+
   const hoverTimerRef = useRef<number | null>(null);
   const wheelLockRef = useRef<number>(0);
+  const dragSnapshotRef = useRef<DragSnapshot | null>(null);
+  const activeTransitionIdRef = useRef<number>(0);
 
   const [isDragging, setIsDragging] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isPinned, setIsPinned] = useState(false);
 
-  const activeSneaker = SNEAKERS[activeIndex];
+  const [transition, setTransition] = useState<TransitionState>({
+    currentIndex: activeIndex,
+    prevIndex: null,
+    direction: 1,
+    transitionId: 0,
+  });
 
-  // Smooth GSAP crossfade + horizontal slide & scale transition on silhouette change
-  useEffect(() => {
-    if (!hasMountedRef.current) {
-      hasMountedRef.current = true;
-      prevIndexRef.current = activeIndex;
-      return;
-    }
+  // Synchronously promote activeIndex -> currentIndex and preserve prevIndex for mid-air overlap
+  if (activeIndex !== transition.currentIndex) {
+    const dir: 1 | -1 = activeIndex > transition.currentIndex ? 1 : -1;
+    setTransition({
+      currentIndex: activeIndex,
+      prevIndex: transition.currentIndex,
+      direction: dir,
+      transitionId: transition.transitionId + 1,
+    });
+  }
 
-    const dir = activeIndex >= prevIndexRef.current ? 1 : -1;
-    prevIndexRef.current = activeIndex;
+  // Dual-layer top-arc swoop + blur-drop GSAP choreography (from above, never below the ruler)
+  useLayoutEffect(() => {
+    const { prevIndex, direction, transitionId } = transition;
+    if (prevIndex === null) return;
 
-    if (shoeRef.current) {
-      gsap.fromTo(
-        shoeRef.current,
+    activeTransitionIdRef.current = transitionId;
+    const snap = dragSnapshotRef.current;
+    dragSnapshotRef.current = null;
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        if (activeTransitionIdRef.current === transitionId) {
+          setTransition((s) =>
+            s.transitionId === transitionId ? { ...s, prevIndex: null } : s
+          );
+        }
+      },
+    });
+
+    // 1. Incoming sneaker swoops down from above & to the side onto the sole ruler
+    if (incomingShoeRef.current) {
+      tl.fromTo(
+        incomingShoeRef.current,
         {
+          x: direction * 140,
+          y: -60,
+          rotation: direction * 7,
+          scale: 0.92,
           opacity: 0,
-          x: dir * 68,
-          scale: 0.94,
-          rotation: dir * -1.8,
+          filter: 'blur(6px)',
         },
         {
-          opacity: 1,
           x: 0,
-          scale: 1,
+          y: 0,
           rotation: 0,
+          scale: 1,
+          opacity: 1,
+          filter: 'blur(0px)',
           duration: 0.65,
           ease: 'power3.out',
           overwrite: 'auto',
-        }
+        },
+        0
       );
     }
 
-    if (wordRef.current) {
-      gsap.fromTo(
-        wordRef.current,
+    // 2. Outgoing sneaker lifts upward and exits cleanly through the upper arc
+    if (outgoingShoeRef.current) {
+      tl.fromTo(
+        outgoingShoeRef.current,
         {
-          opacity: 0,
-          x: dir * 96,
-          scale: 0.97,
+          x: snap?.x ?? 0,
+          y: snap?.y ?? 0,
+          rotation: snap?.rotation ?? 0,
+          scale: snap?.scale ?? 1,
+          opacity: 1,
+          filter: 'blur(0px)',
         },
         {
-          opacity: 1,
-          x: 0,
-          scale: 1,
+          x: -direction * 140,
+          y: -45,
+          rotation: -direction * 7,
+          scale: 0.92,
+          opacity: 0,
+          filter: 'blur(8px)',
           duration: 0.65,
           ease: 'power3.out',
           overwrite: 'auto',
-        }
+        },
+        0
       );
     }
-  }, [activeIndex]);
+
+    // 3. Incoming kinetic word blur-drops from above
+    if (incomingWordRef.current) {
+      tl.fromTo(
+        incomingWordRef.current,
+        {
+          x: 0,
+          y: -48,
+          opacity: 0,
+          filter: 'blur(10px)',
+        },
+        {
+          x: 0,
+          y: 0,
+          opacity: 1,
+          filter: 'blur(0px)',
+          duration: 0.6,
+          ease: 'power3.out',
+          overwrite: 'auto',
+        },
+        0
+      );
+    }
+
+    // 4. Outgoing kinetic word drifts slightly upward into heavy blur & fades out
+    if (outgoingWordRef.current) {
+      tl.fromTo(
+        outgoingWordRef.current,
+        {
+          x: snap?.wordX ?? 0,
+          y: 0,
+          opacity: snap?.wordOpacity ?? 1,
+          filter: 'blur(0px)',
+        },
+        {
+          y: -30,
+          opacity: 0,
+          filter: 'blur(12px)',
+          duration: 0.6,
+          ease: 'power3.out',
+          overwrite: 'auto',
+        },
+        0
+      );
+    }
+
+    return () => {
+      tl.kill();
+    };
+  }, [transition.transitionId]);
 
   // Dismiss pinned floating card on outside tap or Escape
   useEffect(() => {
@@ -115,23 +221,27 @@ export function SneakerStage() {
   };
 
   const snapStageBack = () => {
-    if (shoeRef.current) {
-      gsap.to(shoeRef.current, {
+    dragSnapshotRef.current = null;
+    if (incomingShoeRef.current) {
+      gsap.to(incomingShoeRef.current, {
         x: 0,
+        y: 0,
         scale: 1,
         rotation: 0,
         opacity: 1,
-        duration: 0.55,
+        filter: 'blur(0px)',
+        duration: 0.5,
         ease: 'power3.out',
         overwrite: 'auto',
       });
     }
-    if (wordRef.current) {
-      gsap.to(wordRef.current, {
+    if (incomingWordRef.current) {
+      gsap.to(incomingWordRef.current, {
         x: 0,
-        scale: 1,
+        y: 0,
         opacity: 1,
-        duration: 0.55,
+        filter: 'blur(0px)',
+        duration: 0.5,
         ease: 'power3.out',
         overwrite: 'auto',
       });
@@ -149,6 +259,14 @@ export function SneakerStage() {
     let didDrag = false;
     let axisLocked: 'x' | 'y' | null = null;
     let velocityPxMs = 0;
+    let latestSnap: DragSnapshot = {
+      x: 0,
+      y: 0,
+      rotation: 0,
+      scale: 1,
+      wordX: 0,
+      wordOpacity: 1,
+    };
 
     const onMove = (ev: PointerEvent) => {
       const dx = ev.clientX - startX;
@@ -174,25 +292,31 @@ export function SneakerStage() {
       lastX = ev.clientX;
       lastTime = now;
 
-      // Apply soft rubber-band damping beyond stage bounds
       const atStart = activeIndex === 0 && dx > 0;
       const atEnd = activeIndex === SNEAKERS.length - 1 && dx < 0;
       const resistance = atStart || atEnd ? 0.28 : 0.62;
       const effectiveDx = dx * resistance;
+      const liftY = -Math.min(28, Math.abs(effectiveDx) * 0.16);
+      const rot = effectiveDx * 0.032;
+      const scl = 1 - Math.min(0.05, Math.abs(effectiveDx) * 0.00028);
+      const wordX = effectiveDx * 0.35;
+      const wordOpacity = Math.max(0.55, 1 - Math.abs(effectiveDx) * 0.0018);
 
+      latestSnap = { x: effectiveDx, y: liftY, rotation: rot, scale: scl, wordX, wordOpacity };
       setDragDeltaX(effectiveDx);
 
-      if (shoeRef.current) {
-        gsap.set(shoeRef.current, {
+      if (incomingShoeRef.current) {
+        gsap.set(incomingShoeRef.current, {
           x: effectiveDx,
-          rotation: effectiveDx * 0.015,
-          scale: 1 - Math.min(0.05, Math.abs(effectiveDx) * 0.00025),
+          y: liftY,
+          rotation: rot,
+          scale: scl,
         });
       }
-      if (wordRef.current) {
-        gsap.set(wordRef.current, {
-          x: effectiveDx * 0.48,
-          opacity: Math.max(0.45, 1 - Math.abs(effectiveDx) * 0.0018),
+      if (incomingWordRef.current) {
+        gsap.set(incomingWordRef.current, {
+          x: wordX,
+          opacity: wordOpacity,
         });
       }
     };
@@ -229,8 +353,10 @@ export function SneakerStage() {
         (dxTotal > 48 || velocityPxMs > 0.35) && activeIndex > 0;
 
       if (shouldNext) {
+        dragSnapshotRef.current = latestSnap;
         setActiveIndex(activeIndex + 1);
       } else if (shouldPrev) {
+        dragSnapshotRef.current = latestSnap;
         setActiveIndex(activeIndex - 1);
       } else {
         snapStageBack();
@@ -259,6 +385,9 @@ export function SneakerStage() {
     }
   };
 
+  const activeSneaker = SNEAKERS[transition.currentIndex];
+  const outgoingSneaker =
+    transition.prevIndex !== null ? SNEAKERS[transition.prevIndex] : null;
   const showQuickAdd = (isHovered || isPinned) && !isDragging;
 
   return (
@@ -271,20 +400,30 @@ export function SneakerStage() {
         isDragging ? 'cursor-grabbing' : 'cursor-grab'
       }`}
     >
-      {/* Giant Kinetic Background Word */}
+      {/* Dual-Layer Giant Kinetic Background Words */}
       <div
         aria-hidden="true"
         className="absolute inset-x-0 top-[37%] sm:top-[46%] -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-10 overflow-visible"
       >
+        {outgoingSneaker && (
+          <span
+            key={`out-word-${outgoingSneaker.id}-${transition.transitionId}`}
+            ref={outgoingWordRef}
+            className="absolute font-display font-black uppercase text-[23vw] md:text-[220px] tracking-tight leading-none text-[#0a0a0a] select-none whitespace-nowrap"
+          >
+            {outgoingSneaker.bigWord}
+          </span>
+        )}
         <span
-          ref={wordRef}
+          key={`in-word-${activeSneaker.id}`}
+          ref={incomingWordRef}
           className="font-display font-black uppercase text-[23vw] md:text-[220px] tracking-tight leading-none text-[#0a0a0a] select-none whitespace-nowrap"
         >
           {activeSneaker.bigWord}
         </span>
       </div>
 
-      {/* Centered Side-Profile Sneaker & Hover/Tap Floating Card */}
+      {/* Dual-Layer Side-Profile Sneakers & Hover/Tap Floating Card */}
       <div
         className="relative z-20 w-full max-w-[680px] xl:max-w-[740px] aspect-[1400/680] flex items-center justify-center"
         onMouseEnter={handleZoneEnter}
@@ -312,8 +451,30 @@ export function SneakerStage() {
           <div className="absolute w-[88%] h-[4px] rounded-full bg-black/[0.22] blur-[2.5px]" />
         </div>
 
+        {/* Outgoing Sneaker (exits upward through upper arc) */}
+        {outgoingSneaker && (
+          <div
+            key={`out-shoe-${outgoingSneaker.id}-${transition.transitionId}`}
+            ref={outgoingShoeRef}
+            className="absolute inset-0 flex items-center justify-center pointer-events-none no-select-drag"
+          >
+            <img
+              src={outgoingSneaker.image}
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              onError={(e) => {
+                e.currentTarget.src = outgoingSneaker.fallbackSvg;
+              }}
+              className="w-full h-full object-contain no-select-drag drop-shadow-[0_20px_28px_rgba(0,0,0,0.22)]"
+            />
+          </div>
+        )}
+
+        {/* Incoming / Active Sneaker (swoops in from above to rest on the sole ruler) */}
         <div
-          ref={shoeRef}
+          key={`in-shoe-${activeSneaker.id}`}
+          ref={incomingShoeRef}
           data-sneaker-hitbox="true"
           className="relative w-full h-full flex items-center justify-center no-select-drag"
         >
