@@ -1,17 +1,12 @@
 export interface Sneaker {
-  id:
-    | 'volt-low'
-    | 'sand-wave'
-    | 'rose-runner'
-    | 'navy-classic'
-    | 'lilac-glide'
-    | 'cloud-white';
+  id: 'volt' | 'sand' | 'rose' | 'navy' | 'lilac' | 'cloud';
   indexLabel: string;
-  modelName: string;
+  name: string;
   sku: string;
   colorway: string;
-  priceInr: number;
-  description: string;
+  desc: string;
+  price: number;
+  sizes: number[];
   image: string;
   fallbackSvg: string;
   accentHex: string;
@@ -23,7 +18,7 @@ export interface Sneaker {
   };
 }
 
-export const UK_SIZES = [6, 7, 8, 9, 10, 11] as const;
+export const UK_SIZES = [6, 7, 8, 9, 10, 11];
 
 export function formatINR(amount: number): string {
   return `₹${new Intl.NumberFormat('en-IN').format(amount)}`;
@@ -41,15 +36,15 @@ function makeFallbackSvg(primary: string, accent: string, sole: string): string 
 
 export const SNEAKERS: Sneaker[] = [
   {
-    id: 'volt-low',
+    id: 'volt',
     indexLabel: '01',
-    modelName: 'Volt Low',
+    name: 'Volt Low',
     sku: 'SLD-01-VLT',
     colorway: 'Volt Lime / Chalk / Obsidian',
-    priceInr: 14990,
-    description:
-      'Matte chalk calfskin energized with electric volt paneling, obsidian heel counter, and a stitched architectural cupsole.',
-    image: '/sneakers/volt-low.png',
+    desc: 'Matte chalk calfskin energized with electric volt paneling, obsidian heel counter, and a stitched architectural cupsole.',
+    price: 14990,
+    sizes: UK_SIZES,
+    image: '/sneakers/volt.png',
     fallbackSvg: makeFallbackSvg('#F5F5F2', '#B7FF2A', '#FFFFFF'),
     accentHex: '#B7FF2A',
     specs: {
@@ -60,15 +55,15 @@ export const SNEAKERS: Sneaker[] = [
     },
   },
   {
-    id: 'sand-wave',
+    id: 'sand',
     indexLabel: '02',
-    modelName: 'Sand Wave',
+    name: 'Sand Wave',
     sku: 'SLD-02-SND',
     colorway: 'Desert Sand / Oatmeal',
-    priceInr: 16490,
-    description:
-      'Breathable desert sand knit mesh and brushed suede overlays suspended over an organic sculpted wave midsole.',
-    image: '/sneakers/sand-wave.png',
+    desc: 'Breathable desert sand knit mesh and brushed suede overlays suspended over an organic sculpted wave midsole.',
+    price: 16490,
+    sizes: UK_SIZES,
+    image: '/sneakers/sand.png',
     fallbackSvg: makeFallbackSvg('#D8C8B4', '#A89074', '#F3ECE1'),
     accentHex: '#D8C8B4',
     specs: {
@@ -79,15 +74,15 @@ export const SNEAKERS: Sneaker[] = [
     },
   },
   {
-    id: 'rose-runner',
+    id: 'rose',
     indexLabel: '03',
-    modelName: 'Rose Runner',
+    name: 'Rose Runner',
     sku: 'SLD-03-RSE',
     colorway: 'Dusty Rose / Bone / Gum',
-    priceInr: 15290,
-    description:
-      'Dusty rose brushed suede paired with open-cell mauve mesh, tapered bone foam geometry, and natural gum grip.',
-    image: '/sneakers/rose-runner.png',
+    desc: 'Dusty rose brushed suede paired with open-cell mauve mesh, tapered bone foam geometry, and natural gum grip.',
+    price: 15290,
+    sizes: UK_SIZES,
+    image: '/sneakers/rose.png',
     fallbackSvg: makeFallbackSvg('#D9A5A7', '#F2E7E5', '#C28E58'),
     accentHex: '#D9A5A7',
     specs: {
@@ -98,15 +93,15 @@ export const SNEAKERS: Sneaker[] = [
     },
   },
   {
-    id: 'navy-classic',
+    id: 'navy',
     indexLabel: '04',
-    modelName: 'Navy Classic',
+    name: 'Navy Classic',
     sku: 'SLD-04-NVY',
     colorway: 'Midnight Navy / Vintage Cream',
-    priceInr: 13990,
-    description:
-      'Timeless court proportion cut from deep midnight navy Tuscan leather with a tonal suede toe cap and vintage cream sole.',
-    image: '/sneakers/navy-classic.png',
+    desc: 'Timeless court proportion cut from deep midnight navy Tuscan leather with a tonal suede toe cap and vintage cream sole.',
+    price: 13990,
+    sizes: UK_SIZES,
+    image: '/sneakers/navy.png',
     fallbackSvg: makeFallbackSvg('#1C2A44', '#394D72', '#F3EFE6'),
     accentHex: '#1C2A44',
     specs: {
@@ -117,15 +112,15 @@ export const SNEAKERS: Sneaker[] = [
     },
   },
   {
-    id: 'lilac-glide',
+    id: 'lilac',
     indexLabel: '05',
-    modelName: 'Lilac Glide',
+    name: 'Lilac Glide',
     sku: 'SLD-05-LLC',
     colorway: 'Pastel Lilac / Pearl',
-    priceInr: 17490,
-    description:
-      'Soft pastel lilac nubuck and seamless engineered mesh contoured onto a curved pearl rocker sole for zero-drag stride.',
-    image: '/sneakers/lilac-glide.png',
+    desc: 'Soft pastel lilac nubuck and seamless engineered mesh contoured onto a curved pearl rocker sole for zero-drag stride.',
+    price: 17490,
+    sizes: UK_SIZES,
+    image: '/sneakers/lilac.png',
     fallbackSvg: makeFallbackSvg('#C8B4DC', '#E8E1F2', '#F7F5FA'),
     accentHex: '#C8B4DC',
     specs: {
@@ -136,15 +131,15 @@ export const SNEAKERS: Sneaker[] = [
     },
   },
   {
-    id: 'cloud-white',
+    id: 'cloud',
     indexLabel: '06',
-    modelName: 'Cloud White',
+    name: 'Cloud White',
     sku: 'SLD-06-CLD',
     colorway: 'Monochrome Cloud White',
-    priceInr: 14490,
-    description:
-      'Pure architectural minimalism in matte cloud-white full-grain calfskin with concealed seams and waxed cotton laces.',
-    image: '/sneakers/cloud-white.png',
+    desc: 'Pure architectural minimalism in matte cloud-white full-grain calfskin with concealed seams and waxed cotton laces.',
+    price: 14490,
+    sizes: UK_SIZES,
+    image: '/sneakers/cloud.png',
     fallbackSvg: makeFallbackSvg('#F7F7F7', '#DEDEDE', '#FFFFFF'),
     accentHex: '#E5E5E5',
     specs: {

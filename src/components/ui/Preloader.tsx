@@ -53,7 +53,6 @@ export function Preloader({ onComplete }: PreloaderProps) {
           containerRef.current,
           {
             yPercent: -100,
-            opacity: 0.98,
             duration: 0.65,
             ease: 'power3.inOut',
           },
@@ -81,10 +80,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
         SHOELADA
       </span>
       <div className="mt-5 w-32 h-[1px] bg-white/15 overflow-hidden">
-        <div
-          ref={barRef}
-          className="w-full h-full bg-white origin-left"
-        />
+        <div ref={barRef} className="w-full h-full bg-white origin-left" />
       </div>
     </div>
   );

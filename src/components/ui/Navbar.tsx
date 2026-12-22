@@ -1,6 +1,7 @@
+import gsap from 'gsap';
 import { ShoppingBag } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
-import { useStore } from '../store/useStore';
+import { useEffect, useRef } from 'react';
+import { useStore } from '../../store/useStore';
 
 export function Navbar() {
   const bag = useStore((s) => s.bag);
@@ -8,7 +9,18 @@ export function Navbar() {
   const setActiveIndex = useStore((s) => s.setActiveIndex);
   const setBagOpen = useStore((s) => s.setBagOpen);
 
+  const badgeRef = useRef<HTMLSpanElement>(null);
   const bagCount = bag.reduce((sum, item) => sum + item.quantity, 0);
+
+  useEffect(() => {
+    if (bagCount > 0 && badgeRef.current) {
+      gsap.fromTo(
+        badgeRef.current,
+        { scale: 0.45 },
+        { scale: 1, duration: 0.35, ease: 'back.out(2.2)', overwrite: 'auto' }
+      );
+    }
+  }, [bagCount]);
 
   return (
     <header className="relative z-40 w-full px-5 sm:px-10 lg:px-14 pt-5 sm:pt-7 pb-3 flex items-center justify-between bg-transparent">
@@ -56,7 +68,7 @@ export function Navbar() {
         </span>
       </button>
 
-      {/* Right: Shopping bag with live count badge */}
+      {/* Right: Shopping bag icon with live count badge */}
       <button
         type="button"
         onClick={() => setBagOpen(true)}
@@ -65,21 +77,15 @@ export function Navbar() {
         className="relative p-2.5 -mr-2 rounded-full text-[#111111] hover:bg-black/[0.05] active:scale-95 transition-all cursor-pointer"
       >
         <ShoppingBag className="w-[19px] h-[19px]" strokeWidth={1.75} />
-        <AnimatePresence>
-          {bagCount > 0 && (
-            <motion.span
-              key={bagCount}
-              initial={{ scale: 0.4, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.4, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 520, damping: 24 }}
-              data-testid="bag-count-badge"
-              className="absolute top-1 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#111111] text-white flex items-center justify-center font-mono text-[10px] font-semibold leading-none tabular-nums shadow-xs"
-            >
-              {bagCount}
-            </motion.span>
-          )}
-        </AnimatePresence>
+        {bagCount > 0 && (
+          <span
+            ref={badgeRef}
+            data-testid="bag-count-badge"
+            className="absolute top-1 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#111111] text-white flex items-center justify-center font-mono text-[10px] font-semibold leading-none tabular-nums shadow-xs"
+          >
+            {bagCount}
+          </span>
+        )}
       </button>
     </header>
   );

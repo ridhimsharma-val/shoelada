@@ -1,8 +1,8 @@
 import gsap from 'gsap';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { formatINR, SNEAKERS } from '../data/sneakers';
-import { useStore } from '../store/useStore';
+import { formatINR, SNEAKERS } from '../../data/sneakers';
+import { useStore } from '../../store/useStore';
 
 function getCircularOffset(index: number, activeIndex: number, total: number): number {
   let d = index - activeIndex;
@@ -11,7 +11,7 @@ function getCircularOffset(index: number, activeIndex: number, total: number): n
   return d;
 }
 
-export function DiagonalCarousel() {
+export function CarouselView() {
   const activeIndex = useStore((s) => s.activeIndex);
   const setActiveIndex = useStore((s) => s.setActiveIndex);
   const nextSneaker = useStore((s) => s.nextSneaker);
@@ -48,8 +48,6 @@ export function DiagonalCarousel() {
       const isCompact = stageDims.width < 768;
       const isTablet = stageDims.width >= 768 && stageDims.width < 1120;
 
-      // Center active shoe rests cleanly in studio center; on compact screens shifts slightly higher
-      // so the editorial block sits comfortably beneath without crowding.
       const baseX = isCompact ? 0 : isTablet ? 34 : 52;
       const baseY = isCompact ? -68 : -8;
 
@@ -65,16 +63,8 @@ export function DiagonalCarousel() {
           : Math.min(162, stageDims.height * 0.22);
 
       if (d === 0) {
-        return {
-          x: baseX,
-          y: baseY,
-          scale: 1,
-          opacity: 1,
-          blur: 0,
-          zIndex: 30,
-        };
+        return { x: baseX, y: baseY, scale: 1, opacity: 1, blur: 0, zIndex: 30 };
       }
-
       if (d === 1) {
         return {
           x: baseX + stepX,
@@ -85,7 +75,6 @@ export function DiagonalCarousel() {
           zIndex: 20,
         };
       }
-
       if (d === 2) {
         return {
           x: baseX + stepX * 1.72,
@@ -96,7 +85,6 @@ export function DiagonalCarousel() {
           zIndex: 10,
         };
       }
-
       if (d === -1) {
         return {
           x: baseX - stepX * 0.92,
@@ -107,7 +95,6 @@ export function DiagonalCarousel() {
           zIndex: 20,
         };
       }
-
       if (d === -2) {
         return {
           x: baseX - stepX * 1.56,
@@ -118,8 +105,6 @@ export function DiagonalCarousel() {
           zIndex: 10,
         };
       }
-
-      // d === 3 (far wrap node off upper-right)
       return {
         x: baseX + stepX * 2.28,
         y: baseY - stepY * 2.28,
@@ -132,7 +117,6 @@ export function DiagonalCarousel() {
     [stageDims]
   );
 
-  // Position and GSAP-animate all 6 shoes along the bottom-left -> center -> upper-right diagonal line
   useLayoutEffect(() => {
     SNEAKERS.forEach((_, idx) => {
       const el = itemRefs.current[idx];
@@ -156,10 +140,8 @@ export function DiagonalCarousel() {
         return;
       }
 
-      // Teleport across the invisible back wrap (e.g. -2 <-> +3) so shoes never cut across the hero
       if (prevD !== undefined && Math.abs(d - prevD) > 2) {
-        const entryD = d > 0 ? 3 : -2;
-        const entry = getCoordsForOffset(entryD);
+        const entry = getCoordsForOffset(d > 0 ? 3 : -2);
         gsap.set(el, {
           x: entry.x,
           y: entry.y,
@@ -201,14 +183,13 @@ export function DiagonalCarousel() {
     hasMountedRef.current = true;
   }, [activeIndex, getCoordsForOffset]);
 
-  // Pointer drag / swipe along diagonal or horizontal axis
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
-    if ((e.target as HTMLElement)?.closest('button, a')) {
-      // Allow sneaker item buttons to handle click if not dragged, while still tracking drags
-      if (!(e.target as HTMLElement)?.closest('[data-carousel-shoe="true"]')) {
-        return;
-      }
+    if (
+      (e.target as HTMLElement)?.closest('button, a') &&
+      !(e.target as HTMLElement)?.closest('[data-carousel-shoe="true"]')
+    ) {
+      return;
     }
 
     const startX = e.clientX;
@@ -227,13 +208,9 @@ export function DiagonalCarousel() {
       if (moved < 36) return;
       const dx = ev.clientX - startX;
       const dy = ev.clientY - startY;
-      // Moving left or down advances along bottom-left <- center <- upper-right
       const score = dx - dy * 0.65;
-      if (score < -36) {
-        nextSneaker();
-      } else if (score > 36) {
-        prevSneaker();
-      }
+      if (score < -36) nextSneaker();
+      else if (score > 36) prevSneaker();
     };
 
     window.addEventListener('pointermove', onMove, { passive: true });
@@ -261,7 +238,7 @@ export function DiagonalCarousel() {
       onWheel={handleWheel}
       className="relative flex-1 w-full overflow-hidden flex items-center justify-center select-none"
     >
-      {/* Subtle architectural diagonal perspective hairline (bottom-left -> upper-right) */}
+      {/* Subtle diagonal perspective guideline */}
       <svg
         aria-hidden="true"
         viewBox="0 0 1440 800"
@@ -280,7 +257,7 @@ export function DiagonalCarousel() {
         />
       </svg>
 
-      {/* 6 Sneakers positioned along the diagonal 3D-depth trajectory */}
+      {/* 6 Sneakers along the bottom-left -> center -> upper-right diagonal path */}
       <div className="relative w-full h-full flex items-center justify-center">
         {SNEAKERS.map((shoe, idx) => {
           const isActive = idx === activeIndex;
@@ -294,22 +271,14 @@ export function DiagonalCarousel() {
               data-carousel-shoe="true"
               data-active={isActive ? 'true' : 'false'}
               aria-label={
-                isActive
-                  ? `View details for ${shoe.modelName}`
-                  : `Focus ${shoe.modelName}`
+                isActive ? `View details for ${shoe.name}` : `Focus ${shoe.name}`
               }
               onClick={() => {
-                if (isActive) {
-                  openDetail(idx);
-                } else {
-                  setActiveIndex(idx);
-                }
+                if (isActive) openDetail(idx);
+                else setActiveIndex(idx);
               }}
-              className={`absolute w-[64vw] max-w-[540px] sm:w-[46vw] sm:max-w-[580px] lg:w-[42vw] lg:max-w-[620px] aspect-[1400/680] flex items-center justify-center focus:outline-none ${
-                isActive ? 'cursor-pointer' : 'cursor-pointer'
-              }`}
+              className="absolute w-[64vw] max-w-[540px] sm:w-[46vw] sm:max-w-[580px] lg:w-[42vw] lg:max-w-[620px] aspect-[1400/680] flex items-center justify-center focus:outline-none cursor-pointer"
             >
-              {/* Soft elliptical studio floor shadow (strongest under active hero shoe) */}
               <div
                 aria-hidden="true"
                 className={`absolute left-1/2 -translate-x-1/2 bottom-[6%] w-[78%] h-[22px] rounded-full pointer-events-none transition-opacity duration-500 ${
@@ -321,7 +290,7 @@ export function DiagonalCarousel() {
 
               <img
                 src={shoe.image}
-                alt={`${shoe.modelName} — ${shoe.colorway}`}
+                alt={`${shoe.name} — ${shoe.colorway}`}
                 draggable={false}
                 onError={(e) => {
                   e.currentTarget.src = shoe.fallbackSvg;
@@ -350,11 +319,11 @@ export function DiagonalCarousel() {
         </div>
 
         <h1 className="font-display font-bold text-[30px] sm:text-[40px] lg:text-[44px] tracking-[-0.03em] leading-[1.02] text-[#111111]">
-          {activeSneaker.modelName}
+          {activeSneaker.name}
         </h1>
 
         <p className="mt-2.5 text-[12px] sm:text-[13.5px] leading-[1.45] sm:leading-[1.5] text-[#555555] line-clamp-3">
-          {activeSneaker.description}
+          {activeSneaker.desc}
         </p>
 
         <div className="mt-4 flex items-center gap-4">
@@ -362,7 +331,7 @@ export function DiagonalCarousel() {
             data-testid="carousel-inr-price"
             className="font-mono text-[18px] sm:text-[20px] font-semibold tracking-tight tabular-nums text-[#111111]"
           >
-            {formatINR(activeSneaker.priceInr)}
+            {formatINR(activeSneaker.price)}
           </span>
 
           <button
@@ -390,7 +359,7 @@ export function DiagonalCarousel() {
         </span>
       </div>
 
-      {/* Subtle Bottom-Center Navigation Controls */}
+      {/* Subtle Navigation Controls */}
       <div className="absolute z-30 bottom-6 sm:bottom-8 right-5 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 flex items-center gap-2 rounded-full bg-white/80 backdrop-blur-md border border-black/[0.08] px-1.5 py-1 shadow-xs">
         <button
           type="button"

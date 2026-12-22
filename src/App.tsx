@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
-import { BagDrawer } from './components/BagDrawer';
-import { DiagonalCarousel } from './components/DiagonalCarousel';
-import { Navbar } from './components/Navbar';
-import { Preloader } from './components/Preloader';
-import { SplitDetailView } from './components/SplitDetailView';
+import { BagDrawer } from './components/ui/BagDrawer';
+import { Navbar } from './components/ui/Navbar';
+import { Preloader } from './components/ui/Preloader';
+import { CarouselView } from './components/views/CarouselView';
+import { DetailView } from './components/views/DetailView';
 import { useStore } from './store/useStore';
 
 export function App() {
@@ -46,7 +46,7 @@ export function App() {
       <Navbar />
 
       <main className="flex-1 flex flex-col min-h-0">
-        {viewMode === 'detail' ? <SplitDetailView /> : <DiagonalCarousel />}
+        {viewMode === 'detail' ? <DetailView /> : <CarouselView />}
       </main>
 
       <BagDrawer />
