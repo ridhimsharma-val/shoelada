@@ -684,7 +684,7 @@ export function Sneaker360Viewer({
       ref={containerRef}
       data-testid="sneaker-360-viewer"
       onClick={(e) => e.stopPropagation()}
-      className="relative w-full h-full min-h-[250px] sm:min-h-[320px] flex items-center justify-center"
+      className="relative w-full h-full min-h-[230px] sm:min-h-[270px] lg:min-h-0 flex items-center justify-center"
     >
       <canvas
         ref={canvasRef}
