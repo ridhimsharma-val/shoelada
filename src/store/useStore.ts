@@ -1,9 +1,22 @@
 import { create } from 'zustand';
-import { SNEAKERS, type Sneaker } from '../data/sneakers';
+import {
+  SNEAKERS,
+  type Sneaker,
+  type SneakerColorway,
+} from '../data/sneakers';
+
+export interface BagItemColorway {
+  name: string;
+  hex: string;
+  filter: string;
+  skuSuffix?: string;
+  image?: string;
+}
 
 export interface BagItem {
   key: string;
   sneaker: Sneaker;
+  colorway: BagItemColorway;
   size: string;
   quantity: number;
 }
@@ -12,6 +25,7 @@ export type ViewMode = 'carousel' | 'detail';
 
 interface ShoeladaStore {
   activeIndex: number;
+  activeColorwayIndex: number;
   viewMode: ViewMode;
   selectedSize: string;
   bag: BagItem[];
@@ -19,12 +33,13 @@ interface ShoeladaStore {
   isAnimatingAdd: boolean;
 
   setActiveIndex: (index: number) => void;
+  setActiveColorwayIndex: (index: number) => void;
   nextSneaker: () => void;
   prevSneaker: () => void;
   openDetail: (index?: number) => void;
   closeDetail: () => void;
   setSelectedSize: (size: string) => void;
-  addToBag: (sneaker: Sneaker, size: string) => void;
+  addToBag: (sneaker: Sneaker, size: string, colorway?: SneakerColorway) => void;
   removeFromBag: (keyOrId: string) => void;
   updateBagQty: (key: string, delta: number) => void;
   clearBag: () => void;
@@ -34,6 +49,7 @@ interface ShoeladaStore {
 
 export const useStore = create<ShoeladaStore>((set) => ({
   activeIndex: 0,
+  activeColorwayIndex: 0,
   viewMode: 'carousel',
   selectedSize: 'UK 8',
   bag: [],
@@ -43,17 +59,28 @@ export const useStore = create<ShoeladaStore>((set) => ({
   setActiveIndex: (index) =>
     set({
       activeIndex: ((index % SNEAKERS.length) + SNEAKERS.length) % SNEAKERS.length,
+      activeColorwayIndex: 0,
+    }),
+
+  setActiveColorwayIndex: (index) =>
+    set((state) => {
+      const total = SNEAKERS[state.activeIndex]?.colorways.length || 1;
+      return {
+        activeColorwayIndex: ((index % total) + total) % total,
+      };
     }),
 
   nextSneaker: () =>
     set((state) => ({
       activeIndex: (state.activeIndex + 1) % SNEAKERS.length,
+      activeColorwayIndex: 0,
     })),
 
   prevSneaker: () =>
     set((state) => ({
       activeIndex:
         (state.activeIndex - 1 + SNEAKERS.length) % SNEAKERS.length,
+      activeColorwayIndex: 0,
     })),
 
   openDetail: (index) =>
@@ -62,6 +89,7 @@ export const useStore = create<ShoeladaStore>((set) => ({
         typeof index === 'number'
           ? ((index % SNEAKERS.length) + SNEAKERS.length) % SNEAKERS.length
           : state.activeIndex,
+      activeColorwayIndex: 0,
       viewMode: 'detail',
     })),
 
@@ -73,9 +101,17 @@ export const useStore = create<ShoeladaStore>((set) => ({
 
   setSelectedSize: (selectedSize) => set({ selectedSize }),
 
-  addToBag: (sneaker, size) =>
+  addToBag: (sneaker, size, colorway) =>
     set((state) => {
-      const key = `${sneaker.id}-${size}`;
+      const resolved = colorway ?? sneaker.colorways[0];
+      const cw: BagItemColorway = {
+        name: resolved.name,
+        hex: resolved.hex,
+        filter: resolved.filter,
+        skuSuffix: resolved.skuSuffix,
+        image: resolved.image,
+      };
+      const key = `${sneaker.id}-${cw.name}-${size}`;
       const existing = state.bag.find((item) => item.key === key);
       if (existing) {
         return {
@@ -85,7 +121,7 @@ export const useStore = create<ShoeladaStore>((set) => ({
         };
       }
       return {
-        bag: [...state.bag, { key, sneaker, size, quantity: 1 }],
+        bag: [...state.bag, { key, sneaker, colorway: cw, size, quantity: 1 }],
       };
     }),
 

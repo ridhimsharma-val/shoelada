@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { Check, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { formatINR } from '../../data/sneakers';
+import { formatINR, getSneakerSku } from '../../data/sneakers';
 import { useStore } from '../../store/useStore';
 
 interface ConfirmedOrder {
@@ -183,8 +183,9 @@ export function BagDrawer() {
               >
                 <div className="w-20 h-16 rounded-xl bg-[#f2f2f2] border border-black/[0.05] p-1.5 flex items-center justify-center shrink-0">
                   <img
-                    src={item.sneaker.image}
-                    alt={item.sneaker.name}
+                    src={item.colorway.image ?? item.sneaker.image}
+                    alt={`${item.sneaker.name} — ${item.colorway.name}`}
+                    style={{ filter: item.colorway.filter }}
                     onError={(e) => {
                       e.currentTarget.src = item.sneaker.fallbackSvg;
                     }}
@@ -195,7 +196,7 @@ export function BagDrawer() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <span className="font-mono text-[10px] text-[#737373]">
-                        {item.sneaker.sku}
+                        {getSneakerSku(item.sneaker, item.colorway.skuSuffix)}
                       </span>
                       <h3 className="font-display font-bold text-[14px] text-[#111111]">
                         {item.sneaker.name}
@@ -212,8 +213,14 @@ export function BagDrawer() {
                     </button>
                   </div>
 
-                  <p className="text-[11px] text-[#737373] mt-0.5">
-                    {item.sneaker.colorway} ·{' '}
+                  <p className="text-[11px] text-[#737373] mt-0.5 flex items-center gap-1.5">
+                    <span
+                      className="w-2 h-2 rounded-full border border-black/20 shrink-0"
+                      style={{ backgroundColor: item.colorway.hex }}
+                      aria-hidden="true"
+                    />
+                    <span>{item.colorway.name}</span>
+                    <span>·</span>
                     <span className="font-mono text-[#111111] font-medium">
                       {item.size}
                     </span>

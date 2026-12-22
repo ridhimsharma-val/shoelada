@@ -1,9 +1,10 @@
 import gsap from 'gsap';
 import { useEffect, useRef } from 'react';
-import type { Sneaker } from '../../data/sneakers';
+import type { Sneaker, SneakerColorway } from '../../data/sneakers';
 
 interface BagDropAnimationProps {
   sneaker: Sneaker;
+  colorway: SneakerColorway;
   isActive: boolean;
   onCatch: () => void;
   onRevealHero: () => void;
@@ -12,6 +13,7 @@ interface BagDropAnimationProps {
 
 export function BagDropAnimation({
   sneaker,
+  colorway,
   isActive,
   onCatch,
   onRevealHero,
@@ -193,13 +195,14 @@ export function BagDropAnimation({
         className="relative z-20 w-full max-w-[600px] aspect-[1400/680] flex items-center justify-center opacity-0 pointer-events-none no-select-drag"
       >
         <img
-          src={sneaker.image}
+          src={colorway.image ?? sneaker.image}
           alt=""
           draggable={false}
+          style={{ filter: colorway.filter }}
           onError={(e) => {
             e.currentTarget.src = sneaker.fallbackSvg;
           }}
-          className="w-full h-full object-contain drop-shadow-[0_18px_24px_rgba(0,0,0,0.2)]"
+          className="w-full h-full object-contain"
         />
       </div>
 

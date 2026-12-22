@@ -1,32 +1,33 @@
 import gsap from 'gsap';
 import { ArrowLeft, Check } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { formatINR, SNEAKERS } from '../../data/sneakers';
+import { formatINR, getSneakerSku, SNEAKERS } from '../../data/sneakers';
 import { useStore } from '../../store/useStore';
 import { BagDropAnimation } from '../ui/BagDropAnimation';
 
 export function DetailView() {
   const activeIndex = useStore((s) => s.activeIndex);
+  const activeColorwayIndex = useStore((s) => s.activeColorwayIndex);
   const selectedSize = useStore((s) => s.selectedSize);
   const isAnimatingAdd = useStore((s) => s.isAnimatingAdd);
-  const setActiveIndex = useStore((s) => s.setActiveIndex);
+  const setActiveColorwayIndex = useStore((s) => s.setActiveColorwayIndex);
   const closeDetail = useStore((s) => s.closeDetail);
   const setSelectedSize = useStore((s) => s.setSelectedSize);
   const addToBag = useStore((s) => s.addToBag);
   const setAnimatingAdd = useStore((s) => s.setAnimatingAdd);
 
   const [addedFeedback, setAddedFeedback] = useState(false);
-  const [exitingIndex, setExitingIndex] = useState<number | null>(null);
 
   const heroShoeRef = useRef<HTMLDivElement>(null);
-  const exitingShoeRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const firstMountRef = useRef(true);
   const prevIndexRef = useRef(activeIndex);
   const feedbackTimerRef = useRef<number | null>(null);
 
   const sneaker = SNEAKERS[activeIndex];
-  const exitingSneaker = exitingIndex !== null ? SNEAKERS[exitingIndex] : null;
+  const activeColorway =
+    sneaker.colorways[activeColorwayIndex] ?? sneaker.colorways[0];
+  const activeSku = getSneakerSku(sneaker, activeColorway.skuSuffix);
 
   useEffect(() => {
     return () => {
@@ -66,11 +67,8 @@ export function DetailView() {
       return;
     }
 
-    const previous = prevIndexRef.current;
-    if (previous !== activeIndex) {
-      setExitingIndex(previous);
+    if (prevIndexRef.current !== activeIndex) {
       prevIndexRef.current = activeIndex;
-
       if (feedbackTimerRef.current !== null) {
         window.clearTimeout(feedbackTimerRef.current);
         feedbackTimerRef.current = null;
@@ -92,30 +90,6 @@ export function DetailView() {
     }
   }, [activeIndex]);
 
-  useLayoutEffect(() => {
-    if (exitingIndex === null || !exitingShoeRef.current) return;
-
-    const tween = gsap.fromTo(
-      exitingShoeRef.current,
-      { x: 0, scale: 1, opacity: 1 },
-      {
-        x: -24,
-        scale: 0.95,
-        opacity: 0,
-        duration: 0.32,
-        ease: 'power2.out',
-        overwrite: 'auto',
-        onComplete: () => {
-          setExitingIndex(null);
-        },
-      }
-    );
-
-    return () => {
-      tween.kill();
-    };
-  }, [exitingIndex]);
-
   const handleAddToBag = () => {
     if (isAnimatingAdd) return;
     if (feedbackTimerRef.current !== null) {
@@ -131,8 +105,8 @@ export function DetailView() {
   };
 
   const handleCatch = useCallback(() => {
-    addToBag(sneaker, selectedSize);
-  }, [addToBag, sneaker, selectedSize]);
+    addToBag(sneaker, selectedSize, activeColorway);
+  }, [addToBag, sneaker, selectedSize, activeColorway]);
 
   const handleRevealHero = useCallback(() => {
     if (heroShoeRef.current) {
@@ -172,36 +146,20 @@ export function DetailView() {
             <span>Back to Collection</span>
           </button>
 
-          <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#737373]">
-            {sneaker.id} / 06 · {sneaker.sku}
+          <span
+            data-testid="detail-stage-sku"
+            className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#737373]"
+          >
+            {sneaker.id} / 06 · {activeSku}
           </span>
         </div>
 
-        {/* Center Stage: Sneaker Crossfade & Matte-Black Bag Drop-In Sequence */}
+        {/* Center Stage: Hero Sneaker with Smooth Colorway Filter Transition & Drop-In Bag */}
         <div
           className={`relative flex-1 flex items-center justify-center my-4 min-h-[250px] sm:min-h-[260px] ${
             isAnimatingAdd ? 'z-[35]' : 'z-10'
           }`}
         >
-          {exitingSneaker && (
-            <div
-              ref={exitingShoeRef}
-              aria-hidden="true"
-              className="absolute inset-0 m-auto z-[5] w-full max-w-[600px] aspect-[1400/680] flex items-center justify-center pointer-events-none no-select-drag"
-            >
-              <div className="absolute left-1/2 -translate-x-1/2 bottom-[6%] w-[78%] h-[22px] rounded-full bg-black/[0.14] blur-[14px] pointer-events-none" />
-              <img
-                src={exitingSneaker.image}
-                alt=""
-                draggable={false}
-                onError={(e) => {
-                  e.currentTarget.src = exitingSneaker.fallbackSvg;
-                }}
-                className="relative z-10 w-full h-full object-contain no-select-drag drop-shadow-[0_22px_28px_rgba(0,0,0,0.16)]"
-              />
-            </div>
-          )}
-
           <div
             ref={heroShoeRef}
             data-testid="detail-hero-shoe"
@@ -209,21 +167,23 @@ export function DetailView() {
           >
             <div
               aria-hidden="true"
-              className="absolute left-1/2 -translate-x-1/2 bottom-[6%] w-[78%] h-[24px] rounded-full bg-black/[0.18] blur-[16px] pointer-events-none"
+              className="absolute left-1/2 -translate-x-1/2 bottom-[6%] w-[78%] h-[24px] rounded-full bg-black/[0.22] blur-[16px] pointer-events-none"
             />
             <img
-              src={sneaker.image}
-              alt={`${sneaker.name} side profile`}
+              src={activeColorway.image ?? sneaker.image}
+              alt={`${sneaker.name} — ${activeColorway.name}`}
               draggable={false}
+              style={{ filter: activeColorway.filter }}
               onError={(e) => {
                 e.currentTarget.src = sneaker.fallbackSvg;
               }}
-              className="relative z-10 w-full h-full object-contain no-select-drag drop-shadow-[0_24px_30px_rgba(0,0,0,0.16)]"
+              className="relative z-10 w-full h-full object-contain no-select-drag transition-[filter] duration-500 ease-out"
             />
           </div>
 
           <BagDropAnimation
             sneaker={sneaker}
+            colorway={activeColorway}
             isActive={isAnimatingAdd}
             onCatch={handleCatch}
             onRevealHero={handleRevealHero}
@@ -231,46 +191,59 @@ export function DetailView() {
           />
         </div>
 
-        {/* Bottom-left: Horizontal 6-Sneaker Thumbnail Strip */}
+        {/* Bottom-left: Colorway Thumbnail Strip for Active Sneaker */}
         <div
-          aria-label="Switch sneaker silhouette"
-          className="relative z-30 grid grid-cols-6 gap-1.5 sm:gap-2.5 w-full max-w-[640px]"
+          aria-label={`Select colorway for ${sneaker.name}`}
+          data-testid="colorway-strip"
+          className={`relative z-30 grid gap-2 w-full ${
+            sneaker.colorways.length === 4
+              ? 'grid-cols-4 max-w-[460px]'
+              : 'grid-cols-5 max-w-[560px]'
+          }`}
         >
-          {SNEAKERS.map((item, idx) => {
-            const isCurrent = idx === activeIndex;
+          {sneaker.colorways.map((cw, idx) => {
+            const isCurrent = idx === activeColorwayIndex;
             return (
               <button
-                key={item.id}
+                key={cw.id}
                 type="button"
                 onClick={() => {
-                  if (!isAnimatingAdd && idx !== activeIndex) {
-                    setActiveIndex(idx);
+                  if (!isAnimatingAdd && idx !== activeColorwayIndex) {
+                    setActiveColorwayIndex(idx);
                   }
                 }}
-                data-testid={`detail-thumb-${item.id}`}
-                aria-label={`Select ${item.name}`}
+                data-testid={`detail-colorway-${cw.id}`}
+                aria-label={`${sneaker.name} — ${cw.name} colorway`}
                 aria-current={isCurrent ? 'true' : undefined}
                 className={`group rounded-lg sm:rounded-xl px-1.5 py-2 sm:p-2 border-x border-t border-black/[0.08] border-b-2 transition-all text-left cursor-pointer ${
                   isCurrent
                     ? 'bg-white border-b-[#111111] shadow-sm opacity-100'
-                    : 'bg-white/75 border-b-transparent hover:border-x-black/25 hover:border-t-black/25 hover:border-b-black/40 opacity-65 hover:opacity-100'
+                    : 'bg-white/75 border-b-transparent hover:border-x-black/25 hover:border-t-black/25 hover:border-b-black/40 opacity-70 hover:opacity-100'
                 }`}
               >
                 <div className="aspect-[16/9] flex items-center justify-center">
                   <img
-                    src={item.image}
-                    alt={item.name}
+                    src={cw.image ?? sneaker.image}
+                    alt={`${sneaker.name} in ${cw.name}`}
+                    style={{ filter: cw.filter }}
                     onError={(e) => {
-                      e.currentTarget.src = item.fallbackSvg;
+                      e.currentTarget.src = sneaker.fallbackSvg;
                     }}
                     className="w-full h-full object-contain transition-transform duration-200 group-hover:scale-105"
                   />
                 </div>
-                <div className="mt-1 flex items-center justify-between font-mono text-[9px] text-[#737373]">
-                  <span>{item.id}</span>
-                  <span className="hidden sm:inline truncate ml-1 text-[#111111] font-medium">
-                    {item.name.split(' ')[0]}
+                <div className="mt-1.5 flex items-center justify-between gap-1 font-mono text-[8.5px] sm:text-[9px] text-[#737373]">
+                  <span className="truncate min-w-0">
+                    {cw.id}{' '}
+                    <span className="hidden sm:inline text-[#111111] font-medium">
+                      {cw.name}
+                    </span>
                   </span>
+                  <span
+                    className="w-2 h-2 rounded-full border border-black/20 shrink-0"
+                    style={{ backgroundColor: cw.hex }}
+                    aria-hidden="true"
+                  />
                 </div>
               </button>
             );
@@ -285,12 +258,16 @@ export function DetailView() {
       >
         <div>
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#737373]">
-              {sneaker.sku} · EDITION {sneaker.id}
+            <span
+              data-testid="detail-panel-sku"
+              className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#737373]"
+            >
+              {activeSku} · EDITION {sneaker.id}
             </span>
             <span
-              className="w-3.5 h-3.5 rounded-full border border-black/15"
-              style={{ backgroundColor: sneaker.accentHex }}
+              data-testid="detail-color-dot"
+              className="w-3.5 h-3.5 rounded-full border border-black/15 transition-colors duration-300"
+              style={{ backgroundColor: activeColorway.hex }}
               aria-hidden="true"
             />
           </div>
@@ -299,8 +276,11 @@ export function DetailView() {
             {sneaker.name}
           </h1>
 
-          <p className="font-mono text-[12px] text-[#737373] mt-1">
-            {sneaker.colorway}
+          <p
+            data-testid="detail-colorway-subtitle"
+            className="font-mono text-[12px] text-[#737373] mt-1"
+          >
+            {activeColorway.subtitle}
           </p>
 
           <div
@@ -325,7 +305,11 @@ export function DetailView() {
               </span>
             </div>
 
-            <div className="grid grid-cols-3 gap-2.5" role="radiogroup" aria-label="UK Shoe Size">
+            <div
+              className="grid grid-cols-3 gap-2.5"
+              role="radiogroup"
+              aria-label="UK Shoe Size"
+            >
               {sneaker.sizes.map((size) => {
                 const isSelected = size === selectedSize;
                 const slug = size.toLowerCase().replace(/\s+/g, '-');
@@ -354,19 +338,27 @@ export function DetailView() {
           <div className="mt-7 pt-5 border-t border-black/[0.08] space-y-2 text-[12px]">
             <div className="flex justify-between gap-4">
               <span className="font-mono text-[#737373]">ORIGIN</span>
-              <span className="text-right text-[#111111]">{sneaker.specs.origin}</span>
+              <span className="text-right text-[#111111]">
+                {sneaker.specs.origin}
+              </span>
             </div>
             <div className="flex justify-between gap-4">
               <span className="font-mono text-[#737373]">UPPER</span>
-              <span className="text-right text-[#111111]">{sneaker.specs.upper}</span>
+              <span className="text-right text-[#111111]">
+                {sneaker.specs.upper}
+              </span>
             </div>
             <div className="flex justify-between gap-4">
               <span className="font-mono text-[#737373]">MIDSOLE</span>
-              <span className="text-right text-[#111111]">{sneaker.specs.midsole}</span>
+              <span className="text-right text-[#111111]">
+                {sneaker.specs.midsole}
+              </span>
             </div>
             <div className="flex justify-between gap-4">
               <span className="font-mono text-[#737373]">OUTSOLE</span>
-              <span className="text-right text-[#111111]">{sneaker.specs.outsole}</span>
+              <span className="text-right text-[#111111]">
+                {sneaker.specs.outsole}
+              </span>
             </div>
           </div>
         </div>
