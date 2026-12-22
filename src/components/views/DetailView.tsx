@@ -99,6 +99,7 @@ export function DetailView() {
   const isAnimatingAdd = useStore((s) => s.isAnimatingAdd);
   const wishlist = useStore((s) => s.wishlist);
 
+  const setActiveIndex = useStore((s) => s.setActiveIndex);
   const setActiveColorwayIndex = useStore((s) => s.setActiveColorwayIndex);
   const closeDetail = useStore((s) => s.closeDetail);
   const setSizeUnit = useStore((s) => s.setSizeUnit);
@@ -107,6 +108,8 @@ export function DetailView() {
   const toggleWishlist = useStore((s) => s.toggleWishlist);
   const setAnimatingAdd = useStore((s) => s.setAnimatingAdd);
   const openCompare = useStore((s) => s.openCompare);
+
+  const sectionRef = useRef<HTMLElement>(null);
 
   const [addedFeedback, setAddedFeedback] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
@@ -534,8 +537,24 @@ export function DetailView() {
     closeDetail();
   };
 
+  const handleSelectRelated = (targetIndex: number) => {
+    setLoupe(null);
+    setActiveHotspotId(null);
+    setHoveredSpotId(null);
+    setIsSizeGuideOpen(false);
+    setActiveIndex(targetIndex);
+    sectionRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const relatedSneakers = SNEAKERS.map((item, idx) => ({
+    sneaker: item,
+    index: idx,
+  })).filter(({ index }) => index !== activeIndex);
+
   return (
     <section
+      ref={sectionRef}
       aria-label={`${sneaker.name} product detail view`}
       data-testid="split-detail-view"
       onClick={() => {
@@ -543,7 +562,7 @@ export function DetailView() {
       }}
       className="h-full w-full overflow-y-auto bg-white"
     >
-      <div className="max-w-[1280px] mx-auto px-6 pt-24 pb-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <div className="max-w-[1280px] mx-auto px-6 pt-24 pb-4 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         {/* Left Sticky Gallery Column (lg:col-span-7 lg:sticky lg:top-24 lg:z-30 so hover flyout floats cleanly above right column) */}
         <div
           data-testid="sticky-gallery-column"
@@ -1455,6 +1474,125 @@ export function DetailView() {
           </div>
         </aside>
       </div>
+
+      {/* Phase 4: "More From Shoelada" Related Sneakers Shelf */}
+      <section
+        aria-label="More From Shoelada"
+        data-testid="more-from-shoelada"
+        className="max-w-[1280px] mx-auto px-6 mt-16 border-t border-black/10 pt-10 pb-16"
+      >
+        <div className="flex items-end justify-between gap-4 mb-7">
+          <div>
+            <span className="block font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#737373] mb-1">
+              Studio Archive · {relatedSneakers.length} Silhouettes
+            </span>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[#111111]">
+              More From Shoelada
+            </h2>
+          </div>
+
+          <span className="hidden sm:inline-block font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#737373]">
+            Select to inspect
+          </span>
+        </div>
+
+        <div
+          data-testid="related-sneakers-grid"
+          className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-3 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:pb-0"
+        >
+          {relatedSneakers.map(({ sneaker: item, index: targetIndex }) => {
+            const defaultSku = getSneakerSku(
+              item,
+              item.colorways[0]?.skuSuffix
+            );
+            const isItemWishlisted = wishlist.includes(defaultSku);
+
+            return (
+              <article
+                key={item.id}
+                data-testid={`related-card-${item.id}`}
+                className="group min-w-[240px] sm:min-w-[260px] md:min-w-0 snap-start flex flex-col"
+              >
+                <div className="relative aspect-[4/3] w-full rounded-xl bg-[#f5f5f5] overflow-hidden transition-colors duration-200 group-hover:bg-[#efefef]">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleSelectRelated(targetIndex);
+                    }}
+                    aria-label={`View ${item.name} product details`}
+                    data-testid={`related-select-${item.id}`}
+                    className="w-full h-full p-6 flex items-center justify-center cursor-pointer text-left"
+                  >
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      draggable={false}
+                      onError={(e) => {
+                        e.currentTarget.src = item.fallbackSvg;
+                      }}
+                      className="max-h-full max-w-full object-contain transition-transform duration-300 ease-out group-hover:scale-105"
+                    />
+                  </button>
+
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-3.5 left-3.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]"
+                  >
+                    {item.id}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleWishlist(defaultSku);
+                    }}
+                    aria-pressed={isItemWishlisted}
+                    aria-label={
+                      isItemWishlisted
+                        ? `Remove ${item.name} from wishlist`
+                        : `Save ${item.name} to wishlist`
+                    }
+                    data-testid={`related-heart-${item.id}`}
+                    className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white/95 hover:bg-white border border-black/10 shadow-xs flex items-center justify-center transition-all cursor-pointer active:scale-90"
+                  >
+                    <Heart
+                      className={`w-4 h-4 transition-colors ${
+                        isItemWishlisted
+                          ? 'fill-[#ef4444] text-[#ef4444]'
+                          : 'text-[#111111]'
+                      }`}
+                      strokeWidth={1.8}
+                    />
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleSelectRelated(targetIndex);
+                  }}
+                  className="mt-3 text-left space-y-0.5 cursor-pointer"
+                >
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="font-display text-[16px] font-semibold tracking-[-0.02em] text-[#111111] group-hover:underline underline-offset-4">
+                      {item.name}
+                    </h3>
+                    <span className="font-mono text-[14px] font-medium tabular-nums text-[#111111] shrink-0">
+                      {formatINR(item.price)}
+                    </span>
+                  </div>
+                  <p className="text-[12.5px] text-[#737373]">
+                    {CATEGORY_SUBTITLES[item.category]}
+                  </p>
+                </button>
+              </article>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Size Guide Modal */}
       {isSizeGuideOpen &&
