@@ -56,24 +56,24 @@ function checkAngleImageExists(url: string): Promise<boolean> {
 
 const FALLBACK_HERO_TRANSFORMS: Record<SneakerAngleId, string | undefined> = {
   lateral: undefined,
-  sole: 'scale(1.52) rotate(5deg) translateY(-14%)',
+  sole: 'scale(2.45) rotate(6deg) translateY(-16%)',
   medial: 'scaleX(-1)',
-  'top-pair': 'scale(1.42) rotate(-14deg) translateY(9%)',
-  'front-pair': 'perspective(900px) rotateY(-18deg) scale(1.16) translateX(-4%)',
-  'heel-pair': 'perspective(900px) rotateY(16deg) scale(1.44) translateX(18%) translateY(-2%)',
-  'macro-upper': 'scale(2.05) translateX(-4%) translateY(3%)',
-  'macro-heel': 'scale(2.2) translateX(25%) translateY(-4%)',
+  'top-pair': 'scale(2.5) rotate(-14deg) translateY(4%)',
+  'front-pair': 'perspective(900px) rotateY(-16deg) scale(2.35) translateX(-12%) translateY(-4%)',
+  'heel-pair': 'perspective(900px) rotateY(15deg) scale(2.55) translateX(22%) translateY(-5%)',
+  'macro-upper': 'scale(2.75) translateX(-4%) translateY(-2%)',
+  'macro-heel': 'scale(2.85) translateX(22%) translateY(-6%)',
 };
 
 const FALLBACK_THUMB_TRANSFORMS: Record<SneakerAngleId, string | undefined> = {
   lateral: undefined,
-  sole: 'scale(1.58) rotate(5deg) translateY(-15%)',
+  sole: 'scale(2.35) rotate(6deg) translateY(-15%)',
   medial: 'scaleX(-1)',
-  'top-pair': 'scale(1.48) rotate(-15deg) translateY(8%)',
-  'front-pair': 'perspective(260px) rotateY(-18deg) scale(1.24) translateX(-4%)',
-  'heel-pair': 'perspective(260px) rotateY(16deg) scale(1.52) translateX(18%)',
-  'macro-upper': 'scale(2.15) translateX(-4%) translateY(3%)',
-  'macro-heel': 'scale(2.28) translateX(26%) translateY(-4%)',
+  'top-pair': 'scale(2.4) rotate(-14deg) translateY(4%)',
+  'front-pair': 'perspective(260px) rotateY(-16deg) scale(2.25) translateX(-12%)',
+  'heel-pair': 'perspective(260px) rotateY(15deg) scale(2.45) translateX(22%)',
+  'macro-upper': 'scale(2.65) translateX(-4%) translateY(-2%)',
+  'macro-heel': 'scale(2.75) translateX(22%) translateY(-5%)',
 };
 
 const LENS_SIZE_PX = 144;
@@ -157,6 +157,9 @@ export function DetailView() {
   const isSideView = activeView.id === 'lateral';
   const hasRealAngleAsset = Boolean(verifiedAngles[activeView.image]);
   const isFallbackMacro = !hasRealAngleAsset && !isSideView;
+  const isFullBleedShot =
+    hasRealAngleAsset ||
+    (activeView.id !== 'lateral' && activeView.id !== 'medial');
   const activeStageSrc = hasRealAngleAsset
     ? activeView.image
     : activeColorway.image ?? sneaker.image;
@@ -687,11 +690,14 @@ export function DetailView() {
               aria-label={`${sneaker.name} camera angles`}
               data-testid="angle-rail"
               onClick={(e) => e.stopPropagation()}
-              className="relative w-16 max-h-[300px] sm:max-h-[440px] lg:max-h-[540px] overflow-y-auto no-scrollbar flex flex-col gap-2 shrink-0 z-20"
+              className="relative w-16 max-h-[280px] sm:max-h-[420px] md:max-h-[480px] overflow-y-auto no-scrollbar flex flex-col gap-2 shrink-0 z-20"
             >
               {sneaker.views.map((view, idx) => {
                 const isActiveAngle = idx === activeViewIndex;
                 const hasRealThumb = Boolean(verifiedAngles[view.image]);
+                const isFullBleedThumb =
+                  hasRealThumb ||
+                  (view.id !== 'lateral' && view.id !== 'medial');
                 const thumbSrc = hasRealThumb
                   ? view.image
                   : activeColorway.image ?? sneaker.image;
@@ -705,7 +711,9 @@ export function DetailView() {
                     aria-current={isActiveAngle ? 'true' : undefined}
                     onMouseEnter={() => handleSelectView(idx)}
                     onClick={() => handleSelectView(idx)}
-                    className={`group relative w-full aspect-square rounded-lg bg-[#f5f5f5] flex flex-col items-center justify-between p-1.5 overflow-hidden transition-all cursor-pointer shrink-0 ${
+                    className={`group relative w-full aspect-square rounded-lg bg-[#f5f5f5] flex flex-col items-center justify-between overflow-hidden transition-all cursor-pointer shrink-0 ${
+                      isFullBleedThumb ? 'p-0' : 'p-1.5'
+                    } ${
                       isActiveAngle
                         ? 'border-[1.5px] border-[#111111] shadow-xs opacity-100'
                         : 'border border-transparent hover:border-black/25 opacity-80 hover:opacity-100'
@@ -725,10 +733,18 @@ export function DetailView() {
                         onError={(e) => {
                           e.currentTarget.src = sneaker.fallbackSvg;
                         }}
-                        className="w-full h-full object-contain pointer-events-none transition-transform duration-300 group-hover:scale-105"
+                        className={`w-full h-full pointer-events-none transition-transform duration-300 group-hover:scale-105 ${
+                          isFullBleedThumb ? 'object-cover' : 'object-contain'
+                        }`}
                       />
                     </div>
-                    <span className="max-w-full truncate font-mono text-[7px] leading-none tracking-[0.04em] uppercase text-[#555555] shrink-0">
+                    <span
+                      className={`max-w-full truncate font-mono text-[7px] leading-none tracking-[0.04em] uppercase text-[#555555] shrink-0 ${
+                        isFullBleedThumb
+                          ? 'absolute bottom-1 left-1/2 -translate-x-1/2 bg-white/85 backdrop-blur-xs px-1.5 py-0.5 rounded-full text-[#111111]'
+                          : ''
+                      }`}
+                    >
                       {view.shortLabel}
                     </span>
                   </button>
@@ -736,7 +752,7 @@ export function DetailView() {
               })}
             </nav>
 
-            {/* Main Studio Box: flex-1 aspect-square bg-[#f5f5f5] rounded-xl */}
+            {/* Main Showcase Box: Full-Bleed for Outsole/Macro/Detail, Studio Contain for Full Profile */}
             <div
               ref={galleryStageRef}
               data-testid="gallery-main-stage"
@@ -747,7 +763,7 @@ export function DetailView() {
               onClick={() => {
                 if (activeHotspotId) setActiveHotspotId(null);
               }}
-              className={`flex-1 aspect-square bg-[#f5f5f5] rounded-xl relative overflow-hidden flex items-center justify-center ${
+              className={`relative w-full aspect-[4/3] md:aspect-square bg-[#f5f5f5] rounded-xl overflow-hidden flex items-center justify-center min-h-0 flex-1 ${
                 !activeHotspotId && !isAnimatingAdd ? 'lg:cursor-crosshair' : ''
               }`}
             >
@@ -759,7 +775,11 @@ export function DetailView() {
                 <div
                   ref={heroShoeRef}
                   data-testid="detail-hero-shoe"
-                  className="relative z-10 w-[88%] max-w-[540px] aspect-[1400/680] flex items-center justify-center no-select-drag"
+                  className={
+                    isFullBleedShot
+                      ? 'relative z-10 w-full h-full flex items-center justify-center no-select-drag'
+                      : 'relative z-10 w-[88%] max-w-[540px] aspect-[1400/680] flex items-center justify-center no-select-drag'
+                  }
                 >
                   {/* Synchronized Focal Zoom Target (transformOrigin permanently locked to center) */}
                   <div
@@ -768,18 +788,13 @@ export function DetailView() {
                     style={{ transformOrigin: '50% 50%' }}
                     className="relative w-full h-full flex items-center justify-center"
                   >
-                    {/* Studio Floor Shadow */}
-                    <div
-                      aria-hidden="true"
-                      className={`absolute left-1/2 -translate-x-1/2 bottom-[6%] w-[78%] h-[22px] rounded-full bg-black/[0.2] blur-[16px] pointer-events-none transition-opacity duration-300 ${
-                        activeView.id === 'top-pair' ||
-                        activeView.id === 'sole' ||
-                        activeView.id === 'macro-upper' ||
-                        activeView.id === 'macro-heel'
-                          ? 'opacity-25'
-                          : 'opacity-100'
-                      }`}
-                    />
+                    {/* Studio Floor Shadow (for full-profile silhouettes only) */}
+                    {!isFullBleedShot && (
+                      <div
+                        aria-hidden="true"
+                        className="absolute left-1/2 -translate-x-1/2 bottom-[6%] w-[78%] h-[22px] rounded-full bg-black/[0.2] blur-[16px] pointer-events-none transition-opacity duration-300 opacity-100"
+                      />
+                    )}
 
                     {/* Crossfading Hero Angle Frame */}
                     <div
@@ -789,7 +804,7 @@ export function DetailView() {
                         isColorwayTransitioning
                           ? 'opacity-30 scale-[0.985]'
                           : 'opacity-100 scale-100'
-                      } ${isFallbackMacro ? 'overflow-hidden rounded-2xl' : ''}`}
+                      }`}
                     >
                       <img
                         src={activeStageSrc}
@@ -804,7 +819,9 @@ export function DetailView() {
                         onError={(e) => {
                           e.currentTarget.src = sneaker.fallbackSvg;
                         }}
-                        className="w-full h-full object-contain no-select-drag transition-[filter] duration-500 ease-out pointer-events-none"
+                        className={`w-full h-full block select-none rounded-xl transition-all duration-300 ease-out no-select-drag pointer-events-none ${
+                          isFullBleedShot ? 'object-cover' : 'object-contain'
+                        }`}
                       />
                     </div>
 
@@ -934,65 +951,69 @@ export function DetailView() {
                 </div>
               )}
 
-              {/* Bottom-Left Camera Angle Tag or Reset Zoom Pill */}
-              {activeHotspotId && isSideView ? (
-                <button
-                  type="button"
-                  data-testid="reset-zoom-btn"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setActiveHotspotId(null);
-                  }}
-                  className="absolute bottom-4 left-4 z-30 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-xs border border-black/[0.12] hover:border-black/35 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#111111] shadow-xs transition-all cursor-pointer active:scale-95"
-                >
-                  <RotateCcw className="w-3 h-3" strokeWidth={1.8} />
-                  <span>Reset Zoom</span>
-                </button>
-              ) : (
-                <div
-                  data-testid="angle-studio-badge"
-                  className="pointer-events-none absolute bottom-4 left-4 z-30 max-w-[calc(100%-7.5rem)] truncate rounded-full bg-white/90 backdrop-blur-xs border border-black/[0.06] px-3 py-1.5 font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.12em] text-[#555555] shadow-xs"
-                >
-                  <span className="sm:hidden">
-                    0{activeViewIndex + 1} / 0{sneaker.views.length} ·{' '}
-                    {activeView.shortLabel}
-                    {isFallbackMacro ? ' · Macro' : ''}
-                  </span>
-                  <span className="hidden sm:inline">
-                    0{activeViewIndex + 1} / 0{sneaker.views.length} ·{' '}
-                    {activeView.studioTag}
-                    {isFallbackMacro ? ' · Studio Macro' : ''}
-                  </span>
+              {/* Bottom Floating Controls Over Full-Bleed Image */}
+              <div
+                data-testid="gallery-bottom-controls"
+                className="absolute bottom-4 left-4 right-4 z-30 flex justify-between items-center gap-3 pointer-events-none"
+              >
+                {activeHotspotId && isSideView ? (
+                  <button
+                    type="button"
+                    data-testid="reset-zoom-btn"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveHotspotId(null);
+                    }}
+                    className="inline-flex items-center gap-1.5 bg-white/90 hover:bg-white backdrop-blur-md text-[#111111] text-[11px] font-mono uppercase tracking-wider px-3 py-1.5 rounded-full border border-black/5 shadow-sm pointer-events-auto transition-colors cursor-pointer active:scale-95"
+                  >
+                    <RotateCcw className="w-3 h-3" strokeWidth={1.8} />
+                    <span>Reset Zoom</span>
+                  </button>
+                ) : (
+                  <div
+                    data-testid="angle-studio-badge"
+                    className="max-w-[calc(100%-5rem)] truncate bg-white/85 backdrop-blur-md text-[#111111] text-[11px] font-mono uppercase tracking-wider px-3 py-1.5 rounded-full border border-black/5 shadow-sm pointer-events-auto"
+                  >
+                    <span className="sm:hidden">
+                      0{activeViewIndex + 1} / 0{sneaker.views.length} ·{' '}
+                      {activeView.shortLabel}
+                      {isFallbackMacro ? ' · Macro' : ''}
+                    </span>
+                    <span className="hidden sm:inline">
+                      0{activeViewIndex + 1} / 0{sneaker.views.length} ·{' '}
+                      {activeView.studioTag}
+                      {isFallbackMacro ? ' · Studio Macro' : ''}
+                    </span>
+                  </div>
+                )}
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    data-testid="angle-prev-btn"
+                    aria-label="Previous camera angle"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleSelectView(activeViewIndex - 1);
+                    }}
+                    className="bg-white/90 hover:bg-white text-black w-8 h-8 rounded-full border border-black/5 shadow-sm flex items-center justify-center pointer-events-auto transition-colors cursor-pointer active:scale-95"
+                  >
+                    <ChevronLeft className="w-4 h-4" strokeWidth={1.8} />
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="angle-next-btn"
+                    aria-label="Next camera angle"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleSelectView(activeViewIndex + 1);
+                    }}
+                    className="bg-white/90 hover:bg-white text-black w-8 h-8 rounded-full border border-black/5 shadow-sm flex items-center justify-center pointer-events-auto transition-colors cursor-pointer active:scale-95"
+                  >
+                    <ChevronRight className="w-4 h-4" strokeWidth={1.8} />
+                  </button>
                 </div>
-              )}
-
-              {/* Bottom-Right Subtle Circular < and > Navigation Buttons */}
-              <div className="absolute bottom-4 right-4 z-30 flex items-center gap-2">
-                <button
-                  type="button"
-                  data-testid="angle-prev-btn"
-                  aria-label="Previous camera angle"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleSelectView(activeViewIndex - 1);
-                  }}
-                  className="w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-black/[0.08] hover:border-black/25 shadow-xs flex items-center justify-center text-[#111111] transition-all cursor-pointer active:scale-95"
-                >
-                  <ChevronLeft className="w-4 h-4" strokeWidth={1.8} />
-                </button>
-
-                <button
-                  type="button"
-                  data-testid="angle-next-btn"
-                  aria-label="Next camera angle"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleSelectView(activeViewIndex + 1);
-                  }}
-                  className="w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-black/[0.08] hover:border-black/25 shadow-xs flex items-center justify-center text-[#111111] transition-all cursor-pointer active:scale-95"
-                >
-                  <ChevronRight className="w-4 h-4" strokeWidth={1.8} />
-                </button>
               </div>
 
               {/* Translucent Square Hover Zoom Lens Box (Desktop Only, Clamped Within Bounds) */}
@@ -1480,7 +1501,13 @@ export function DetailView() {
                 }}
                 className="w-full h-full flex items-center justify-center will-change-transform"
               >
-                <div className="w-[88%] aspect-[1400/680] flex items-center justify-center">
+                <div
+                  className={
+                    isFullBleedShot
+                      ? 'w-full h-full flex items-center justify-center'
+                      : 'w-[88%] aspect-[1400/680] flex items-center justify-center'
+                  }
+                >
                   <img
                     src={activeStageSrc}
                     alt=""
@@ -1494,7 +1521,9 @@ export function DetailView() {
                     onError={(e) => {
                       e.currentTarget.src = sneaker.fallbackSvg;
                     }}
-                    className="w-full h-full object-contain pointer-events-none"
+                    className={`w-full h-full pointer-events-none ${
+                      isFullBleedShot ? 'object-cover' : 'object-contain'
+                    }`}
                   />
                 </div>
               </div>
