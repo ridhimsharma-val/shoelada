@@ -180,6 +180,17 @@ export const useStore = create<ShoeladaStore>()(
 
       setSizeUnit: (unit) =>
         set((state) => {
+          if (['UK 12', 'US 13', 'EU 47.5'].includes(state.selectedSize)) {
+            const extendedMap: Record<SizeUnit, string> = {
+              UK: 'UK 12',
+              US: 'US 13',
+              EU: 'EU 47.5',
+            };
+            return {
+              selectedSizeUnit: unit,
+              selectedSize: extendedMap[unit],
+            };
+          }
           const idx = getSizeIndex(state.selectedSize);
           return {
             selectedSizeUnit: unit,

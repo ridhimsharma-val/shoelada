@@ -67,6 +67,9 @@ export function App() {
         } else if (isBagOpen) {
           toggleBag();
         } else if (viewMode === 'detail') {
+          if (document.querySelector('[role="dialog"]')) {
+            return;
+          }
           closeDetail();
         }
         return;

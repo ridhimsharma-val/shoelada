@@ -12,13 +12,10 @@ import {
   RotateCcw,
   Ruler,
   Truck,
-  X,
 } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import {
   formatINR,
-  getSizeIndex,
   getSneakerSku,
   SIZE_TABLE,
   SNEAKERS,
@@ -28,6 +25,7 @@ import {
 } from '../../data/sneakers';
 import { useStore } from '../../store/useStore';
 import { BagDropAnimation } from '../ui/BagDropAnimation';
+import { SizeGuideModal } from '../ui/SizeGuideModal';
 
 const SIZE_UNITS: SizeUnit[] = ['UK', 'US', 'EU'];
 
@@ -36,15 +34,6 @@ const CATEGORY_SUBTITLES: Record<SneakerCategory, string> = {
   'LOW-TOPS': "Men's / Unisex Low-Top Shoes",
   CLASSICS: "Men's / Unisex Court Classics",
 };
-
-const SIZE_GUIDE_ROWS = [
-  { uk: 'UK 6', us: 'US 7', eu: 'EU 40', cm: '25.0 cm' },
-  { uk: 'UK 7', us: 'US 8', eu: 'EU 41', cm: '25.8 cm' },
-  { uk: 'UK 8', us: 'US 9', eu: 'EU 42', cm: '26.7 cm' },
-  { uk: 'UK 9', us: 'US 10', eu: 'EU 43', cm: '27.5 cm' },
-  { uk: 'UK 10', us: 'US 11', eu: 'EU 44', cm: '28.3 cm' },
-  { uk: 'UK 11', us: 'US 12', eu: 'EU 45', cm: '29.2 cm' },
-];
 
 const INDIAN_PINCODE_RE = /^[1-9]\d{5}$/;
 
@@ -166,7 +155,6 @@ export function DetailView() {
     : activeColorway.image ?? sneaker.image;
 
   const displayedSizes = SIZE_TABLE[sizeUnit];
-  const selectedSizeIdx = getSizeIndex(selectedSize);
   const isWishlisted = wishlist.includes(activeSku);
 
   const activeHotspot =
@@ -201,17 +189,6 @@ export function DetailView() {
       }
     };
   }, []);
-
-  useEffect(() => {
-    if (!isSizeGuideOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsSizeGuideOpen(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isSizeGuideOpen]);
 
   // Probe silently for dedicated camera angle PNGs (/sneakers/${id}/side|front|top|heel|sole.png)
   useEffect(() => {
@@ -1189,7 +1166,7 @@ export function DetailView() {
               aria-label={`${sizeUnit} Shoe Size`}
             >
               {displayedSizes.map((sizeLabel, idx) => {
-                const isSelected = idx === selectedSizeIdx;
+                const isSelected = sizeLabel === selectedSize;
                 const slug = sizeLabel.toLowerCase().replace(/\s+/g, '-');
                 return (
                   <button
@@ -1619,95 +1596,14 @@ export function DetailView() {
         </div>
       </section>
 
-      {/* Size Guide Modal */}
-      {isSizeGuideOpen &&
-        createPortal(
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Shoelada Size Guide"
-            data-testid="size-guide-modal"
-            onClick={() => setIsSizeGuideOpen(false)}
-            className="fixed inset-0 z-[80] flex items-center justify-center bg-black/40 backdrop-blur-xs p-4"
-          >
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md rounded-2xl bg-white shadow-2xl border border-black/10 p-6 space-y-4"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#737373]">
-                    Shoelada Studio Fit
-                  </span>
-                  <h2 className="font-display text-xl font-semibold tracking-tight text-[#111111] mt-0.5">
-                    Size &amp; Length Conversion
-                  </h2>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsSizeGuideOpen(false)}
-                  aria-label="Close Size Guide"
-                  data-testid="close-size-guide-btn"
-                  className="w-8 h-8 rounded-full border border-black/10 hover:border-black flex items-center justify-center text-[#111111] transition-colors cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <p className="text-[12.5px] text-[#525252]">
-                Select any row to apply that size directly in your current{' '}
-                <span className="font-mono font-medium text-[#111111]">
-                  {sizeUnit}
-                </span>{' '}
-                selector.
-              </p>
-
-              <div className="overflow-hidden rounded-xl border border-black/10">
-                <table className="w-full text-left border-collapse font-mono text-[12px]">
-                  <thead>
-                    <tr className="bg-[#f5f5f5] border-b border-black/10 text-[10px] uppercase tracking-[0.12em] text-[#737373]">
-                      <th className="py-2.5 px-3">UK</th>
-                      <th className="py-2.5 px-3">US</th>
-                      <th className="py-2.5 px-3">EU</th>
-                      <th className="py-2.5 px-3">Foot CM</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-black/[0.06]">
-                    {SIZE_GUIDE_ROWS.map((row, idx) => {
-                      const isCurrentRow = idx === selectedSizeIdx;
-                      const unitValue =
-                        sizeUnit === 'UK'
-                          ? row.uk
-                          : sizeUnit === 'US'
-                          ? row.us
-                          : row.eu;
-                      return (
-                        <tr
-                          key={row.uk}
-                          onClick={() => {
-                            setSelectedSize(unitValue);
-                            setIsSizeGuideOpen(false);
-                          }}
-                          className={`cursor-pointer transition-colors ${
-                            isCurrentRow
-                              ? 'bg-[#111111] text-white'
-                              : 'hover:bg-[#f5f5f5] text-[#111111]'
-                          }`}
-                        >
-                          <td className="py-2.5 px-3 font-medium">{row.uk}</td>
-                          <td className="py-2.5 px-3">{row.us}</td>
-                          <td className="py-2.5 px-3">{row.eu}</td>
-                          <td className="py-2.5 px-3">{row.cm}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
+      <SizeGuideModal
+        isOpen={isSizeGuideOpen}
+        sneakerName={sneaker.name}
+        sizeUnit={sizeUnit}
+        selectedSize={selectedSize}
+        onSelectSize={(nextSize) => setSelectedSize(nextSize)}
+        onClose={() => setIsSizeGuideOpen(false)}
+      />
     </section>
   );
 }
