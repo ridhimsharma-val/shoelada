@@ -65,6 +65,7 @@ export interface Sneaker {
   price: number;
   sizes: UkSize[];
   image: string;
+  frames?: string[];
   fallbackSvg: string;
   accentHex: string;
   colorways: SneakerColorway[];

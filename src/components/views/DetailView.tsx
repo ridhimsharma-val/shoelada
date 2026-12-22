@@ -18,11 +18,10 @@ import {
   type SizeUnit,
 } from '../../data/sneakers';
 import { useStore } from '../../store/useStore';
-import { Sneaker360Viewer } from '../stage/Sneaker360Viewer';
+import { SneakerTurntable } from '../stage/SneakerTurntable';
 import { BagDropAnimation } from '../ui/BagDropAnimation';
 
 const SIZE_UNITS: SizeUnit[] = ['UK', 'US', 'EU'];
-type InspectMode = 'studio' | '360';
 
 export function DetailView() {
   const activeIndex = useStore((s) => s.activeIndex);
@@ -41,7 +40,7 @@ export function DetailView() {
 
   const [addedFeedback, setAddedFeedback] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
-  const [inspectMode, setInspectMode] = useState<InspectMode>('studio');
+  const [isTurntableDragging, setIsTurntableDragging] = useState(false);
   const [showHotspots, setShowHotspots] = useState(true);
   const [hoveredSpotId, setHoveredSpotId] = useState<string | null>(null);
   const [activeHotspotId, setActiveHotspotId] = useState<string | null>(null);
@@ -84,11 +83,11 @@ export function DetailView() {
   }, []);
 
   useEffect(() => {
-    if (!showHotspots || isAnimatingAdd || inspectMode === '360') {
+    if (!showHotspots || isAnimatingAdd) {
       setHoveredSpotId(null);
       setActiveHotspotId(null);
     }
-  }, [showHotspots, isAnimatingAdd, inspectMode]);
+  }, [showHotspots, isAnimatingAdd]);
 
   useEffect(() => {
     setHoveredSpotId(null);
@@ -151,7 +150,7 @@ export function DetailView() {
 
     if (prevIndexRef.current !== activeIndex) {
       prevIndexRef.current = activeIndex;
-      setInspectMode('studio');
+      setIsTurntableDragging(false);
       setHoveredSpotId(null);
       setActiveHotspotId(null);
       if (zoomTargetRef.current) {
@@ -237,7 +236,7 @@ export function DetailView() {
   const handleBackToCollection = () => {
     setActiveHotspotId(null);
     setHoveredSpotId(null);
-    setInspectMode('studio');
+    setIsTurntableDragging(false);
     closeDetail();
   };
 
@@ -252,7 +251,7 @@ export function DetailView() {
       >
         {/* Left Column — Sneaker Stage & Colorways (lg:col-span-7) */}
         <div className="lg:col-span-7 relative flex flex-col justify-between lg:h-full min-h-0 gap-2 sm:gap-3">
-          {/* Top Controls Row: Back to Collection + Compare + Share + STUDIO | 360° + Hotspots */}
+          {/* Top Controls Row: Back to Collection + Compare + Share + Hotspots */}
           <div className="relative z-30 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
             <div className="flex items-center gap-1.5 min-w-0">
               <button
@@ -307,47 +306,6 @@ export function DetailView() {
             </div>
 
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              {/* Compact STUDIO | 360° Mode Segmented Toggle */}
-              <div
-                role="group"
-                aria-label="Shoe inspection mode"
-                data-testid="stage-mode-toggle"
-                className="inline-flex items-center rounded-full bg-white/80 backdrop-blur-xs border border-black/[0.08] p-0.5 shadow-xs"
-              >
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setInspectMode('studio');
-                  }}
-                  aria-pressed={inspectMode === 'studio'}
-                  data-testid="mode-btn-studio"
-                  className={`px-2.5 sm:px-3 py-1 rounded-full font-mono text-[9.5px] sm:text-[10px] uppercase tracking-[0.12em] sm:tracking-[0.14em] transition-all cursor-pointer ${
-                    inspectMode === 'studio'
-                      ? 'bg-[#111111] text-white font-medium shadow-xs'
-                      : 'text-[#666666] hover:text-[#111111]'
-                  }`}
-                >
-                  STUDIO
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setInspectMode('360');
-                  }}
-                  aria-pressed={inspectMode === '360'}
-                  data-testid="mode-btn-360"
-                  className={`px-2.5 sm:px-3 py-1 rounded-full font-mono text-[9.5px] sm:text-[10px] uppercase tracking-[0.12em] sm:tracking-[0.14em] transition-all cursor-pointer ${
-                    inspectMode === '360'
-                      ? 'bg-[#111111] text-white font-medium shadow-xs'
-                      : 'text-[#666666] hover:text-[#111111]'
-                  }`}
-                >
-                  360°
-                </button>
-              </div>
-
               <button
                 type="button"
                 onClick={(e) => {
@@ -357,11 +315,9 @@ export function DetailView() {
                 aria-pressed={showHotspots}
                 data-testid="hotspots-toggle-btn"
                 className={`inline-flex items-center gap-1.5 rounded-full border px-2 sm:px-2.5 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.12em] transition-all cursor-pointer active:scale-95 whitespace-nowrap shrink-0 ${
-                  inspectMode === '360'
-                    ? 'opacity-0 pointer-events-none'
-                    : showHotspots
-                      ? 'bg-white/90 text-[#111111] border-black/15 shadow-xs'
-                      : 'bg-white/45 text-[#737373] border-black/[0.07] hover:text-[#111111]'
+                  showHotspots
+                    ? 'bg-white/90 text-[#111111] border-black/15 shadow-xs'
+                    : 'bg-white/45 text-[#737373] border-black/[0.07] hover:text-[#111111]'
                 }`}
               >
                 <span
@@ -375,126 +331,101 @@ export function DetailView() {
             </div>
           </div>
 
-          {/* Center Stage: Flex-grow container with proportional max-h-[48vh] sneaker + hotspot zoom or 360° */}
-          <div
-            onClick={() => {
-              if (activeHotspotId) setActiveHotspotId(null);
-            }}
-            className="flex-1 flex items-center justify-center relative min-h-[230px] sm:min-h-[270px] lg:min-h-0 w-full z-20"
-          >
-            {/* Clipped Overflow-Hidden Stage Container so Sneaker & Pins Zoom in Sync */}
-            <div
-              data-testid="shoe-zoom-stage"
-              className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-2xl"
+          {/* Center Stage: Unified Direct-Drag Turntable + Synced Hotspots & Zoom */}
+          <div className="relative flex items-center justify-center h-[245px] sm:h-[290px] lg:h-auto lg:flex-1 lg:min-h-0 w-full z-20">
+            <SneakerTurntable
+              sneaker={sneaker}
+              colorway={activeColorway}
+              heroShoeRef={heroShoeRef}
+              zoomTargetRef={zoomTargetRef}
+              onStageClick={() => {
+                if (activeHotspotId) setActiveHotspotId(null);
+              }}
+              onDragStateChange={setIsTurntableDragging}
             >
-              <div
-                aria-hidden={inspectMode === '360'}
-                className={`w-full flex items-center justify-center transition-all duration-300 ${
-                  inspectMode === '360'
-                    ? 'opacity-0 scale-95 pointer-events-none'
-                    : 'opacity-100 scale-100'
-                }`}
-              >
+              {/* 3 Minimal Pulsing + Tech Hotspot Pins (fade out smoothly while dragging to rotate) */}
+              {showHotspots && (
                 <div
-                  ref={heroShoeRef}
-                  data-testid="detail-hero-shoe"
-                  className="relative z-10 w-full max-w-[min(580px,calc(48vh*1400/680))] max-h-[48vh] aspect-[1400/680] flex items-center justify-center no-select-drag"
+                  data-testid="hotspot-pins-layer"
+                  className={`absolute inset-0 z-20 transition-opacity duration-200 ${
+                    isTurntableDragging
+                      ? 'opacity-0 pointer-events-none'
+                      : 'opacity-100 pointer-events-none'
+                  }`}
                 >
-                  {/* Synchronized Focal Zoom Target */}
-                  <div
-                    ref={zoomTargetRef}
-                    data-testid="shoe-zoom-target"
-                    className="relative w-full h-full flex items-center justify-center"
-                  >
-                    <div
-                      aria-hidden="true"
-                      className="absolute left-1/2 -translate-x-1/2 bottom-[6%] w-[78%] h-[22px] rounded-full bg-black/[0.22] blur-[16px] pointer-events-none"
-                    />
-                    <img
-                      src={activeColorway.image ?? sneaker.image}
-                      alt={`${sneaker.name} — ${activeColorway.name}`}
-                      draggable={false}
-                      style={{ filter: activeColorway.filter }}
-                      onError={(e) => {
-                        e.currentTarget.src = sneaker.fallbackSvg;
-                      }}
-                      className="relative z-10 w-full h-full max-h-[48vh] object-contain no-select-drag transition-[filter] duration-500 ease-out"
-                    />
+                  {sneaker.hotspots.map((spot, idx) => {
+                    const isActiveZoom = activeHotspotId === spot.id;
+                    const isPreviewing = displayedSpot?.id === spot.id;
+                    const isDimmed =
+                      activeHotspotId !== null && !isActiveZoom;
 
-                  {/* 3 Minimal Pulsing + Tech Hotspot Pins (zoom cleanly inside shoe stage) */}
-                  {showHotspots && inspectMode === 'studio' && (
-                    <div
-                      data-testid="hotspot-pins-layer"
-                      className="absolute inset-0 z-20 pointer-events-none"
-                    >
-                      {sneaker.hotspots.map((spot, idx) => {
-                        const isActiveZoom = activeHotspotId === spot.id;
-                        const isPreviewing = displayedSpot?.id === spot.id;
-                        const isDimmed =
-                          activeHotspotId !== null && !isActiveZoom;
+                    return (
+                      <div
+                        key={spot.id}
+                        style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
+                        onMouseEnter={() => {
+                          if (!activeHotspotId && !isTurntableDragging) {
+                            setHoveredSpotId(spot.id);
+                          }
+                        }}
+                        onMouseLeave={() =>
+                          setHoveredSpotId((curr) =>
+                            curr === spot.id ? null : curr
+                          )
+                        }
+                        className={`absolute -translate-x-1/2 -translate-y-1/2 transition-opacity duration-300 ${
+                          isTurntableDragging
+                            ? 'pointer-events-none'
+                            : 'pointer-events-auto'
+                        } ${isActiveZoom ? 'z-30' : 'z-10'} ${
+                          isDimmed
+                            ? 'opacity-35 hover:opacity-80'
+                            : 'opacity-100'
+                        }`}
+                      >
+                        {!isActiveZoom && !activeHotspotId && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute inset-0 rounded-full bg-black/15 animate-ping pointer-events-none"
+                          />
+                        )}
 
-                        return (
-                          <div
-                            key={spot.id}
-                            style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
-                            onMouseEnter={() => {
-                              if (!activeHotspotId) setHoveredSpotId(spot.id);
-                            }}
-                            onMouseLeave={() =>
-                              setHoveredSpotId((curr) =>
-                                curr === spot.id ? null : curr
-                              )
-                            }
-                            className={`absolute -translate-x-1/2 -translate-y-1/2 pointer-events-auto transition-opacity duration-300 ${
-                              isActiveZoom ? 'z-30' : 'z-10'
-                            } ${isDimmed ? 'opacity-35 hover:opacity-80' : 'opacity-100'}`}
-                          >
-                            {!isActiveZoom && !activeHotspotId && (
-                              <span
-                                aria-hidden="true"
-                                className="absolute inset-0 rounded-full bg-black/15 animate-ping pointer-events-none"
-                              />
-                            )}
-
-                            <button
-                              type="button"
-                              data-testid={`hotspot-pin-${idx + 1}`}
-                              aria-label={`${spot.title}: ${spot.detail}`}
-                              aria-expanded={isActiveZoom}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setHoveredSpotId(null);
-                                setActiveHotspotId((curr) =>
-                                  curr === spot.id ? null : spot.id
-                                );
-                              }}
-                              className={`relative w-6 h-6 rounded-full border shadow-sm flex items-center justify-center transition-all cursor-pointer active:scale-95 ${
-                                isActiveZoom
-                                  ? 'bg-[#111111] text-white border-[#111111] shadow-md'
-                                  : isPreviewing
-                                    ? 'bg-white text-[#111111] border-black/30 ring-2 ring-[#111111]/15 hover:scale-110'
-                                    : 'bg-white/90 text-[#111111] border-black/15 hover:scale-110'
-                              }`}
-                            >
-                              <Plus
-                                className={`w-3 h-3 transition-transform duration-200 ${
-                                  isActiveZoom ? 'rotate-45' : ''
-                                }`}
-                                strokeWidth={2}
-                              />
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
+                        <button
+                          type="button"
+                          data-testid={`hotspot-pin-${idx + 1}`}
+                          aria-label={`${spot.title}: ${spot.detail}`}
+                          aria-expanded={isActiveZoom}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setHoveredSpotId(null);
+                            setActiveHotspotId((curr) =>
+                              curr === spot.id ? null : spot.id
+                            );
+                          }}
+                          className={`relative w-6 h-6 rounded-full border shadow-sm flex items-center justify-center transition-all cursor-pointer active:scale-95 ${
+                            isActiveZoom
+                              ? 'bg-[#111111] text-white border-[#111111] shadow-md'
+                              : isPreviewing
+                                ? 'bg-white text-[#111111] border-black/30 ring-2 ring-[#111111]/15 hover:scale-110'
+                                : 'bg-white/90 text-[#111111] border-black/15 hover:scale-110'
+                          }`}
+                        >
+                          <Plus
+                            className={`w-3 h-3 transition-transform duration-200 ${
+                              isActiveZoom ? 'rotate-45' : ''
+                            }`}
+                            strokeWidth={2}
+                          />
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
-              </div>
-            </div>
-          </div>
+              )}
+            </SneakerTurntable>
 
-          {/* Floating Unscaled Detail Callout Card rendered outside the scaled wrapper */}
-          {displayedSpot && showHotspots && inspectMode === 'studio' && (
+            {/* Floating Unscaled Detail Callout Card rendered outside the scaled wrapper */}
+            {displayedSpot && showHotspots && !isTurntableDragging && (
               <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center">
                 <div className="relative w-full max-w-[min(580px,calc(48vh*1400/680))] max-h-[48vh] aspect-[1400/680]">
                   <div
@@ -531,39 +462,31 @@ export function DetailView() {
               </div>
             )}
 
-          {/* Subtle Reset Zoom Pill (bottom-left of stage ONLY while zoomed in) */}
-          {activeHotspotId && inspectMode === 'studio' && (
-            <button
-              type="button"
-              data-testid="reset-zoom-btn"
-              onClick={(e) => {
-                e.stopPropagation();
-                setActiveHotspotId(null);
-              }}
-              className="absolute bottom-2 left-0 z-30 inline-flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur-xs border border-black/[0.12] hover:border-black/35 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#111111] shadow-xs transition-all cursor-pointer active:scale-95"
-            >
-              <RotateCcw className="w-3 h-3" strokeWidth={1.8} />
-              <span>Reset Zoom</span>
-            </button>
-          )}
+            {/* Subtle Reset Zoom Pill (bottom-left of stage ONLY while zoomed in) */}
+            {activeHotspotId && !isTurntableDragging && (
+              <button
+                type="button"
+                data-testid="reset-zoom-btn"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActiveHotspotId(null);
+                }}
+                className="absolute bottom-2 left-0 z-30 inline-flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur-xs border border-black/[0.12] hover:border-black/35 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#111111] shadow-xs transition-all cursor-pointer active:scale-95"
+              >
+                <RotateCcw className="w-3 h-3" strokeWidth={1.8} />
+                <span>Reset Zoom</span>
+              </button>
+            )}
 
-          {inspectMode === '360' && (
-            <div className="absolute inset-0 z-20 flex items-center justify-center">
-              <div className="w-full h-full max-h-[48vh] flex items-center justify-center">
-                <Sneaker360Viewer sneaker={sneaker} colorway={activeColorway} />
-              </div>
-            </div>
-          )}
-
-          <BagDropAnimation
-            image={activeColorway.image ?? sneaker.image}
-            fallbackImage={sneaker.fallbackSvg}
-            filter={activeColorway.filter}
-            isActive={isAnimatingAdd}
-            onCatch={handleCatch}
-            onComplete={handleDropComplete}
-          />
-        </div>
+            <BagDropAnimation
+              image={activeColorway.image ?? sneaker.image}
+              fallbackImage={sneaker.fallbackSvg}
+              filter={activeColorway.filter}
+              isActive={isAnimatingAdd}
+              onCatch={handleCatch}
+              onComplete={handleDropComplete}
+            />
+          </div>
 
         {/* Bottom Colorway Strip: Compact horizontal row anchored at bottom of left column */}
         <div
