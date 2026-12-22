@@ -55,6 +55,17 @@ export interface SneakerSpecs {
   care: string;
 }
 
+export type SneakerAngleId = 'side' | 'threeQuarter' | 'top' | 'heel' | 'sole';
+
+export interface SneakerViewAngle {
+  id: SneakerAngleId;
+  label: string;
+  shortLabel: string;
+  image: string;
+  fallbackImage: string;
+  studioTag: string;
+}
+
 export interface Sneaker {
   id: '01' | '02' | '03' | '04' | '05' | '06';
   name: string;
@@ -65,12 +76,60 @@ export interface Sneaker {
   price: number;
   sizes: UkSize[];
   image: string;
-  frames?: string[];
+  views: SneakerViewAngle[];
   fallbackSvg: string;
   accentHex: string;
   colorways: SneakerColorway[];
   hotspots: SneakerHotspot[];
   specs: SneakerSpecs;
+}
+
+function createSneakerViews(
+  id: Sneaker['id'],
+  mainImage: string
+): SneakerViewAngle[] {
+  return [
+    {
+      id: 'side',
+      label: 'Side Profile',
+      shortLabel: 'Side',
+      image: `/sneakers/${id}/side.png`,
+      fallbackImage: mainImage,
+      studioTag: 'Side Profile',
+    },
+    {
+      id: 'threeQuarter',
+      label: '3/4 Angle',
+      shortLabel: '3/4',
+      image: `/sneakers/${id}/front.png`,
+      fallbackImage: mainImage,
+      studioTag: '3/4 Angle · Forefoot Study',
+    },
+    {
+      id: 'top',
+      label: 'Top View',
+      shortLabel: 'Top',
+      image: `/sneakers/${id}/top.png`,
+      fallbackImage: mainImage,
+      studioTag: 'Top · Lacing & Vamp',
+    },
+    {
+      id: 'heel',
+      label: 'Heel Detail',
+      shortLabel: 'Heel',
+      image: `/sneakers/${id}/heel.png`,
+      fallbackImage: mainImage,
+      studioTag: 'Heel · Collar Counter',
+    },
+    {
+      id: 'sole',
+      label: 'Sole Profile',
+      shortLabel: 'Sole',
+      image: `/sneakers/${id}/sole.png`,
+      fallbackImage: mainImage,
+      studioTag: 'Sole · Tooling & Tread',
+    },
+  ];
 }
 
 export function formatINR(amount: number): string {
@@ -107,6 +166,7 @@ export const SNEAKERS: Sneaker[] = [
     price: 8999,
     sizes: UK_SIZES,
     image: '/sneakers/volt.png',
+    views: createSneakerViews('01', '/sneakers/volt.png'),
     fallbackSvg: makeFallbackSvg('#F5F5F2', '#B7FF2A', '#FFFFFF'),
     accentHex: '#B7FF2A',
     colorways: [
@@ -193,6 +253,7 @@ export const SNEAKERS: Sneaker[] = [
     price: 11499,
     sizes: UK_SIZES,
     image: '/sneakers/sand.png',
+    views: createSneakerViews('02', '/sneakers/sand.png'),
     fallbackSvg: makeFallbackSvg('#D8C8B4', '#A89074', '#F3ECE1'),
     accentHex: '#D8C8B4',
     colorways: [
@@ -271,6 +332,7 @@ export const SNEAKERS: Sneaker[] = [
     price: 9499,
     sizes: UK_SIZES,
     image: '/sneakers/rose.png',
+    views: createSneakerViews('03', '/sneakers/rose.png'),
     fallbackSvg: makeFallbackSvg('#D9A5A7', '#F2E7E5', '#C28E58'),
     accentHex: '#D9A5A7',
     colorways: [
@@ -357,6 +419,7 @@ export const SNEAKERS: Sneaker[] = [
     price: 7999,
     sizes: UK_SIZES,
     image: '/sneakers/navy.png',
+    views: createSneakerViews('04', '/sneakers/navy.png'),
     fallbackSvg: makeFallbackSvg('#1C2A44', '#394D72', '#F3EFE6'),
     accentHex: '#1C2A44',
     colorways: [
@@ -435,6 +498,7 @@ export const SNEAKERS: Sneaker[] = [
     price: 8499,
     sizes: UK_SIZES,
     image: '/sneakers/lilac.png',
+    views: createSneakerViews('05', '/sneakers/lilac.png'),
     fallbackSvg: makeFallbackSvg('#C8B4DC', '#E8E1F2', '#F7F5FA'),
     accentHex: '#C8B4DC',
     colorways: [
@@ -513,6 +577,7 @@ export const SNEAKERS: Sneaker[] = [
     price: 10999,
     sizes: UK_SIZES,
     image: '/sneakers/cloud.png',
+    views: createSneakerViews('06', '/sneakers/cloud.png'),
     fallbackSvg: makeFallbackSvg('#F7F7F7', '#DEDEDE', '#FFFFFF'),
     accentHex: '#E5E5E5',
     colorways: [
