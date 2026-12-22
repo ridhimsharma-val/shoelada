@@ -1,19 +1,8 @@
 import gsap from 'gsap';
-import { Check, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { formatINR, getSneakerSku } from '../../data/sneakers';
 import { useStore } from '../../store/useStore';
-
-interface ConfirmedOrder {
-  orderNumber: string;
-  itemCount: number;
-  total: number;
-}
-
-function generateOrderNumber(): string {
-  const code = Math.floor(1000 + Math.random() * 9000);
-  return `SHL-2026-${code}`;
-}
 
 export function BagDrawer() {
   const isBagOpen = useStore((s) => s.isBagOpen);
@@ -21,19 +10,13 @@ export function BagDrawer() {
   const toggleBag = useStore((s) => s.toggleBag);
   const updateBagQty = useStore((s) => s.updateBagQty);
   const removeFromBag = useStore((s) => s.removeFromBag);
-  const clearBag = useStore((s) => s.clearBag);
+  const openCheckout = useStore((s) => s.openCheckout);
 
-  const [confirmedOrder, setConfirmedOrder] = useState<ConfirmedOrder | null>(
-    null
-  );
   const backdropRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (!isBagOpen) {
-      setConfirmedOrder(null);
-      return;
-    }
+    if (!isBagOpen) return;
 
     if (backdropRef.current) {
       gsap.fromTo(
@@ -51,12 +34,6 @@ export function BagDrawer() {
     }
   }, [isBagOpen]);
 
-  useEffect(() => {
-    if (bag.length > 0 && confirmedOrder) {
-      setConfirmedOrder(null);
-    }
-  }, [bag.length, confirmedOrder]);
-
   if (!isBagOpen) return null;
 
   const subtotal = bag.reduce(
@@ -64,16 +41,6 @@ export function BagDrawer() {
     0
   );
   const totalQty = bag.reduce((acc, item) => acc + item.quantity, 0);
-
-  const handleCheckout = () => {
-    if (bag.length === 0) return;
-    setConfirmedOrder({
-      orderNumber: generateOrderNumber(),
-      itemCount: totalQty,
-      total: subtotal,
-    });
-    clearBag();
-  };
 
   return (
     <div
@@ -102,9 +69,7 @@ export function BagDrawer() {
               SHOELADA
             </span>
             <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#737373] mt-0.5">
-              {confirmedOrder
-                ? 'Order Confirmed'
-                : `Shopping Bag (${totalQty})`}
+              Shopping Bag ({totalQty})
             </p>
           </div>
           <button
@@ -120,45 +85,7 @@ export function BagDrawer() {
 
         {/* Drawer Body */}
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
-          {confirmedOrder ? (
-            <div
-              data-testid="order-confirmation"
-              className="h-full flex flex-col items-center justify-center text-center py-10"
-            >
-              <div className="w-12 h-12 rounded-full bg-[#111111] text-white flex items-center justify-center mb-4 shadow-md">
-                <Check className="w-5 h-5" strokeWidth={2.2} />
-              </div>
-
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#737373]">
-                Studio Dispatch Logged
-              </span>
-
-              <h2 className="font-display font-bold text-[22px] tracking-tight text-[#111111] mt-1.5">
-                Order Confirmed
-              </h2>
-
-              <div className="mt-4 w-full rounded-xl bg-[#f2f2f2] border border-black/[0.07] px-4 py-3.5">
-                <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">
-                  Order Number
-                </span>
-                <span
-                  data-testid="order-confirmation-number"
-                  className="block font-mono text-[15px] font-semibold tracking-[0.06em] text-[#111111] mt-1 tabular-nums"
-                >
-                  {confirmedOrder.orderNumber}
-                </span>
-              </div>
-
-              <p className="text-[12.5px] leading-[1.6] text-[#555555] mt-4 max-w-[270px]">
-                Thank you for ordering with SHOELADA. {confirmedOrder.itemCount}{' '}
-                {confirmedOrder.itemCount === 1 ? 'pair' : 'pairs'} totaling{' '}
-                <span className="font-mono font-medium text-[#111111]">
-                  {formatINR(confirmedOrder.total)}
-                </span>{' '}
-                reserved via complimentary atelier courier.
-              </p>
-            </div>
-          ) : bag.length === 0 ? (
+          {bag.length === 0 ? (
             <div
               data-testid="empty-bag-state"
               className="h-full flex flex-col items-center justify-center text-center py-16"
@@ -170,8 +97,7 @@ export function BagDrawer() {
                 Your SHOELADA bag is empty
               </p>
               <p className="text-[12px] text-[#737373] mt-1 max-w-[230px]">
-                Select any flagship silhouette and UK size to add a pair to your
-                bag.
+                Select any flagship silhouette and size to add a pair to your bag.
               </p>
             </div>
           ) : (
@@ -266,43 +192,30 @@ export function BagDrawer() {
 
         {/* Footer / Subtotal & Solid Black Checkout Pill Button */}
         <div className="px-6 py-5 border-t border-black/[0.07] bg-[#f2f2f2]/80">
-          {confirmedOrder ? (
-            <button
-              type="button"
-              onClick={toggleBag}
-              data-testid="continue-shopping-btn"
-              className="w-full rounded-full bg-[#111111] hover:bg-[#262626] text-white py-3.5 text-[13.5px] font-medium transition-all cursor-pointer active:scale-[0.99]"
+          <div className="flex items-center justify-between text-[13px] mb-1">
+            <span className="text-[#737373]">Express Atelier Courier</span>
+            <span className="font-mono text-[11px] uppercase text-[#111111]">
+              Complimentary
+            </span>
+          </div>
+          <div className="flex items-center justify-between text-[15px] font-semibold mb-4">
+            <span>Subtotal</span>
+            <span
+              data-testid="bag-subtotal"
+              className="font-mono tabular-nums"
             >
-              Continue Shopping
-            </button>
-          ) : (
-            <>
-              <div className="flex items-center justify-between text-[13px] mb-1">
-                <span className="text-[#737373]">Express Atelier Courier</span>
-                <span className="font-mono text-[11px] uppercase text-[#111111]">
-                  Complimentary
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-[15px] font-semibold mb-4">
-                <span>Subtotal</span>
-                <span
-                  data-testid="bag-subtotal"
-                  className="font-mono tabular-nums"
-                >
-                  {formatINR(subtotal)}
-                </span>
-              </div>
-              <button
-                type="button"
-                disabled={bag.length === 0}
-                onClick={handleCheckout}
-                data-testid="checkout-btn"
-                className="w-full rounded-full bg-[#111111] hover:bg-[#262626] disabled:opacity-35 disabled:pointer-events-none text-white py-3.5 text-[13.5px] font-medium transition-all cursor-pointer active:scale-[0.99]"
-              >
-                Checkout
-              </button>
-            </>
-          )}
+              {formatINR(subtotal)}
+            </span>
+          </div>
+          <button
+            type="button"
+            disabled={bag.length === 0}
+            onClick={openCheckout}
+            data-testid="checkout-btn"
+            className="w-full rounded-full bg-[#111111] hover:bg-[#262626] disabled:opacity-35 disabled:pointer-events-none text-white py-3.5 text-[13.5px] font-medium transition-all cursor-pointer active:scale-[0.99]"
+          >
+            Checkout
+          </button>
         </div>
       </aside>
     </div>

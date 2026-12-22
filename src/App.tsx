@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BagDrawer } from './components/ui/BagDrawer';
+import { CheckoutModal } from './components/ui/CheckoutModal';
 import { CollectionOverlay } from './components/ui/CollectionOverlay';
 import { CompareModal } from './components/ui/CompareModal';
 import { Navbar } from './components/ui/Navbar';
@@ -14,12 +15,14 @@ export function App() {
   const isBagOpen = useStore((s) => s.isBagOpen);
   const isCollectionOpen = useStore((s) => s.isCollectionOpen);
   const isCompareOpen = useStore((s) => s.isCompareOpen);
+  const isCheckoutOpen = useStore((s) => s.isCheckoutOpen);
   const nextSneaker = useStore((s) => s.nextSneaker);
   const prevSneaker = useStore((s) => s.prevSneaker);
   const closeDetail = useStore((s) => s.closeDetail);
   const toggleBag = useStore((s) => s.toggleBag);
   const toggleCollection = useStore((s) => s.toggleCollection);
   const closeCompare = useStore((s) => s.closeCompare);
+  const closeCheckout = useStore((s) => s.closeCheckout);
 
   const [displayedView, setDisplayedView] = useState<ViewMode>(viewMode);
   const viewStageRef = useRef<HTMLDivElement>(null);
@@ -28,7 +31,9 @@ export function App() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (isCompareOpen) {
+        if (isCheckoutOpen) {
+          closeCheckout();
+        } else if (isCompareOpen) {
           closeCompare();
         } else if (isCollectionOpen) {
           toggleCollection();
@@ -40,7 +45,9 @@ export function App() {
         return;
       }
 
-      if (isBagOpen || isCollectionOpen || isCompareOpen) return;
+      if (isBagOpen || isCollectionOpen || isCompareOpen || isCheckoutOpen) {
+        return;
+      }
 
       if (viewMode === 'carousel') {
         if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
@@ -58,12 +65,14 @@ export function App() {
     isBagOpen,
     isCollectionOpen,
     isCompareOpen,
+    isCheckoutOpen,
     nextSneaker,
     prevSneaker,
     closeDetail,
     toggleBag,
     toggleCollection,
     closeCompare,
+    closeCheckout,
   ]);
 
   useEffect(() => {
@@ -139,6 +148,7 @@ export function App() {
       <BagDrawer />
       <CollectionOverlay />
       <CompareModal />
+      <CheckoutModal />
     </div>
   );
 }

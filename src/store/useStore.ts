@@ -37,6 +37,7 @@ interface ShoeladaStore {
   isAnimatingAdd: boolean;
   isCollectionOpen: boolean;
   isCompareOpen: boolean;
+  isCheckoutOpen: boolean;
   compareIds: [number, number];
 
   setActiveIndex: (index: number) => void;
@@ -57,6 +58,8 @@ interface ShoeladaStore {
   openCompare: (baseIndex: number) => void;
   closeCompare: () => void;
   setCompareSlot: (slot: 0 | 1, index: number) => void;
+  openCheckout: () => void;
+  closeCheckout: () => void;
 }
 
 function normalizeSneakerIndex(index: number): number {
@@ -74,6 +77,7 @@ export const useStore = create<ShoeladaStore>((set) => ({
   isAnimatingAdd: false,
   isCollectionOpen: false,
   isCompareOpen: false,
+  isCheckoutOpen: false,
   compareIds: [0, 1],
 
   setActiveIndex: (index) =>
@@ -113,6 +117,7 @@ export const useStore = create<ShoeladaStore>((set) => ({
       viewMode: 'detail',
       isCollectionOpen: false,
       isCompareOpen: false,
+      isCheckoutOpen: false,
     })),
 
   closeDetail: () =>
@@ -179,7 +184,9 @@ export const useStore = create<ShoeladaStore>((set) => ({
       const opening = !state.isBagOpen;
       return {
         isBagOpen: opening,
-        ...(opening ? { isCollectionOpen: false, isCompareOpen: false } : {}),
+        ...(opening
+          ? { isCollectionOpen: false, isCompareOpen: false, isCheckoutOpen: false }
+          : {}),
       };
     }),
 
@@ -190,7 +197,9 @@ export const useStore = create<ShoeladaStore>((set) => ({
       const opening = !state.isCollectionOpen;
       return {
         isCollectionOpen: opening,
-        ...(opening ? { isBagOpen: false, isCompareOpen: false } : {}),
+        ...(opening
+          ? { isBagOpen: false, isCompareOpen: false, isCheckoutOpen: false }
+          : {}),
       };
     }),
 
@@ -201,6 +210,7 @@ export const useStore = create<ShoeladaStore>((set) => ({
       isCompareOpen: true,
       isCollectionOpen: false,
       isBagOpen: false,
+      isCheckoutOpen: false,
       compareIds: [primary, secondary],
     });
   },
@@ -214,4 +224,14 @@ export const useStore = create<ShoeladaStore>((set) => ({
       nextIds[slot] = normalized;
       return { compareIds: nextIds };
     }),
+
+  openCheckout: () =>
+    set({
+      isBagOpen: false,
+      isCollectionOpen: false,
+      isCompareOpen: false,
+      isCheckoutOpen: true,
+    }),
+
+  closeCheckout: () => set({ isCheckoutOpen: false }),
 }));
