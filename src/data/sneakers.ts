@@ -1,4 +1,5 @@
 export type UkSize = 'UK 6' | 'UK 7' | 'UK 8' | 'UK 9' | 'UK 10' | 'UK 11';
+export type SizeUnit = 'UK' | 'US' | 'EU';
 
 export const UK_SIZES: UkSize[] = [
   'UK 6',
@@ -9,6 +10,24 @@ export const UK_SIZES: UkSize[] = [
   'UK 11',
 ];
 
+export const SIZE_TABLE: Record<SizeUnit, string[]> = {
+  UK: ['UK 6', 'UK 7', 'UK 8', 'UK 9', 'UK 10', 'UK 11'],
+  US: ['US 7', 'US 8', 'US 9', 'US 10', 'US 11', 'US 12'],
+  EU: ['EU 40', 'EU 41', 'EU 42', 'EU 43', 'EU 44', 'EU 45'],
+};
+
+export function getSizeIndex(size: string): number {
+  for (const unit of ['UK', 'US', 'EU'] as SizeUnit[]) {
+    const idx = SIZE_TABLE[unit].indexOf(size);
+    if (idx !== -1) return idx;
+  }
+  return 2; // default UK 8 / US 9 / EU 42
+}
+
+export function formatSizeInUnit(index: number, unit: SizeUnit): string {
+  return SIZE_TABLE[unit][index] ?? SIZE_TABLE[unit][2];
+}
+
 export interface SneakerColorway {
   id: string;
   name: string;
@@ -17,6 +36,22 @@ export interface SneakerColorway {
   hex: string;
   filter: string;
   image?: string;
+}
+
+export interface SneakerHotspot {
+  id: string;
+  x: number;
+  y: number;
+  title: string;
+  detail: string;
+}
+
+export interface SneakerSpecs {
+  weight: string;
+  drop: string;
+  sole: string;
+  upper: string;
+  care: string;
 }
 
 export interface Sneaker {
@@ -31,12 +66,8 @@ export interface Sneaker {
   fallbackSvg: string;
   accentHex: string;
   colorways: SneakerColorway[];
-  specs: {
-    origin: string;
-    upper: string;
-    midsole: string;
-    outsole: string;
-  };
+  hotspots: SneakerHotspot[];
+  specs: SneakerSpecs;
 }
 
 export function formatINR(amount: number): string {
@@ -116,11 +147,35 @@ export const SNEAKERS: Sneaker[] = [
         filter: 'saturate(0.12) contrast(1.06) brightness(0.94)',
       },
     ],
+    hotspots: [
+      {
+        id: 'vlt-heel',
+        x: 24,
+        y: 45,
+        title: 'Obsidian Heel Lock',
+        detail: 'Molded leather heel tab with padded internal collar retention.',
+      },
+      {
+        id: 'vlt-upper',
+        x: 50,
+        y: 49,
+        title: 'Calibrated Leather Quarter',
+        detail: 'Chalk full-grain leather cut with high-vis volt saddle overlays.',
+      },
+      {
+        id: 'vlt-sole',
+        x: 57,
+        y: 71,
+        title: 'Air-Chamber Cupsole',
+        detail: 'Exposed contrast-stitched cupsole housing internal air damping.',
+      },
+    ],
     specs: {
-      origin: 'Civitanova Marche, Italy',
-      upper: 'Cyber Yellow & Matte Chalk Leather',
-      midsole: 'Cushioned Air-Chamber Midsole',
-      outsole: 'Exposed Contrast-Stitched Cupsole',
+      weight: '345 g (UK 8)',
+      drop: '7 mm',
+      sole: 'Air-Chamber Cupsole',
+      upper: 'Full-Grain Italian Calfskin',
+      care: 'Wipe with damp microfiber cloth',
     },
   },
   {
@@ -169,11 +224,35 @@ export const SNEAKERS: Sneaker[] = [
         filter: 'hue-rotate(-25deg) saturate(1.25) brightness(0.88)',
       },
     ],
+    hotspots: [
+      {
+        id: 'snd-heel',
+        x: 25,
+        y: 46,
+        title: 'Heel Lock Cradle',
+        detail: 'Structured collar bolster secures the heel through dynamic strides.',
+      },
+      {
+        id: 'snd-mesh',
+        x: 52,
+        y: 46,
+        title: 'Breathable Mesh',
+        detail: 'Open-cell woven textile paneled inside soft brushed suede overlays.',
+      },
+      {
+        id: 'snd-wave',
+        x: 49,
+        y: 69,
+        title: 'Wave Midsole',
+        detail: 'Dual-density sculpted wave EVA engineered for responsive roll.',
+      },
+    ],
     specs: {
-      origin: 'Porto, Portugal',
-      upper: 'Sculpted Neutral Suede & Breathable Mesh',
-      midsole: 'Ergonomic Wave EVA Cushioning',
-      outsole: 'Micro-Lug Sand Rubber Tread',
+      weight: '318 g (UK 8)',
+      drop: '9 mm',
+      sole: 'Ergonomic Wave EVA',
+      upper: 'Portuguese Suede & Mesh',
+      care: 'Dry brush suede; avoid soaking',
     },
   },
   {
@@ -230,11 +309,35 @@ export const SNEAKERS: Sneaker[] = [
         filter: 'brightness(0.45) contrast(1.14) saturate(0.18)',
       },
     ],
+    hotspots: [
+      {
+        id: 'rse-heel',
+        x: 24,
+        y: 48,
+        title: 'Reinforced Heel Cage',
+        detail: 'Velour suede counter locks stability without collar bulk.',
+      },
+      {
+        id: 'rse-knit',
+        x: 53,
+        y: 47,
+        title: 'Aero-Weave Knit',
+        detail: 'Micro-vented knit quarter circulates heat under sustained tempo.',
+      },
+      {
+        id: 'rse-sole',
+        x: 55,
+        y: 72,
+        title: 'Nitrogen Foam + Gum',
+        detail: 'High-rebound foam paired with natural honey-gum waffle tread.',
+      },
+    ],
     specs: {
-      origin: 'Civitanova Marche, Italy',
-      upper: 'Tonal Pink Knit & Reinforced Heel Cage',
-      midsole: 'Responsive Nitrogen Foam Stack',
-      outsole: 'Natural Honey-Gum Waffle Tread',
+      weight: '286 g (UK 8)',
+      drop: '8 mm',
+      sole: 'Nitrogen Foam Stack',
+      upper: 'Tonal Knit & Velour Suede',
+      care: 'Soft dry brush + mild foam',
     },
   },
   {
@@ -283,11 +386,35 @@ export const SNEAKERS: Sneaker[] = [
         filter: 'saturate(0.12) brightness(0.88) contrast(1.08)',
       },
     ],
+    hotspots: [
+      {
+        id: 'nvy-collar',
+        x: 24,
+        y: 46,
+        title: 'Supple Court Collar',
+        detail: 'Low-cut leather lining molds cleanly to the ankle bone.',
+      },
+      {
+        id: 'nvy-upper',
+        x: 52,
+        y: 50,
+        title: 'Suede & Washed Canvas',
+        detail: 'Tightly loomed indigo quarter reinforced by a suede toe cap.',
+      },
+      {
+        id: 'nvy-sole',
+        x: 55,
+        y: 72,
+        title: 'Vulcanized Foxing',
+        detail: 'Cork-cushioned court footbed wrapped in cured cream rubber.',
+      },
+    ],
     specs: {
-      origin: 'Porto, Portugal',
-      upper: 'Washed-Navy Canvas & Brushed Suede',
-      midsole: 'Cork-Lined Court Insole',
-      outsole: 'Vulcanized Cream Rubber Foxing',
+      weight: '332 g (UK 8)',
+      drop: '4 mm',
+      sole: 'Vulcanized Cream Foxing',
+      upper: 'Washed Canvas & Brushed Suede',
+      care: 'Eraser block on foxing trim',
     },
   },
   {
@@ -336,11 +463,35 @@ export const SNEAKERS: Sneaker[] = [
         filter: 'hue-rotate(-55deg) saturate(1.08) brightness(0.98)',
       },
     ],
+    hotspots: [
+      {
+        id: 'llc-heel',
+        x: 23,
+        y: 48,
+        title: 'Achilles Nubuck Wrap',
+        detail: 'Plush velvet-finish nubuck counter cushions heel contact.',
+      },
+      {
+        id: 'llc-upper',
+        x: 51,
+        y: 47,
+        title: 'Milled Lilac Nubuck',
+        detail: 'Tumbled matte Italian hides paired with waxed tonal flat laces.',
+      },
+      {
+        id: 'llc-sole',
+        x: 49,
+        y: 70,
+        title: 'Chunky Wedge Cupsole',
+        detail: 'Elevated high-abrasion cream sole concealing soft EVA foam.',
+      },
+    ],
     specs: {
-      origin: 'Montebelluna, Italy',
-      upper: 'Pastel Lilac Nubuck & Tonal Laces',
-      midsole: 'Chunky Cream Cushioned Wedge',
-      outsole: 'High-Abrasion Cream Cupsole',
+      weight: '340 g (UK 8)',
+      drop: '10 mm',
+      sole: 'Cream Wedge Cupsole',
+      upper: 'Tumbled Italian Nubuck',
+      care: 'Protect with water-repellent mist',
     },
   },
   {
@@ -389,11 +540,35 @@ export const SNEAKERS: Sneaker[] = [
         filter: 'brightness(0.38) contrast(1.18) saturate(0.12)',
       },
     ],
+    hotspots: [
+      {
+        id: 'cld-heel',
+        x: 24,
+        y: 47,
+        title: 'Seamless Counter Arc',
+        detail: 'Zero-stitch interior calfskin lining eliminates heel chafing.',
+      },
+      {
+        id: 'cld-toe',
+        x: 58,
+        y: 50,
+        title: 'Perforated Toe Box',
+        detail: 'Geometric micro-perforations ventilate the forefoot leather.',
+      },
+      {
+        id: 'cld-sole',
+        x: 50,
+        y: 73,
+        title: 'Margom Cupsole',
+        detail: 'Sidewall-stitched Italian natural rubber sole with contoured bed.',
+      },
+    ],
     specs: {
-      origin: 'Civitanova Marche, Italy',
-      upper: 'Triple-White Full-Grain Calfskin Leather',
-      midsole: 'Perforated Toe-Box Comfort Footbed',
-      outsole: 'Monochrome White Margom Cupsole',
+      weight: '355 g (UK 8)',
+      drop: '5 mm',
+      sole: 'Italian Margom Cupsole',
+      upper: 'Full-Grain Aniline Calfskin',
+      care: 'Clean with neutral leather balm',
     },
   },
 ];

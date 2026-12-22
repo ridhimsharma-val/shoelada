@@ -1,6 +1,9 @@
 import { create } from 'zustand';
 import {
+  formatSizeInUnit,
+  getSizeIndex,
   SNEAKERS,
+  type SizeUnit,
   type Sneaker,
   type SneakerColorway,
 } from '../data/sneakers';
@@ -27,6 +30,7 @@ interface ShoeladaStore {
   activeIndex: number;
   activeColorwayIndex: number;
   viewMode: ViewMode;
+  sizeUnit: SizeUnit;
   selectedSize: string;
   bag: BagItem[];
   isBagOpen: boolean;
@@ -38,6 +42,7 @@ interface ShoeladaStore {
   prevSneaker: () => void;
   openDetail: (index?: number) => void;
   closeDetail: () => void;
+  setSizeUnit: (unit: SizeUnit) => void;
   setSelectedSize: (size: string) => void;
   addToBag: (sneaker: Sneaker, size: string, colorway?: SneakerColorway) => void;
   removeFromBag: (keyOrId: string) => void;
@@ -51,6 +56,7 @@ export const useStore = create<ShoeladaStore>((set) => ({
   activeIndex: 0,
   activeColorwayIndex: 0,
   viewMode: 'carousel',
+  sizeUnit: 'UK',
   selectedSize: 'UK 8',
   bag: [],
   isBagOpen: false,
@@ -97,6 +103,15 @@ export const useStore = create<ShoeladaStore>((set) => ({
     set({
       viewMode: 'carousel',
       isAnimatingAdd: false,
+    }),
+
+  setSizeUnit: (unit) =>
+    set((state) => {
+      const idx = getSizeIndex(state.selectedSize);
+      return {
+        sizeUnit: unit,
+        selectedSize: formatSizeInUnit(idx, unit),
+      };
     }),
 
   setSelectedSize: (selectedSize) => set({ selectedSize }),
