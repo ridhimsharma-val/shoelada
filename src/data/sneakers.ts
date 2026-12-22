@@ -55,7 +55,15 @@ export interface SneakerSpecs {
   care: string;
 }
 
-export type SneakerAngleId = 'side' | 'threeQuarter' | 'top' | 'heel' | 'sole';
+export type SneakerAngleId =
+  | 'lateral'
+  | 'sole'
+  | 'medial'
+  | 'top-pair'
+  | 'front-pair'
+  | 'heel-pair'
+  | 'macro-upper'
+  | 'macro-heel';
 
 export interface SneakerViewAngle {
   id: SneakerAngleId;
@@ -90,44 +98,68 @@ function createSneakerViews(
 ): SneakerViewAngle[] {
   return [
     {
-      id: 'side',
-      label: 'Side Profile',
+      id: 'lateral',
+      label: 'Side',
       shortLabel: 'Side',
-      image: `/sneakers/${id}/side.png`,
+      image: `/sneakers/${id}/lateral.png`,
       fallbackImage: mainImage,
-      studioTag: 'Side Profile',
-    },
-    {
-      id: 'threeQuarter',
-      label: '3/4 Angle',
-      shortLabel: '3/4',
-      image: `/sneakers/${id}/front.png`,
-      fallbackImage: mainImage,
-      studioTag: '3/4 Angle · Forefoot Study',
-    },
-    {
-      id: 'top',
-      label: 'Top View',
-      shortLabel: 'Top',
-      image: `/sneakers/${id}/top.png`,
-      fallbackImage: mainImage,
-      studioTag: 'Top · Lacing & Vamp',
-    },
-    {
-      id: 'heel',
-      label: 'Heel Detail',
-      shortLabel: 'Heel',
-      image: `/sneakers/${id}/heel.png`,
-      fallbackImage: mainImage,
-      studioTag: 'Heel · Collar Counter',
+      studioTag: 'Lateral · Side Profile',
     },
     {
       id: 'sole',
-      label: 'Sole Profile',
+      label: 'Outsole',
       shortLabel: 'Sole',
       image: `/sneakers/${id}/sole.png`,
       fallbackImage: mainImage,
-      studioTag: 'Sole · Tooling & Tread',
+      studioTag: 'Outsole · Traction Tread',
+    },
+    {
+      id: 'medial',
+      label: 'Inner Side',
+      shortLabel: 'Medial',
+      image: `/sneakers/${id}/medial.png`,
+      fallbackImage: mainImage,
+      studioTag: 'Medial · Inner Profile',
+    },
+    {
+      id: 'top-pair',
+      label: 'Top Pair',
+      shortLabel: 'Top Pair',
+      image: `/sneakers/${id}/top-pair.png`,
+      fallbackImage: mainImage,
+      studioTag: 'Top Pair · Lacing & Vamp',
+    },
+    {
+      id: 'front-pair',
+      label: '3/4 Pair',
+      shortLabel: '3/4 Pair',
+      image: `/sneakers/${id}/front-pair.png`,
+      fallbackImage: mainImage,
+      studioTag: '3/4 Pair · Forefoot Angle',
+    },
+    {
+      id: 'heel-pair',
+      label: 'Heel Pair',
+      shortLabel: 'Heel Pair',
+      image: `/sneakers/${id}/heel-pair.png`,
+      fallbackImage: mainImage,
+      studioTag: 'Heel Pair · Counter Support',
+    },
+    {
+      id: 'macro-upper',
+      label: 'Upper Detail',
+      shortLabel: 'Upper',
+      image: `/sneakers/${id}/macro-upper.png`,
+      fallbackImage: mainImage,
+      studioTag: 'Macro · Upper Craftsmanship',
+    },
+    {
+      id: 'macro-heel',
+      label: 'Heel Detail',
+      shortLabel: 'Heel',
+      image: `/sneakers/${id}/macro-heel.png`,
+      fallbackImage: mainImage,
+      studioTag: 'Macro · Heel Architecture',
     },
   ];
 }

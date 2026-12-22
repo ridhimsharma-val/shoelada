@@ -55,19 +55,25 @@ function checkAngleImageExists(url: string): Promise<boolean> {
 }
 
 const FALLBACK_HERO_TRANSFORMS: Record<SneakerAngleId, string | undefined> = {
-  side: undefined,
-  threeQuarter: 'perspective(900px) rotateY(-18deg) scale(1.16) translateX(-4%)',
-  top: 'scale(1.42) rotate(-14deg) translateY(9%)',
-  heel: 'scale(1.56) translateX(22%) translateY(-4%)',
+  lateral: undefined,
   sole: 'scale(1.52) rotate(5deg) translateY(-14%)',
+  medial: 'scaleX(-1)',
+  'top-pair': 'scale(1.42) rotate(-14deg) translateY(9%)',
+  'front-pair': 'perspective(900px) rotateY(-18deg) scale(1.16) translateX(-4%)',
+  'heel-pair': 'perspective(900px) rotateY(16deg) scale(1.44) translateX(18%) translateY(-2%)',
+  'macro-upper': 'scale(2.05) translateX(-4%) translateY(3%)',
+  'macro-heel': 'scale(2.2) translateX(25%) translateY(-4%)',
 };
 
 const FALLBACK_THUMB_TRANSFORMS: Record<SneakerAngleId, string | undefined> = {
-  side: undefined,
-  threeQuarter: 'perspective(260px) rotateY(-18deg) scale(1.24) translateX(-4%)',
-  top: 'scale(1.48) rotate(-15deg) translateY(8%)',
-  heel: 'scale(1.62) translateX(22%)',
+  lateral: undefined,
   sole: 'scale(1.58) rotate(5deg) translateY(-15%)',
+  medial: 'scaleX(-1)',
+  'top-pair': 'scale(1.48) rotate(-15deg) translateY(8%)',
+  'front-pair': 'perspective(260px) rotateY(-18deg) scale(1.24) translateX(-4%)',
+  'heel-pair': 'perspective(260px) rotateY(16deg) scale(1.52) translateX(18%)',
+  'macro-upper': 'scale(2.15) translateX(-4%) translateY(3%)',
+  'macro-heel': 'scale(2.28) translateX(26%) translateY(-4%)',
 };
 
 const LENS_SIZE_PX = 144;
@@ -138,6 +144,7 @@ export function DetailView() {
   const wasZoomedRef = useRef(false);
   const prevIndexRef = useRef(activeIndex);
   const prevViewIndexRef = useRef(activeViewIndex);
+  const angleRailRef = useRef<HTMLElement>(null);
   const feedbackTimerRef = useRef<number | null>(null);
   const copyTimerRef = useRef<number | null>(null);
   const swatchTimerRef = useRef<number | null>(null);
@@ -147,7 +154,7 @@ export function DetailView() {
     sneaker.colorways[activeColorwayIndex] ?? sneaker.colorways[0];
   const activeSku = getSneakerSku(sneaker, activeColorway.skuSuffix);
   const activeView = sneaker.views[activeViewIndex] ?? sneaker.views[0];
-  const isSideView = activeView.id === 'side';
+  const isSideView = activeView.id === 'lateral';
   const hasRealAngleAsset = Boolean(verifiedAngles[activeView.image]);
   const isFallbackMacro = !hasRealAngleAsset && !isSideView;
   const activeStageSrc = hasRealAngleAsset
@@ -465,12 +472,34 @@ export function DetailView() {
       ((nextIndex % sneaker.views.length) + sneaker.views.length) %
       sneaker.views.length;
     if (normalized === activeViewIndex) return;
-    if (sneaker.views[normalized]?.id !== 'side') {
+    if (sneaker.views[normalized]?.id !== 'lateral') {
       setHoveredSpotId(null);
       setActiveHotspotId(null);
     }
     setActiveViewIndex(normalized);
   };
+
+  useEffect(() => {
+    const rail = angleRailRef.current;
+    const activeBtn = rail?.querySelector<HTMLElement>(
+      '[aria-current="true"]'
+    );
+    if (!rail || !activeBtn) return;
+
+    const railTop = rail.scrollTop;
+    const railBottom = railTop + rail.clientHeight;
+    const btnTop = activeBtn.offsetTop;
+    const btnBottom = btnTop + activeBtn.offsetHeight;
+
+    if (btnTop < railTop) {
+      rail.scrollTo({ top: btnTop, behavior: 'smooth' });
+    } else if (btnBottom > railBottom) {
+      rail.scrollTo({
+        top: btnBottom - rail.clientHeight,
+        behavior: 'smooth',
+      });
+    }
+  }, [activeViewIndex]);
 
   const updateLoupeFromMouse = (e: React.MouseEvent<HTMLDivElement>) => {
     if (typeof window === 'undefined' || window.innerWidth < 1024) {
@@ -652,12 +681,13 @@ export function DetailView() {
 
           {/* Nike-Style Gallery Row: Left Vertical Thumbnail Rail + Square Main Studio Box + Desktop Flyout */}
           <div className="relative flex items-start gap-2.5 sm:gap-3.5 w-full">
-            {/* Vertical Angle Thumbnail Rail (Hover-to-Switch & Click, 1.5px Active Border) */}
+            {/* Scrollable Vertical Angle Thumbnail Rail (Hover-to-Switch & Click, 1.5px Active Border) */}
             <nav
+              ref={angleRailRef}
               aria-label={`${sneaker.name} camera angles`}
               data-testid="angle-rail"
               onClick={(e) => e.stopPropagation()}
-              className="w-14 sm:w-16 flex flex-col gap-2.5 shrink-0 z-20"
+              className="relative w-16 max-h-[300px] sm:max-h-[440px] lg:max-h-[540px] overflow-y-auto no-scrollbar flex flex-col gap-2 shrink-0 z-20"
             >
               {sneaker.views.map((view, idx) => {
                 const isActiveAngle = idx === activeViewIndex;
@@ -698,7 +728,7 @@ export function DetailView() {
                         className="w-full h-full object-contain pointer-events-none transition-transform duration-300 group-hover:scale-105"
                       />
                     </div>
-                    <span className="font-mono text-[8px] leading-none tracking-[0.05em] uppercase text-[#555555] shrink-0">
+                    <span className="max-w-full truncate font-mono text-[7px] leading-none tracking-[0.04em] uppercase text-[#555555] shrink-0">
                       {view.shortLabel}
                     </span>
                   </button>
@@ -742,8 +772,11 @@ export function DetailView() {
                     <div
                       aria-hidden="true"
                       className={`absolute left-1/2 -translate-x-1/2 bottom-[6%] w-[78%] h-[22px] rounded-full bg-black/[0.2] blur-[16px] pointer-events-none transition-opacity duration-300 ${
-                        activeView.id === 'top' || activeView.id === 'sole'
-                          ? 'opacity-35'
+                        activeView.id === 'top-pair' ||
+                        activeView.id === 'sole' ||
+                        activeView.id === 'macro-upper' ||
+                        activeView.id === 'macro-heel'
+                          ? 'opacity-25'
                           : 'opacity-100'
                       }`}
                     />
