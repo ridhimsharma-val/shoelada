@@ -58,6 +58,16 @@ const FALLBACK_THUMB_TRANSFORMS: Record<SneakerAngleId, string | undefined> = {
   sole: 'scale(1.58) rotate(5deg) translateY(-15%)',
 };
 
+const LENS_SIZE_PX = 144;
+const LENS_HALF_PX = LENS_SIZE_PX / 2;
+
+interface LoupeState {
+  cx: number;
+  cy: number;
+  xPercent: number;
+  yPercent: number;
+}
+
 export function DetailView() {
   const activeIndex = useStore((s) => s.activeIndex);
   const activeColorwayIndex = useStore((s) => s.activeColorwayIndex);
@@ -83,9 +93,11 @@ export function DetailView() {
   const [hoveredSpotId, setHoveredSpotId] = useState<string | null>(null);
   const [activeHotspotId, setActiveHotspotId] = useState<string | null>(null);
   const [isSpecsOpen, setIsSpecsOpen] = useState(false);
+  const [loupe, setLoupe] = useState<LoupeState | null>(null);
 
   const heroShoeRef = useRef<HTMLDivElement>(null);
   const heroImageRef = useRef<HTMLDivElement>(null);
+  const galleryStageRef = useRef<HTMLDivElement>(null);
   const zoomTargetRef = useRef<HTMLDivElement>(null);
   const calloutCardRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLElement>(null);
@@ -378,7 +390,57 @@ export function DetailView() {
     setActiveViewIndex(normalized);
   };
 
+  const updateLoupeFromMouse = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (typeof window === 'undefined' || window.innerWidth < 1024) {
+      if (loupe) setLoupe(null);
+      return;
+    }
+    if (activeHotspotId || isAnimatingAdd) {
+      if (loupe) setLoupe(null);
+      return;
+    }
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('button, a, [role="tooltip"]')) {
+      if (loupe) setLoupe(null);
+      return;
+    }
+    const stageEl = galleryStageRef.current;
+    if (!stageEl) return;
+
+    const rect = stageEl.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+
+    const rawX = e.clientX - rect.left;
+    const rawY = e.clientY - rect.top;
+
+    const clampedX = Math.max(
+      LENS_HALF_PX,
+      Math.min(rect.width - LENS_HALF_PX, rawX)
+    );
+    const clampedY = Math.max(
+      LENS_HALF_PX,
+      Math.min(rect.height - LENS_HALF_PX, rawY)
+    );
+
+    const travelX = Math.max(1, rect.width - LENS_SIZE_PX);
+    const travelY = Math.max(1, rect.height - LENS_SIZE_PX);
+    const xPercent = ((clampedX - LENS_HALF_PX) / travelX) * 100;
+    const yPercent = ((clampedY - LENS_HALF_PX) / travelY) * 100;
+
+    setLoupe({
+      cx: clampedX,
+      cy: clampedY,
+      xPercent,
+      yPercent,
+    });
+  };
+
+  const clearLoupe = () => {
+    if (loupe) setLoupe(null);
+  };
+
   const handleBackToCollection = () => {
+    setLoupe(null);
     setActiveHotspotId(null);
     setHoveredSpotId(null);
     closeDetail();
@@ -394,10 +456,10 @@ export function DetailView() {
       className="h-full w-full overflow-y-auto bg-white"
     >
       <div className="max-w-[1280px] mx-auto px-6 pt-24 pb-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        {/* Left Sticky Gallery Column (lg:col-span-7 lg:sticky lg:top-24) */}
+        {/* Left Sticky Gallery Column (lg:col-span-7 lg:sticky lg:top-24 lg:z-30 so hover flyout floats cleanly above right column) */}
         <div
           data-testid="sticky-gallery-column"
-          className="lg:col-span-7 lg:sticky lg:top-24 w-full"
+          className="lg:col-span-7 lg:sticky lg:top-24 lg:z-30 w-full"
         >
           {/* Compact Top Controls Bar */}
           <div className="flex items-center justify-between gap-2 mb-3.5">
@@ -489,8 +551,8 @@ export function DetailView() {
             </button>
           </div>
 
-          {/* Nike-Style Gallery Row: Left Vertical Thumbnail Rail + Square Main Studio Box */}
-          <div className="flex items-start gap-2.5 sm:gap-3.5 w-full">
+          {/* Nike-Style Gallery Row: Left Vertical Thumbnail Rail + Square Main Studio Box + Desktop Flyout */}
+          <div className="relative flex items-start gap-2.5 sm:gap-3.5 w-full">
             {/* Vertical Angle Thumbnail Rail (Hover-to-Switch & Click, 1.5px Active Border) */}
             <nav
               aria-label={`${sneaker.name} camera angles`}
@@ -547,11 +609,18 @@ export function DetailView() {
 
             {/* Main Studio Box: flex-1 aspect-square bg-[#f5f5f5] rounded-xl */}
             <div
+              ref={galleryStageRef}
               data-testid="gallery-main-stage"
+              onMouseEnter={updateLoupeFromMouse}
+              onMouseMove={updateLoupeFromMouse}
+              onMouseLeave={clearLoupe}
+              onTouchStart={clearLoupe}
               onClick={() => {
                 if (activeHotspotId) setActiveHotspotId(null);
               }}
-              className="flex-1 aspect-square bg-[#f5f5f5] rounded-xl relative overflow-hidden flex items-center justify-center"
+              className={`flex-1 aspect-square bg-[#f5f5f5] rounded-xl relative overflow-hidden flex items-center justify-center ${
+                !activeHotspotId && !isAnimatingAdd ? 'lg:cursor-crosshair' : ''
+              }`}
             >
               {/* Clipped Overflow-Hidden Stage Container so Sneaker & Pins Zoom in Sync */}
               <div
@@ -783,7 +852,61 @@ export function DetailView() {
                   <ChevronRight className="w-4 h-4" strokeWidth={1.8} />
                 </button>
               </div>
+
+              {/* Translucent Square Hover Zoom Lens Box (Desktop Only, Clamped Within Bounds) */}
+              {loupe && !activeHotspotId && !isAnimatingAdd && (
+                <div
+                  aria-hidden="true"
+                  data-testid="hover-zoom-lens"
+                  style={{
+                    left: `${loupe.cx}px`,
+                    top: `${loupe.cy}px`,
+                    transform: 'translate(-50%, -50%)',
+                  }}
+                  className="hidden lg:block absolute w-36 h-36 bg-white/35 border border-black/15 backdrop-blur-[1px] pointer-events-none z-[25] shadow-xs"
+                />
+              )}
             </div>
+
+            {/* Desktop Floating 2.5× Magnified Preview Panel Over Right Column */}
+            {loupe && !activeHotspotId && !isAnimatingAdd && (
+              <div
+                aria-hidden="true"
+                data-testid="hover-zoom-flyout"
+                className="hidden lg:block absolute left-[calc(100%+2.5rem)] top-0 w-[460px] max-w-[calc(42vw-2rem)] xl:max-w-none h-[520px] bg-[#f5f5f5] rounded-xl shadow-2xl border border-black/10 z-50 overflow-hidden pointer-events-none"
+              >
+                <div
+                  data-testid="hover-zoom-flyout-content"
+                  style={{
+                    transformOrigin: `${loupe.xPercent}% ${loupe.yPercent}%`,
+                    transform: 'scale(2.5)',
+                  }}
+                  className="w-full h-full flex items-center justify-center will-change-transform"
+                >
+                  <div className="w-[88%] aspect-[1400/680] flex items-center justify-center">
+                    <img
+                      src={activeStageSrc}
+                      alt=""
+                      draggable={false}
+                      style={{
+                        filter: activeColorway.filter,
+                        transform: hasRealAngleAsset
+                          ? undefined
+                          : FALLBACK_HERO_TRANSFORMS[activeView.id],
+                      }}
+                      onError={(e) => {
+                        e.currentTarget.src = sneaker.fallbackSvg;
+                      }}
+                      className="w-full h-full object-contain pointer-events-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-white/90 backdrop-blur-xs border border-black/[0.07] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-[#555555] shadow-xs">
+                  2.5× Studio Loupe · {activeView.shortLabel}
+                </div>
+              </div>
+            )}
           </div>
 
           <BagDropAnimation
@@ -800,7 +923,7 @@ export function DetailView() {
         <aside
           ref={panelRef}
           data-testid="detail-info-column"
-          className="lg:col-span-5 w-full space-y-6"
+          className="lg:col-span-5 relative z-10 w-full space-y-6"
         >
           {/* Product Header */}
           <div className="space-y-1.5">
