@@ -17,6 +17,7 @@ interface SneakerTurntableProps {
   zoomTargetRef: RefObject<HTMLDivElement | null>;
   onStageClick?: () => void;
   onDragStateChange?: (isDragging: boolean) => void;
+  hideHint?: boolean;
   children?: ReactNode;
 }
 
@@ -56,6 +57,7 @@ export function SneakerTurntable({
   zoomTargetRef,
   onStageClick,
   onDragStateChange,
+  hideHint = false,
   children,
 }: SneakerTurntableProps) {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -583,11 +585,14 @@ export function SneakerTurntable({
             style={{ perspective: '1000px' }}
             className="relative z-10 w-full max-w-[min(580px,calc(48vh*1400/680))] max-h-[48vh] aspect-[1400/680] flex items-center justify-center no-select-drag"
           >
-            {/* Synchronized Focal Zoom Target */}
+            {/* Synchronized Focal Zoom Target (transformOrigin permanently locked to center) */}
             <div
               ref={zoomTargetRef}
               data-testid="shoe-zoom-target"
-              style={{ transformStyle: 'preserve-3d' }}
+              style={{
+                transformStyle: 'preserve-3d',
+                transformOrigin: '50% 50%',
+              }}
               className="relative w-full h-full flex items-center justify-center"
             >
               {/* Dynamic Ground-Shadow Shift */}
@@ -683,11 +688,11 @@ export function SneakerTurntable({
         </div>
       )}
 
-      {/* Subtle Bottom Drag Hint (Fades Out Once Dragged) */}
+      {/* Subtle Bottom Drag Hint (Fades Out Once Dragged or Zoomed In) */}
       <div
         data-testid="turntable-drag-hint"
         className={`pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 z-30 rounded-full bg-white/80 backdrop-blur-xs border border-black/[0.07] px-3 py-1 font-mono text-[9.5px] sm:text-[10px] tracking-[0.12em] text-[#666666] shadow-xs whitespace-nowrap transition-opacity duration-500 ${
-          hasDragged ? 'opacity-0' : 'opacity-100'
+          hasDragged || hideHint ? 'opacity-0' : 'opacity-100'
         }`}
       >
         ← Drag to rotate 360° →

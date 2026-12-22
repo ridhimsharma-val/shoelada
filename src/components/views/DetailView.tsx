@@ -48,6 +48,7 @@ export function DetailView() {
 
   const heroShoeRef = useRef<HTMLDivElement>(null);
   const zoomTargetRef = useRef<HTMLDivElement>(null);
+  const calloutCardRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const firstMountRef = useRef(true);
   const wasZoomedRef = useRef(false);
@@ -70,6 +71,16 @@ export function DetailView() {
   );
   const displayedSpot =
     displayedSpotIndex !== -1 ? sneaker.hotspots[displayedSpotIndex] : null;
+  const calloutX = displayedSpot
+    ? activeHotspot
+      ? 50 + (displayedSpot.x - activeHotspot.x) * 1.75
+      : displayedSpot.x
+    : 50;
+  const calloutY = displayedSpot
+    ? activeHotspot
+      ? 50 + (displayedSpot.y - activeHotspot.y) * 1.75
+      : displayedSpot.y
+    : 50;
 
   useEffect(() => {
     return () => {
@@ -98,12 +109,15 @@ export function DetailView() {
     const el = zoomTargetRef.current;
     if (!el) return;
 
+    gsap.set(el, { transformOrigin: '50% 50%' });
+
     if (activeHotspot) {
       wasZoomedRef.current = true;
       gsap.to(el, {
-        transformOrigin: `${activeHotspot.x}% ${activeHotspot.y}%`,
         scale: 1.75,
-        duration: 0.65,
+        xPercent: (50 - activeHotspot.x) * 1.75,
+        yPercent: (50 - activeHotspot.y) * 1.75,
+        duration: 0.85,
         ease: 'power3.inOut',
         overwrite: 'auto',
       });
@@ -111,12 +125,37 @@ export function DetailView() {
       wasZoomedRef.current = false;
       gsap.to(el, {
         scale: 1,
-        duration: 0.55,
+        xPercent: 0,
+        yPercent: 0,
+        duration: 0.65,
         ease: 'power3.out',
         overwrite: 'auto',
       });
     }
   }, [activeHotspot]);
+
+  useLayoutEffect(() => {
+    if (
+      !displayedSpot ||
+      !showHotspots ||
+      isTurntableDragging ||
+      !calloutCardRef.current
+    ) {
+      return;
+    }
+
+    gsap.fromTo(
+      calloutCardRef.current,
+      { opacity: 0, y: 8 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.35,
+        ease: 'power2.out',
+        overwrite: 'auto',
+      }
+    );
+  }, [displayedSpot?.id, showHotspots, isTurntableDragging]);
 
   useLayoutEffect(() => {
     if (!heroShoeRef.current) return;
@@ -155,7 +194,12 @@ export function DetailView() {
       setActiveHotspotId(null);
       if (zoomTargetRef.current) {
         wasZoomedRef.current = false;
-        gsap.set(zoomTargetRef.current, { scale: 1 });
+        gsap.set(zoomTargetRef.current, {
+          scale: 1,
+          xPercent: 0,
+          yPercent: 0,
+          transformOrigin: '50% 50%',
+        });
       }
       if (feedbackTimerRef.current !== null) {
         window.clearTimeout(feedbackTimerRef.current);
@@ -338,6 +382,7 @@ export function DetailView() {
               colorway={activeColorway}
               heroShoeRef={heroShoeRef}
               zoomTargetRef={zoomTargetRef}
+              hideHint={Boolean(activeHotspotId)}
               onStageClick={() => {
                 if (activeHotspotId) setActiveHotspotId(null);
               }}
@@ -430,32 +475,37 @@ export function DetailView() {
                 <div className="relative w-full max-w-[min(580px,calc(48vh*1400/680))] max-h-[48vh] aspect-[1400/680]">
                   <div
                     style={{
-                      left: `${displayedSpot.x}%`,
-                      top: `${displayedSpot.y}%`,
+                      left: `${calloutX}%`,
+                      top: `${calloutY}%`,
                     }}
                     className="absolute -translate-x-1/2 -translate-y-1/2"
                   >
                     <div
-                      role="tooltip"
-                      data-testid={`hotspot-callout-${displayedSpotIndex + 1}`}
-                      onClick={(e) => e.stopPropagation()}
                       className={`absolute bottom-full mb-5 ${
-                        displayedSpot.x < 34
-                          ? 'left-0 translate-x-0'
-                          : displayedSpot.x > 66
-                            ? 'right-0 translate-x-0'
+                        calloutX < 34
+                          ? 'left-0'
+                          : calloutX > 66
+                            ? 'right-0'
                             : 'left-1/2 -translate-x-1/2'
-                      } w-[215px] sm:w-[240px] rounded-xl bg-white/95 backdrop-blur-sm border border-black/[0.09] shadow-[0_14px_30px_rgba(0,0,0,0.12)] px-3.5 py-2.5 text-left pointer-events-auto`}
+                      }`}
                     >
-                      <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#737373] block">
-                        SPEC 0{displayedSpotIndex + 1}
-                      </span>
-                      <h3 className="font-display font-semibold text-[12.5px] text-[#111111] leading-snug mt-0.5">
-                        {displayedSpot.title}
-                      </h3>
-                      <p className="text-[11px] leading-snug text-[#555555] mt-1">
-                        {displayedSpot.detail}
-                      </p>
+                      <div
+                        ref={calloutCardRef}
+                        role="tooltip"
+                        data-testid={`hotspot-callout-${displayedSpotIndex + 1}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="w-[215px] sm:w-[240px] rounded-xl bg-white/95 backdrop-blur-sm border border-black/[0.09] shadow-[0_14px_30px_rgba(0,0,0,0.12)] px-3.5 py-2.5 text-left pointer-events-auto"
+                      >
+                        <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#737373] block">
+                          SPEC 0{displayedSpotIndex + 1}
+                        </span>
+                        <h3 className="font-display font-semibold text-[12.5px] text-[#111111] leading-snug mt-0.5">
+                          {displayedSpot.title}
+                        </h3>
+                        <p className="text-[11px] leading-snug text-[#555555] mt-1">
+                          {displayedSpot.detail}
+                        </p>
+                      </div>
                     </div>
                   </div>
                 </div>
