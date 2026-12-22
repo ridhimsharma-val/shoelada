@@ -95,7 +95,7 @@ export function DetailView() {
       className="flex-1 w-full flex flex-col lg:flex-row min-h-0 overflow-y-auto lg:overflow-hidden"
     >
       {/* Left 60% Stage */}
-      <div className="w-full lg:w-[60%] relative flex flex-col justify-between px-5 sm:px-10 lg:px-14 py-4 sm:py-6 min-h-[360px] sm:min-h-[440px] shrink-0 lg:shrink overflow-hidden">
+      <div className="w-full lg:w-[60%] relative flex flex-col justify-between px-5 sm:px-8 lg:px-14 pt-20 sm:pt-24 pb-4 sm:pb-6 min-h-[360px] sm:min-h-[440px] shrink-0 lg:shrink overflow-hidden">
         {/* Top-left: Back to Collection trigger */}
         <div className="relative z-30 flex items-center justify-between">
           <button
@@ -191,7 +191,7 @@ export function DetailView() {
       {/* Right 40% Panel */}
       <aside
         ref={panelRef}
-        className="w-full lg:w-[40%] bg-white border-t lg:border-t-0 lg:border-l border-black/[0.07] p-6 sm:p-10 lg:p-12 flex flex-col justify-between lg:overflow-y-auto"
+        className="w-full lg:w-[40%] bg-white border-t lg:border-t-0 lg:border-l border-black/[0.07] px-6 sm:px-10 lg:px-12 pb-6 sm:pb-10 lg:pb-12 pt-8 lg:pt-24 flex flex-col justify-between lg:overflow-y-auto"
       >
         <div>
           <div className="flex items-center justify-between">

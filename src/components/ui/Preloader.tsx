@@ -8,7 +8,6 @@ interface PreloaderProps {
 export function Preloader({ onComplete }: PreloaderProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const wordRef = useRef<HTMLSpanElement>(null);
-  const barRef = useRef<HTMLDivElement>(null);
   const [done, setDone] = useState(false);
 
   useEffect(() => {
@@ -23,28 +22,15 @@ export function Preloader({ onComplete }: PreloaderProps) {
       if (wordRef.current) {
         tl.fromTo(
           wordRef.current,
-          { opacity: 0, letterSpacing: '0.62em', y: 10 },
+          { opacity: 0, letterSpacing: '0.54em', y: 8 },
           {
             opacity: 1,
             letterSpacing: '0.42em',
             y: 0,
-            duration: 0.55,
+            duration: 0.5,
             ease: 'power3.out',
           },
           0
-        );
-      }
-
-      if (barRef.current) {
-        tl.fromTo(
-          barRef.current,
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            duration: 0.65,
-            ease: 'power2.inOut',
-          },
-          0.1
         );
       }
 
@@ -53,10 +39,11 @@ export function Preloader({ onComplete }: PreloaderProps) {
           containerRef.current,
           {
             yPercent: -100,
-            duration: 0.65,
+            opacity: 0,
+            duration: 0.7,
             ease: 'power3.inOut',
           },
-          0.85
+          0.65
         );
       }
     });
@@ -71,17 +58,14 @@ export function Preloader({ onComplete }: PreloaderProps) {
       ref={containerRef}
       data-testid="preloader"
       aria-label="Loading Shoelada studio"
-      className="fixed inset-0 z-[100] bg-[#121212] text-white flex flex-col items-center justify-center select-none"
+      className="fixed inset-0 z-[100] bg-[#121212] text-white flex items-center justify-center select-none"
     >
       <span
         ref={wordRef}
-        className="font-display font-bold uppercase text-[22px] sm:text-[28px] tracking-[0.42em] pl-[0.42em]"
+        className="font-display font-bold uppercase text-xl sm:text-2xl tracking-[0.42em] pl-[0.42em]"
       >
         SHOELADA
       </span>
-      <div className="mt-5 w-32 h-[1px] bg-white/15 overflow-hidden">
-        <div ref={barRef} className="w-full h-full bg-white origin-left" />
-      </div>
     </div>
   );
 }

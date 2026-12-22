@@ -26,95 +26,82 @@ export function CarouselView() {
   const hasMountedRef = useRef(false);
   const wheelLockRef = useRef(0);
 
-  const [stageDims, setStageDims] = useState({ width: 1200, height: 720 });
+  const [stageWidth, setStageWidth] = useState(1440);
 
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
-    const updateDims = () => {
-      setStageDims({
-        width: el.clientWidth || window.innerWidth,
-        height: el.clientHeight || window.innerHeight,
-      });
+    const updateWidth = () => {
+      setStageWidth(el.clientWidth || window.innerWidth);
     };
-    updateDims();
-    const ro = new ResizeObserver(updateDims);
+    updateWidth();
+    const ro = new ResizeObserver(updateWidth);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
 
   const getCoordsForOffset = useCallback(
     (d: number) => {
-      const isCompact = stageDims.width < 768;
-      const isTablet = stageDims.width >= 768 && stageDims.width < 1120;
-
-      const baseX = isCompact ? 0 : isTablet ? 34 : 52;
-      const baseY = isCompact ? -68 : -8;
-
-      const stepX = isCompact
-        ? Math.max(150, stageDims.width * 0.42)
-        : isTablet
-          ? 245
-          : Math.min(340, stageDims.width * 0.245);
-      const stepY = isCompact
-        ? 82
-        : isTablet
-          ? 122
-          : Math.min(162, stageDims.height * 0.22);
+      // Exact Phase 2 coordinates at desktop width, smoothly scaled on smaller viewports
+      const scaleFactor = stageWidth < 1200 ? Math.max(0.46, stageWidth / 1200) : 1;
+      const isCompact = stageWidth < 640;
+      const baseY = isCompact ? -56 : 0;
 
       if (d === 0) {
-        return { x: baseX, y: baseY, scale: 1, opacity: 1, blur: 0, zIndex: 30 };
+        return {
+          x: 0,
+          y: baseY,
+          scale: isCompact ? 0.96 : 1.05,
+          opacity: 1,
+          zIndex: 30,
+        };
+      }
+      if (d === -1) {
+        return {
+          x: -360 * scaleFactor,
+          y: baseY + 110 * scaleFactor,
+          scale: 0.72,
+          opacity: 0.45,
+          zIndex: 20,
+        };
       }
       if (d === 1) {
         return {
-          x: baseX + stepX,
-          y: baseY - stepY,
-          scale: isCompact ? 0.5 : 0.56,
-          opacity: 0.58,
-          blur: 0.5,
+          x: 340 * scaleFactor,
+          y: baseY - 90 * scaleFactor,
+          scale: 0.68,
+          opacity: 0.55,
           zIndex: 20,
         };
       }
       if (d === 2) {
         return {
-          x: baseX + stepX * 1.72,
-          y: baseY - stepY * 1.72,
-          scale: isCompact ? 0.3 : 0.34,
-          opacity: 0.24,
-          blur: 1.5,
+          x: 560 * scaleFactor,
+          y: baseY - 160 * scaleFactor,
+          scale: 0.45,
+          opacity: 0.25,
           zIndex: 10,
-        };
-      }
-      if (d === -1) {
-        return {
-          x: baseX - stepX * 0.92,
-          y: baseY + stepY * 0.95,
-          scale: isCompact ? 0.5 : 0.58,
-          opacity: 0.48,
-          blur: 0.5,
-          zIndex: 20,
         };
       }
       if (d === -2) {
         return {
-          x: baseX - stepX * 1.56,
-          y: baseY + stepY * 1.62,
-          scale: isCompact ? 0.28 : 0.32,
-          opacity: 0.14,
-          blur: 2,
+          x: -560 * scaleFactor,
+          y: baseY + 175 * scaleFactor,
+          scale: 0.45,
+          opacity: 0,
           zIndex: 10,
         };
       }
+      // d === 3 (far wrap node off top-right)
       return {
-        x: baseX + stepX * 2.28,
-        y: baseY - stepY * 2.28,
-        scale: 0.22,
+        x: 740 * scaleFactor,
+        y: baseY - 220 * scaleFactor,
+        scale: 0.3,
         opacity: 0,
-        blur: 3,
         zIndex: 5,
       };
     },
-    [stageDims]
+    [stageWidth]
   );
 
   useLayoutEffect(() => {
@@ -135,7 +122,6 @@ export function CarouselView() {
           y: target.y,
           scale: target.scale,
           opacity: target.opacity,
-          filter: `blur(${target.blur}px)`,
         });
         return;
       }
@@ -147,7 +133,6 @@ export function CarouselView() {
           y: entry.y,
           scale: entry.scale,
           opacity: 0,
-          filter: `blur(${entry.blur}px)`,
         });
       }
 
@@ -156,8 +141,7 @@ export function CarouselView() {
         y: target.y,
         scale: target.scale,
         opacity: target.opacity,
-        filter: `blur(${target.blur}px)`,
-        duration: 0.72,
+        duration: 0.65,
         ease: 'power3.out',
         overwrite: 'auto',
       });
@@ -167,15 +151,15 @@ export function CarouselView() {
       if (editorialRef.current) {
         gsap.fromTo(
           editorialRef.current,
-          { opacity: 0, y: 14 },
+          { opacity: 0, y: 12 },
           { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out', overwrite: 'auto' }
         );
       }
       if (indexWatermarkRef.current) {
         gsap.fromTo(
           indexWatermarkRef.current,
-          { opacity: 0, y: 18 },
-          { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out', overwrite: 'auto' }
+          { opacity: 0, y: 10 },
+          { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out', overwrite: 'auto' }
         );
       }
     }
@@ -236,9 +220,9 @@ export function CarouselView() {
       aria-label="Diagonal 3D Sneaker Showcase"
       onPointerDown={handlePointerDown}
       onWheel={handleWheel}
-      className="relative flex-1 w-full overflow-hidden flex items-center justify-center select-none"
+      className="relative flex-1 w-full h-full overflow-hidden flex items-center justify-center select-none"
     >
-      {/* Subtle diagonal perspective guideline */}
+      {/* Subtle diagonal perspective hairline */}
       <svg
         aria-hidden="true"
         viewBox="0 0 1440 800"
@@ -246,10 +230,10 @@ export function CarouselView() {
         className="absolute inset-0 w-full h-full pointer-events-none"
       >
         <line
-          x1="120"
-          y1="780"
+          x1="80"
+          y1="760"
           x2="1380"
-          y2="40"
+          y2="60"
           stroke="#111111"
           strokeOpacity="0.045"
           strokeWidth="1"
@@ -257,7 +241,7 @@ export function CarouselView() {
         />
       </svg>
 
-      {/* 6 Sneakers along the bottom-left -> center -> upper-right diagonal path */}
+      {/* Diagonal 3D-Depth Sneaker Path */}
       <div className="relative w-full h-full flex items-center justify-center">
         {SNEAKERS.map((shoe, idx) => {
           const isActive = idx === activeIndex;
@@ -277,13 +261,14 @@ export function CarouselView() {
                 if (isActive) openDetail(idx);
                 else setActiveIndex(idx);
               }}
-              className="absolute w-[64vw] max-w-[540px] sm:w-[46vw] sm:max-w-[580px] lg:w-[42vw] lg:max-w-[620px] aspect-[1400/680] flex items-center justify-center focus:outline-none cursor-pointer"
+              className="absolute w-[64vw] max-w-[460px] sm:w-[44vw] sm:max-w-[520px] lg:w-[38vw] lg:max-w-[560px] aspect-[1400/680] flex items-center justify-center focus:outline-none cursor-pointer"
             >
+              {/* Soft ground shadow beneath the sneaker */}
               <div
                 aria-hidden="true"
-                className={`absolute left-1/2 -translate-x-1/2 bottom-[6%] w-[78%] h-[22px] rounded-full pointer-events-none transition-opacity duration-500 ${
+                className={`absolute left-1/2 -translate-x-1/2 bottom-[5%] w-[80%] h-[22px] rounded-full pointer-events-none transition-opacity duration-500 ${
                   isActive
-                    ? 'bg-black/[0.17] blur-[14px] opacity-100'
+                    ? 'bg-black/[0.18] blur-[14px] opacity-100'
                     : 'bg-black/[0.08] blur-[10px] opacity-60'
                 }`}
               />
@@ -306,23 +291,17 @@ export function CarouselView() {
         })}
       </div>
 
-      {/* Floating Left Editorial Block */}
+      {/* Left Editorial Block */}
       <div
         ref={editorialRef}
         data-testid="editorial-block"
-        className="absolute z-30 left-5 sm:left-10 lg:left-14 bottom-6 sm:bottom-auto sm:top-[18%] lg:top-[20%] max-w-[260px] sm:max-w-[310px]"
+        className="absolute z-30 left-5 sm:left-8 lg:left-12 bottom-6 sm:bottom-auto sm:top-24 lg:top-28 max-w-[260px] sm:max-w-[320px]"
       >
-        <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#6b6b6b] mb-2">
-          <span>{activeSneaker.id} / 06</span>
-          <span>·</span>
-          <span>{activeSneaker.sku}</span>
-        </div>
-
-        <h1 className="font-display font-bold text-[30px] sm:text-[40px] lg:text-[44px] tracking-[-0.03em] leading-[1.02] text-[#111111]">
+        <h1 className="text-4xl md:text-5xl font-semibold tracking-tight text-[#111111] leading-[1.05]">
           {activeSneaker.name}
         </h1>
 
-        <p className="mt-2.5 text-[12px] sm:text-[13.5px] leading-[1.45] sm:leading-[1.5] text-[#555555] line-clamp-3">
+        <p className="mt-2.5 text-[12.5px] sm:text-[13.5px] leading-[1.5] text-[#555555] line-clamp-2">
           {activeSneaker.description}
         </p>
 
@@ -336,7 +315,7 @@ export function CarouselView() {
 
           <button
             type="button"
-            onClick={() => openDetail(activeIndex)}
+            onClick={() => openDetail()}
             data-testid="view-details-btn"
             className="rounded-full border border-[#111111]/35 hover:border-[#111111] hover:bg-[#111111] hover:text-white px-5 py-2 text-[12px] sm:text-[12.5px] font-medium tracking-[-0.01em] text-[#111111] transition-all cursor-pointer active:scale-[0.97]"
           >
@@ -345,21 +324,21 @@ export function CarouselView() {
         </div>
       </div>
 
-      {/* Right Index Watermark (01–06) */}
+      {/* Right Index (01–06) on right edge */}
       <div
         aria-hidden="true"
-        className="absolute z-10 right-5 sm:right-10 lg:right-14 bottom-24 sm:bottom-8 pointer-events-none select-none overflow-hidden"
+        className="absolute z-10 right-5 sm:right-8 lg:right-12 bottom-20 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 pointer-events-none select-none"
       >
         <span
           ref={indexWatermarkRef}
           data-testid="right-index-watermark"
-          className="block font-display font-black text-[76px] sm:text-[144px] lg:text-[184px] tracking-[-0.06em] leading-[0.82] text-[#111111]/[0.065]"
+          className="block font-mono text-3xl font-light tracking-tight text-black/25 tabular-nums"
         >
           {activeSneaker.id}
         </span>
       </div>
 
-      {/* Subtle Navigation Controls */}
+      {/* Compact Pager Controls */}
       <div className="absolute z-30 bottom-6 sm:bottom-8 right-5 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 flex items-center gap-2 rounded-full bg-white/80 backdrop-blur-md border border-black/[0.08] px-1.5 py-1 shadow-xs">
         <button
           type="button"

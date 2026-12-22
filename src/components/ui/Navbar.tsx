@@ -23,8 +23,8 @@ export function Navbar() {
   }, [bagCount]);
 
   return (
-    <header className="relative z-40 w-full px-5 sm:px-10 lg:px-14 pt-5 sm:pt-7 pb-3 flex items-center justify-between bg-transparent">
-      {/* Left: SHOELADA mark */}
+    <header className="fixed top-0 inset-x-0 z-40 px-5 sm:px-8 py-5 sm:py-6 flex justify-between items-center bg-transparent pointer-events-none">
+      {/* Left: Crisp geometric emblem + uppercase SHOELADA wordmark */}
       <button
         type="button"
         onClick={() => {
@@ -32,7 +32,7 @@ export function Navbar() {
           setActiveIndex(0);
         }}
         aria-label="SHOELADA Home"
-        className="group flex items-center gap-2.5 py-1 pr-2 cursor-pointer hover:opacity-75 transition-opacity"
+        className="pointer-events-auto group flex items-center gap-2.5 py-1 pr-2 cursor-pointer hover:opacity-75 transition-opacity"
       >
         <svg
           width="22"
@@ -63,25 +63,25 @@ export function Navbar() {
             mask="url(#nav-shoelada-mark)"
           />
         </svg>
-        <span className="font-display font-extrabold uppercase tracking-[0.18em] text-[15px] sm:text-[16px] text-[#111111] leading-none">
+        <span className="font-display font-extrabold uppercase tracking-[0.2em] text-[15px] sm:text-[16px] text-[#111111] leading-none">
           SHOELADA
         </span>
       </button>
 
-      {/* Right: Shopping bag icon with live count badge */}
+      {/* Right: ShoppingBag icon with small black item-count badge */}
       <button
         type="button"
         onClick={toggleBag}
         aria-label={`Open shopping bag with ${bagCount} items`}
         data-testid="navbar-bag-btn"
-        className="relative p-2.5 -mr-2 rounded-full text-[#111111] hover:bg-black/[0.05] active:scale-95 transition-all cursor-pointer"
+        className="pointer-events-auto relative p-2.5 -mr-2 rounded-full text-[#111111] hover:bg-black/[0.05] active:scale-95 transition-all cursor-pointer"
       >
         <ShoppingBag className="w-[19px] h-[19px]" strokeWidth={1.75} />
         {bagCount > 0 && (
           <span
             ref={badgeRef}
             data-testid="bag-count-badge"
-            className="absolute top-1 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#111111] text-white flex items-center justify-center font-mono text-[10px] font-semibold leading-none tabular-nums shadow-xs"
+            className="absolute top-1 right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#111111] text-white flex items-center justify-center font-mono text-[10px] font-semibold leading-none tabular-nums shadow-xs"
           >
             {bagCount}
           </span>
