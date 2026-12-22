@@ -12,14 +12,25 @@ export function Navbar() {
 
   const badgeRef = useRef<HTMLSpanElement>(null);
   const bagCount = bag.reduce((sum, item) => sum + item.quantity, 0);
+  const prevCountRef = useRef(bagCount);
 
   useEffect(() => {
-    if (bagCount > 0 && badgeRef.current) {
-      gsap.fromTo(
-        badgeRef.current,
-        { scale: 0.45 },
-        { scale: 1, duration: 0.35, ease: 'back.out(2.2)', overwrite: 'auto' }
-      );
+    const prev = prevCountRef.current;
+    prevCountRef.current = bagCount;
+
+    if (bagCount > 0 && bagCount !== prev && badgeRef.current) {
+      gsap
+        .timeline({ overwrite: 'auto' })
+        .fromTo(
+          badgeRef.current,
+          { scale: 1 },
+          { scale: 1.35, duration: 0.16, ease: 'power2.out' }
+        )
+        .to(badgeRef.current, {
+          scale: 1,
+          duration: 0.22,
+          ease: 'back.out(2)',
+        });
     }
   }, [bagCount]);
 

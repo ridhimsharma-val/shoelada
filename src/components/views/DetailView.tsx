@@ -126,12 +126,7 @@ export function DetailView() {
     setAddedFeedback(true);
 
     if (heroShoeRef.current) {
-      gsap.to(heroShoeRef.current, {
-        opacity: 0,
-        scale: 0.95,
-        duration: 0.16,
-        ease: 'power2.out',
-      });
+      gsap.set(heroShoeRef.current, { opacity: 0 });
     }
   };
 
@@ -139,19 +134,22 @@ export function DetailView() {
     addToBag(sneaker, selectedSize);
   }, [addToBag, sneaker, selectedSize]);
 
-  const handleDropComplete = useCallback(() => {
-    setAnimatingAdd(false);
+  const handleRevealHero = useCallback(() => {
     if (heroShoeRef.current) {
       gsap.fromTo(
         heroShoeRef.current,
-        { opacity: 0, scale: 0.94, y: 10 },
-        { opacity: 1, scale: 1, y: 0, duration: 0.4, ease: 'power3.out' }
+        { opacity: 0, scale: 0.92 },
+        { opacity: 1, scale: 1, duration: 0.35, ease: 'power3.out', overwrite: 'auto' }
       );
     }
+  }, []);
+
+  const handleDropComplete = useCallback(() => {
+    setAnimatingAdd(false);
     feedbackTimerRef.current = window.setTimeout(() => {
       setAddedFeedback(false);
       feedbackTimerRef.current = null;
-    }, 700);
+    }, 650);
   }, [setAnimatingAdd]);
 
   return (
@@ -180,7 +178,11 @@ export function DetailView() {
         </div>
 
         {/* Center Stage: Sneaker Crossfade & Matte-Black Bag Drop-In Sequence */}
-        <div className="relative flex-1 flex items-center justify-center my-4 min-h-[210px] sm:min-h-[260px]">
+        <div
+          className={`relative flex-1 flex items-center justify-center my-4 min-h-[250px] sm:min-h-[260px] ${
+            isAnimatingAdd ? 'z-[35]' : 'z-10'
+          }`}
+        >
           {exitingSneaker && (
             <div
               ref={exitingShoeRef}
@@ -224,6 +226,7 @@ export function DetailView() {
             sneaker={sneaker}
             isActive={isAnimatingAdd}
             onCatch={handleCatch}
+            onRevealHero={handleRevealHero}
             onComplete={handleDropComplete}
           />
         </div>
