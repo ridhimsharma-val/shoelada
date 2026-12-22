@@ -1,10 +1,11 @@
-import { useEffect } from 'react';
+import gsap from 'gsap';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BagDrawer } from './components/ui/BagDrawer';
 import { Navbar } from './components/ui/Navbar';
 import { Preloader } from './components/ui/Preloader';
 import { CarouselView } from './components/views/CarouselView';
 import { DetailView } from './components/views/DetailView';
-import { useStore } from './store/useStore';
+import { useStore, type ViewMode } from './store/useStore';
 
 export function App() {
   const viewMode = useStore((s) => s.viewMode);
@@ -13,6 +14,10 @@ export function App() {
   const prevSneaker = useStore((s) => s.prevSneaker);
   const closeDetail = useStore((s) => s.closeDetail);
   const toggleBag = useStore((s) => s.toggleBag);
+
+  const [displayedView, setDisplayedView] = useState<ViewMode>(viewMode);
+  const viewStageRef = useRef<HTMLDivElement>(null);
+  const hasInteractedViewRef = useRef(false);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -40,13 +45,74 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [viewMode, isBagOpen, nextSneaker, prevSneaker, closeDetail, toggleBag]);
 
+  useEffect(() => {
+    const el = viewStageRef.current;
+    if (viewMode === displayedView) {
+      if (el && hasInteractedViewRef.current) {
+        gsap.to(el, {
+          opacity: 1,
+          x: 0,
+          duration: 0.25,
+          ease: 'power2.out',
+          overwrite: 'auto',
+        });
+      }
+      return;
+    }
+
+    hasInteractedViewRef.current = true;
+    if (!el) {
+      setDisplayedView(viewMode);
+      return;
+    }
+
+    const tween = gsap.to(el, {
+      opacity: 0,
+      x: viewMode === 'detail' ? -24 : 24,
+      duration: 0.22,
+      ease: 'power2.inOut',
+      overwrite: 'auto',
+      onComplete: () => {
+        setDisplayedView(viewMode);
+      },
+    });
+
+    return () => {
+      tween.kill();
+    };
+  }, [viewMode, displayedView]);
+
+  useLayoutEffect(() => {
+    if (!hasInteractedViewRef.current || !viewStageRef.current) return;
+
+    gsap.fromTo(
+      viewStageRef.current,
+      {
+        opacity: 0,
+        x: displayedView === 'detail' ? 24 : -24,
+      },
+      {
+        opacity: 1,
+        x: 0,
+        duration: 0.38,
+        ease: 'power3.out',
+        overwrite: 'auto',
+      }
+    );
+  }, [displayedView]);
+
   return (
     <div className="h-[100dvh] w-full overflow-hidden studio-backdrop flex flex-col justify-between">
       <Preloader />
       <Navbar />
 
       <main className="flex-1 flex flex-col min-h-0 overflow-hidden">
-        {viewMode === 'detail' ? <DetailView /> : <CarouselView />}
+        <div
+          ref={viewStageRef}
+          className="flex-1 flex flex-col min-h-0 w-full h-full overflow-hidden"
+        >
+          {displayedView === 'detail' ? <DetailView /> : <CarouselView />}
+        </div>
       </main>
 
       <BagDrawer />

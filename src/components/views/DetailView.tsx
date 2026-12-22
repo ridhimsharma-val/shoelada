@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 import { ArrowLeft, Check } from 'lucide-react';
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { formatINR, SNEAKERS } from '../../data/sneakers';
 import { useStore } from '../../store/useStore';
 import { BagDropAnimation } from '../ui/BagDropAnimation';
@@ -16,18 +16,33 @@ export function DetailView() {
   const setAnimatingAdd = useStore((s) => s.setAnimatingAdd);
 
   const [addedFeedback, setAddedFeedback] = useState(false);
+  const [exitingIndex, setExitingIndex] = useState<number | null>(null);
 
   const heroShoeRef = useRef<HTMLDivElement>(null);
+  const exitingShoeRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const firstMountRef = useRef(true);
+  const prevIndexRef = useRef(activeIndex);
+  const feedbackTimerRef = useRef<number | null>(null);
 
   const sneaker = SNEAKERS[activeIndex];
+  const exitingSneaker = exitingIndex !== null ? SNEAKERS[exitingIndex] : null;
+
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current !== null) {
+        window.clearTimeout(feedbackTimerRef.current);
+      }
+    };
+  }, []);
 
   useLayoutEffect(() => {
     if (!heroShoeRef.current) return;
 
     if (firstMountRef.current) {
       firstMountRef.current = false;
+      prevIndexRef.current = activeIndex;
+
       gsap.fromTo(
         heroShoeRef.current,
         { x: 140, scale: 0.94, opacity: 0 },
@@ -35,30 +50,78 @@ export function DetailView() {
           x: 0,
           scale: 1,
           opacity: 1,
-          duration: 0.65,
+          duration: 0.55,
           ease: 'power3.out',
           overwrite: 'auto',
         }
       );
+
       if (panelRef.current) {
         gsap.fromTo(
           panelRef.current,
-          { x: 40, opacity: 0 },
+          { x: 36, opacity: 0 },
           { x: 0, opacity: 1, duration: 0.55, ease: 'power3.out', overwrite: 'auto' }
         );
       }
       return;
     }
 
-    gsap.fromTo(
-      heroShoeRef.current,
-      { x: 36, scale: 0.95, opacity: 0 },
-      { x: 0, scale: 1, opacity: 1, duration: 0.5, ease: 'power3.out', overwrite: 'auto' }
-    );
+    const previous = prevIndexRef.current;
+    if (previous !== activeIndex) {
+      setExitingIndex(previous);
+      prevIndexRef.current = activeIndex;
+
+      if (feedbackTimerRef.current !== null) {
+        window.clearTimeout(feedbackTimerRef.current);
+        feedbackTimerRef.current = null;
+      }
+      setAddedFeedback(false);
+
+      gsap.fromTo(
+        heroShoeRef.current,
+        { x: 28, scale: 0.96, opacity: 0 },
+        {
+          x: 0,
+          scale: 1,
+          opacity: 1,
+          duration: 0.45,
+          ease: 'power3.out',
+          overwrite: 'auto',
+        }
+      );
+    }
   }, [activeIndex]);
+
+  useLayoutEffect(() => {
+    if (exitingIndex === null || !exitingShoeRef.current) return;
+
+    const tween = gsap.fromTo(
+      exitingShoeRef.current,
+      { x: 0, scale: 1, opacity: 1 },
+      {
+        x: -24,
+        scale: 0.95,
+        opacity: 0,
+        duration: 0.32,
+        ease: 'power2.out',
+        overwrite: 'auto',
+        onComplete: () => {
+          setExitingIndex(null);
+        },
+      }
+    );
+
+    return () => {
+      tween.kill();
+    };
+  }, [exitingIndex]);
 
   const handleAddToBag = () => {
     if (isAnimatingAdd) return;
+    if (feedbackTimerRef.current !== null) {
+      window.clearTimeout(feedbackTimerRef.current);
+      feedbackTimerRef.current = null;
+    }
     setAnimatingAdd(true);
     setAddedFeedback(true);
 
@@ -85,17 +148,20 @@ export function DetailView() {
         { opacity: 1, scale: 1, y: 0, duration: 0.4, ease: 'power3.out' }
       );
     }
-    window.setTimeout(() => setAddedFeedback(false), 600);
+    feedbackTimerRef.current = window.setTimeout(() => {
+      setAddedFeedback(false);
+      feedbackTimerRef.current = null;
+    }, 700);
   }, [setAnimatingAdd]);
 
   return (
     <section
       aria-label={`${sneaker.name} product detail view`}
       data-testid="split-detail-view"
-      className="flex-1 w-full flex flex-col lg:flex-row min-h-0 overflow-y-auto lg:overflow-hidden"
+      className="h-full w-full grid grid-cols-1 lg:grid-cols-12 grid-rows-[max-content_max-content] lg:grid-rows-1 bg-[#f2f2f2] overflow-y-auto lg:overflow-hidden"
     >
-      {/* Left 60% Stage */}
-      <div className="w-full lg:w-[60%] relative flex flex-col justify-between px-5 sm:px-8 lg:px-14 pt-20 sm:pt-24 pb-4 sm:pb-6 min-h-[360px] sm:min-h-[440px] shrink-0 lg:shrink overflow-hidden">
+      {/* Left Stage (lg:col-span-7) */}
+      <div className="lg:col-span-7 relative flex flex-col justify-between px-5 sm:px-8 lg:px-14 pt-20 sm:pt-24 pb-5 sm:pb-8 min-h-[380px] sm:min-h-[460px] lg:min-h-0 lg:h-full lg:overflow-hidden">
         {/* Top-left: Back to Collection trigger */}
         <div className="relative z-30 flex items-center justify-between">
           <button
@@ -113,8 +179,27 @@ export function DetailView() {
           </span>
         </div>
 
-        {/* Center Stage: Sneaker & Matte-Black Bag Drop-In Sequence */}
-        <div className="relative flex-1 flex items-center justify-center my-4">
+        {/* Center Stage: Sneaker Crossfade & Matte-Black Bag Drop-In Sequence */}
+        <div className="relative flex-1 flex items-center justify-center my-4 min-h-[210px] sm:min-h-[260px]">
+          {exitingSneaker && (
+            <div
+              ref={exitingShoeRef}
+              aria-hidden="true"
+              className="absolute inset-0 m-auto z-[5] w-full max-w-[600px] aspect-[1400/680] flex items-center justify-center pointer-events-none no-select-drag"
+            >
+              <div className="absolute left-1/2 -translate-x-1/2 bottom-[6%] w-[78%] h-[22px] rounded-full bg-black/[0.14] blur-[14px] pointer-events-none" />
+              <img
+                src={exitingSneaker.image}
+                alt=""
+                draggable={false}
+                onError={(e) => {
+                  e.currentTarget.src = exitingSneaker.fallbackSvg;
+                }}
+                className="relative z-10 w-full h-full object-contain no-select-drag drop-shadow-[0_22px_28px_rgba(0,0,0,0.16)]"
+              />
+            </div>
+          )}
+
           <div
             ref={heroShoeRef}
             data-testid="detail-hero-shoe"
@@ -122,7 +207,7 @@ export function DetailView() {
           >
             <div
               aria-hidden="true"
-              className="absolute left-1/2 -translate-x-1/2 bottom-[6%] w-[78%] h-[22px] rounded-full bg-black/[0.15] blur-[14px] pointer-events-none"
+              className="absolute left-1/2 -translate-x-1/2 bottom-[6%] w-[78%] h-[24px] rounded-full bg-black/[0.18] blur-[16px] pointer-events-none"
             />
             <img
               src={sneaker.image}
@@ -131,7 +216,7 @@ export function DetailView() {
               onError={(e) => {
                 e.currentTarget.src = sneaker.fallbackSvg;
               }}
-              className="relative z-10 w-full h-full object-contain no-select-drag drop-shadow-[0_22px_28px_rgba(0,0,0,0.16)]"
+              className="relative z-10 w-full h-full object-contain no-select-drag drop-shadow-[0_24px_30px_rgba(0,0,0,0.16)]"
             />
           </div>
 
@@ -143,10 +228,10 @@ export function DetailView() {
           />
         </div>
 
-        {/* Bottom-left: 6-Sneaker Thumbnail Switcher */}
+        {/* Bottom-left: Horizontal 6-Sneaker Thumbnail Strip */}
         <div
           aria-label="Switch sneaker silhouette"
-          className="relative z-30 grid grid-cols-3 sm:grid-cols-6 gap-2 max-w-[640px]"
+          className="relative z-30 grid grid-cols-6 gap-1.5 sm:gap-2.5 w-full max-w-[640px]"
         >
           {SNEAKERS.map((item, idx) => {
             const isCurrent = idx === activeIndex;
@@ -155,15 +240,17 @@ export function DetailView() {
                 key={item.id}
                 type="button"
                 onClick={() => {
-                  if (!isAnimatingAdd) setActiveIndex(idx);
+                  if (!isAnimatingAdd && idx !== activeIndex) {
+                    setActiveIndex(idx);
+                  }
                 }}
                 data-testid={`detail-thumb-${item.id}`}
                 aria-label={`Select ${item.name}`}
                 aria-current={isCurrent ? 'true' : undefined}
-                className={`group rounded-xl p-2 bg-white/85 border transition-all text-left cursor-pointer ${
+                className={`group rounded-lg sm:rounded-xl px-1.5 py-2 sm:p-2 border-x border-t border-black/[0.08] border-b-2 transition-all text-left cursor-pointer ${
                   isCurrent
-                    ? 'border-[#111111] shadow-sm bg-white'
-                    : 'border-black/[0.08] hover:border-black/30 opacity-75 hover:opacity-100'
+                    ? 'bg-white border-b-[#111111] shadow-sm opacity-100'
+                    : 'bg-white/75 border-b-transparent hover:border-x-black/25 hover:border-t-black/25 hover:border-b-black/40 opacity-65 hover:opacity-100'
                 }`}
               >
                 <div className="aspect-[16/9] flex items-center justify-center">
@@ -178,7 +265,7 @@ export function DetailView() {
                 </div>
                 <div className="mt-1 flex items-center justify-between font-mono text-[9px] text-[#737373]">
                   <span>{item.id}</span>
-                  <span className="truncate ml-1 text-[#111111] font-medium">
+                  <span className="hidden sm:inline truncate ml-1 text-[#111111] font-medium">
                     {item.name.split(' ')[0]}
                   </span>
                 </div>
@@ -188,10 +275,10 @@ export function DetailView() {
         </div>
       </div>
 
-      {/* Right 40% Panel */}
+      {/* Right Info Panel (lg:col-span-5) */}
       <aside
         ref={panelRef}
-        className="w-full lg:w-[40%] bg-white border-t lg:border-t-0 lg:border-l border-black/[0.07] px-6 sm:px-10 lg:px-12 pb-6 sm:pb-10 lg:pb-12 pt-8 lg:pt-24 flex flex-col justify-between lg:overflow-y-auto"
+        className="lg:col-span-5 bg-[#f2f2f2] border-t lg:border-t-0 lg:border-l border-black/[0.08] px-6 sm:px-10 lg:px-12 pb-8 sm:pb-10 lg:pb-10 pt-7 sm:pt-8 lg:pt-24 flex flex-col justify-between lg:h-full lg:overflow-y-auto"
       >
         <div>
           <div className="flex items-center justify-between">
@@ -224,14 +311,14 @@ export function DetailView() {
             {sneaker.description}
           </p>
 
-          {/* Interactive UK Size Grid (6–11) */}
+          {/* Interactive 3×2 UK Size Selector */}
           <div className="mt-7">
             <div className="flex items-center justify-between mb-2.5">
               <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#737373]">
-                Select Size (UK)
+                Select Size
               </span>
               <span className="font-mono text-[11px] font-medium text-[#111111]">
-                {selectedSize} selected
+                {selectedSize}
               </span>
             </div>
 
@@ -250,7 +337,7 @@ export function DetailView() {
                     className={`py-3 rounded-xl font-mono text-[13px] font-medium border transition-all cursor-pointer active:scale-[0.97] ${
                       isSelected
                         ? 'bg-[#111111] text-white border-[#111111] shadow-sm'
-                        : 'bg-[#f8f8f8] text-[#111111] border-black/[0.08] hover:border-black/35 hover:bg-white'
+                        : 'bg-white/75 text-[#111111] border-[#d4d4d4] hover:border-[#737373] hover:bg-white'
                     }`}
                   >
                     {size}
@@ -261,7 +348,7 @@ export function DetailView() {
           </div>
 
           {/* Craftsmanship Specs */}
-          <div className="mt-7 pt-5 border-t border-black/[0.07] space-y-2 text-[12px]">
+          <div className="mt-7 pt-5 border-t border-black/[0.08] space-y-2 text-[12px]">
             <div className="flex justify-between gap-4">
               <span className="font-mono text-[#737373]">ORIGIN</span>
               <span className="text-right text-[#111111]">{sneaker.specs.origin}</span>
@@ -281,18 +368,14 @@ export function DetailView() {
           </div>
         </div>
 
-        {/* Solid Black Add to Bag Pill Button */}
+        {/* Full-Width Solid Black Add to Bag Pill Button */}
         <div className="mt-8 pt-4">
           <button
             type="button"
             disabled={isAnimatingAdd}
             onClick={handleAddToBag}
             data-testid="detail-add-to-bag-btn"
-            className={`w-full rounded-full py-4 px-7 text-[14px] font-medium tracking-[-0.01em] inline-flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98] ${
-              addedFeedback
-                ? 'bg-[#166534] text-white shadow-md'
-                : 'bg-[#111111] hover:bg-[#242424] text-white shadow-[0_12px_28px_rgba(17,17,17,0.18)]'
-            }`}
+            className="w-full rounded-full py-4 px-7 text-[14px] font-medium tracking-[-0.01em] bg-[#111111] hover:bg-[#242424] text-white shadow-[0_12px_28px_rgba(17,17,17,0.18)] inline-flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98] disabled:cursor-wait"
           >
             {addedFeedback ? (
               <>
@@ -300,7 +383,7 @@ export function DetailView() {
                 <Check className="w-4 h-4" strokeWidth={2.3} />
               </>
             ) : (
-              <span>Add to Bag · {selectedSize}</span>
+              <span>Add to Bag</span>
             )}
           </button>
         </div>

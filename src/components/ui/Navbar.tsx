@@ -5,6 +5,7 @@ import { useStore } from '../../store/useStore';
 
 export function Navbar() {
   const bag = useStore((s) => s.bag);
+  const viewMode = useStore((s) => s.viewMode);
   const closeDetail = useStore((s) => s.closeDetail);
   const setActiveIndex = useStore((s) => s.setActiveIndex);
   const toggleBag = useStore((s) => s.toggleBag);
@@ -23,7 +24,13 @@ export function Navbar() {
   }, [bagCount]);
 
   return (
-    <header className="fixed top-0 inset-x-0 z-40 px-5 sm:px-8 py-5 sm:py-6 flex justify-between items-center bg-transparent pointer-events-none">
+    <header
+      className={`fixed top-0 inset-x-0 z-40 px-5 sm:px-8 py-5 sm:py-6 flex justify-between items-center pointer-events-none ${
+        viewMode === 'detail'
+          ? 'bg-gradient-to-b from-[#f2f2f2] via-[#f2f2f2]/90 to-transparent lg:bg-none'
+          : 'bg-transparent'
+      }`}
+    >
       {/* Left: Crisp geometric emblem + uppercase SHOELADA wordmark */}
       <button
         type="button"
