@@ -17,9 +17,11 @@ import {
   type SizeUnit,
 } from '../../data/sneakers';
 import { useStore } from '../../store/useStore';
+import { Sneaker360Viewer } from '../stage/Sneaker360Viewer';
 import { BagDropAnimation } from '../ui/BagDropAnimation';
 
 const SIZE_UNITS: SizeUnit[] = ['UK', 'US', 'EU'];
+type InspectMode = 'studio' | '360';
 
 export function DetailView() {
   const activeIndex = useStore((s) => s.activeIndex);
@@ -38,6 +40,7 @@ export function DetailView() {
 
   const [addedFeedback, setAddedFeedback] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [inspectMode, setInspectMode] = useState<InspectMode>('studio');
   const [showHotspots, setShowHotspots] = useState(true);
   const [hoveredSpotId, setHoveredSpotId] = useState<string | null>(null);
   const [lockedSpotId, setLockedSpotId] = useState<string | null>(null);
@@ -108,6 +111,7 @@ export function DetailView() {
 
     if (prevIndexRef.current !== activeIndex) {
       prevIndexRef.current = activeIndex;
+      setInspectMode('studio');
       setHoveredSpotId(null);
       setLockedSpotId(null);
       if (feedbackTimerRef.current !== null) {
@@ -137,6 +141,7 @@ export function DetailView() {
       window.clearTimeout(feedbackTimerRef.current);
       feedbackTimerRef.current = null;
     }
+    setInspectMode('studio');
     setAnimatingAdd(true);
     setAddedFeedback(true);
 
@@ -198,6 +203,11 @@ export function DetailView() {
     }, 1800);
   };
 
+  const handleBackToCollection = () => {
+    setInspectMode('studio');
+    closeDetail();
+  };
+
   return (
     <section
       aria-label={`${sneaker.name} product detail view`}
@@ -214,7 +224,7 @@ export function DetailView() {
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <button
               type="button"
-              onClick={closeDetail}
+              onClick={handleBackToCollection}
               data-testid="back-to-collection-btn"
               className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-white/85 backdrop-blur-xs border border-black/[0.08] hover:border-black/30 px-2.5 sm:px-4 py-2 text-[11.5px] sm:text-[12.5px] font-medium text-[#111111] transition-all cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
             >
@@ -280,7 +290,7 @@ export function DetailView() {
               aria-pressed={showHotspots}
               data-testid="hotspots-toggle-btn"
               className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 sm:px-3 py-1.5 font-mono text-[9.5px] sm:text-[10px] uppercase tracking-[0.12em] sm:tracking-[0.14em] transition-all cursor-pointer active:scale-95 whitespace-nowrap shrink-0 ${
-                isAnimatingAdd
+                isAnimatingAdd || inspectMode === '360'
                   ? 'opacity-0 pointer-events-none'
                   : showHotspots
                     ? 'bg-white/90 text-[#111111] border-black/15 shadow-xs'
@@ -298,17 +308,70 @@ export function DetailView() {
           </div>
         </div>
 
-        {/* Center Stage: Hero Sneaker + Interactive Tech Hotspots + Bag Drop Animation */}
+        {/* Top-Center Stage Segmented Pill Toggle: STUDIO | 360° */}
+        <div className="relative z-30 flex justify-center mt-2 sm:mt-3">
+          <div
+            role="group"
+            aria-label="Shoe inspection mode"
+            data-testid="stage-mode-toggle"
+            className={`inline-flex items-center rounded-full bg-white/80 backdrop-blur-xs border border-black/[0.08] p-0.5 shadow-xs transition-opacity duration-200 ${
+              isAnimatingAdd ? 'opacity-0 pointer-events-none' : 'opacity-100'
+            }`}
+          >
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setInspectMode('studio');
+              }}
+              aria-pressed={inspectMode === 'studio'}
+              data-testid="mode-btn-studio"
+              className={`px-3.5 py-1 rounded-full font-mono text-[10px] uppercase tracking-[0.14em] transition-all cursor-pointer ${
+                inspectMode === 'studio'
+                  ? 'bg-[#111111] text-white font-medium shadow-xs'
+                  : 'text-[#666666] hover:text-[#111111]'
+              }`}
+            >
+              STUDIO
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setInspectMode('360');
+              }}
+              aria-pressed={inspectMode === '360'}
+              data-testid="mode-btn-360"
+              className={`px-3.5 py-1 rounded-full font-mono text-[10px] uppercase tracking-[0.14em] transition-all cursor-pointer ${
+                inspectMode === '360'
+                  ? 'bg-[#111111] text-white font-medium shadow-xs'
+                  : 'text-[#666666] hover:text-[#111111]'
+              }`}
+            >
+              360°
+            </button>
+          </div>
+        </div>
+
+        {/* Center Stage: Hero Sneaker + Interactive Tech Hotspots + 360° Inspector + Bag Drop Animation */}
         <div
-          className={`relative flex-1 flex items-center justify-center my-4 min-h-[250px] sm:min-h-[260px] ${
+          className={`relative flex-1 flex items-center justify-center my-2 sm:my-3 min-h-[250px] sm:min-h-[280px] ${
             isAnimatingAdd ? 'z-[35]' : 'z-20'
           }`}
         >
           <div
-            ref={heroShoeRef}
-            data-testid="detail-hero-shoe"
-            className="relative z-10 w-full max-w-[600px] aspect-[1400/680] flex items-center justify-center no-select-drag"
+            aria-hidden={inspectMode === '360'}
+            className={`w-full flex items-center justify-center transition-all duration-300 ${
+              inspectMode === '360'
+                ? 'opacity-0 scale-95 pointer-events-none'
+                : 'opacity-100 scale-100'
+            }`}
           >
+            <div
+              ref={heroShoeRef}
+              data-testid="detail-hero-shoe"
+              className="relative z-10 w-full max-w-[600px] aspect-[1400/680] flex items-center justify-center no-select-drag"
+            >
             <div
               aria-hidden="true"
               className="absolute left-1/2 -translate-x-1/2 bottom-[6%] w-[78%] h-[24px] rounded-full bg-black/[0.22] blur-[16px] pointer-events-none"
@@ -325,7 +388,7 @@ export function DetailView() {
             />
 
             {/* 3 Minimal Pulsing + Tech Hotspot Pins */}
-            {showHotspots && !isAnimatingAdd && (
+            {showHotspots && inspectMode === 'studio' && !isAnimatingAdd && (
               <div
                 data-testid="hotspot-pins-layer"
                 className="absolute inset-0 z-20 pointer-events-none"
@@ -407,7 +470,14 @@ export function DetailView() {
                 })}
               </div>
             )}
+            </div>
           </div>
+
+          {inspectMode === '360' && !isAnimatingAdd && (
+            <div className="absolute inset-0 z-20 flex items-center justify-center">
+              <Sneaker360Viewer sneaker={sneaker} colorway={activeColorway} />
+            </div>
+          )}
 
           <BagDropAnimation
             sneaker={sneaker}
