@@ -27,6 +27,7 @@ interface ShoeladaStore {
   addToBag: (sneaker: Sneaker, size: string) => void;
   removeFromBag: (keyOrId: string) => void;
   updateBagQty: (key: string, delta: number) => void;
+  clearBag: () => void;
   toggleBag: () => void;
   setAnimatingAdd: (animating: boolean) => void;
 }
@@ -103,6 +104,8 @@ export const useStore = create<ShoeladaStore>((set) => ({
         )
         .filter((item) => item.quantity > 0),
     })),
+
+  clearBag: () => set({ bag: [] }),
 
   toggleBag: () => set((state) => ({ isBagOpen: !state.isBagOpen })),
 
