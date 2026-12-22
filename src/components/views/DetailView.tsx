@@ -187,32 +187,13 @@ export function DetailView() {
     }
     setActiveHotspotId(null);
     setHoveredSpotId(null);
-    setInspectMode('studio');
     setAnimatingAdd(true);
     setAddedFeedback(true);
-
-    if (zoomTargetRef.current) {
-      wasZoomedRef.current = false;
-      gsap.set(zoomTargetRef.current, { scale: 1 });
-    }
-    if (heroShoeRef.current) {
-      gsap.set(heroShoeRef.current, { opacity: 0 });
-    }
   };
 
   const handleCatch = useCallback(() => {
     addToBag(sneaker, selectedSize, activeColorway);
   }, [addToBag, sneaker, selectedSize, activeColorway]);
-
-  const handleRevealHero = useCallback(() => {
-    if (heroShoeRef.current) {
-      gsap.fromTo(
-        heroShoeRef.current,
-        { opacity: 0, scale: 0.92 },
-        { opacity: 1, scale: 1, duration: 0.35, ease: 'power3.out', overwrite: 'auto' }
-      );
-    }
-  }, []);
 
   const handleDropComplete = useCallback(() => {
     setAnimatingAdd(false);
@@ -342,7 +323,7 @@ export function DetailView() {
               aria-pressed={showHotspots}
               data-testid="hotspots-toggle-btn"
               className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 sm:px-3 py-1.5 font-mono text-[9.5px] sm:text-[10px] uppercase tracking-[0.12em] sm:tracking-[0.14em] transition-all cursor-pointer active:scale-95 whitespace-nowrap shrink-0 ${
-                isAnimatingAdd || inspectMode === '360'
+                inspectMode === '360'
                   ? 'opacity-0 pointer-events-none'
                   : showHotspots
                     ? 'bg-white/90 text-[#111111] border-black/15 shadow-xs'
@@ -366,9 +347,7 @@ export function DetailView() {
             role="group"
             aria-label="Shoe inspection mode"
             data-testid="stage-mode-toggle"
-            className={`inline-flex items-center rounded-full bg-white/80 backdrop-blur-xs border border-black/[0.08] p-0.5 shadow-xs transition-opacity duration-200 ${
-              isAnimatingAdd ? 'opacity-0 pointer-events-none' : 'opacity-100'
-            }`}
+            className="inline-flex items-center rounded-full bg-white/80 backdrop-blur-xs border border-black/[0.08] p-0.5 shadow-xs transition-opacity duration-200 opacity-100"
           >
             <button
               type="button"
@@ -410,9 +389,7 @@ export function DetailView() {
           onClick={() => {
             if (activeHotspotId) setActiveHotspotId(null);
           }}
-          className={`relative flex-1 flex items-center justify-center my-2 sm:my-3 min-h-[250px] sm:min-h-[280px] ${
-            isAnimatingAdd ? 'z-[35]' : 'z-20'
-          }`}
+          className="relative flex-1 flex items-center justify-center my-2 sm:my-3 min-h-[250px] sm:min-h-[280px] z-20"
         >
           {/* Clipped Overflow-Hidden Stage Container so Sneaker & Pins Zoom in Sync */}
           <div
@@ -454,7 +431,7 @@ export function DetailView() {
                   />
 
                   {/* 3 Minimal Pulsing + Tech Hotspot Pins (zoom cleanly inside shoe stage) */}
-                  {showHotspots && inspectMode === 'studio' && !isAnimatingAdd && (
+                  {showHotspots && inspectMode === 'studio' && (
                     <div
                       data-testid="hotspot-pins-layer"
                       className="absolute inset-0 z-20 pointer-events-none"
@@ -526,10 +503,7 @@ export function DetailView() {
           </div>
 
           {/* Floating Unscaled Detail Callout Card rendered outside the scaled wrapper */}
-          {displayedSpot &&
-            showHotspots &&
-            inspectMode === 'studio' &&
-            !isAnimatingAdd && (
+          {displayedSpot && showHotspots && inspectMode === 'studio' && (
               <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center">
                 <div className="relative w-full max-w-[600px] aspect-[1400/680]">
                   <div
@@ -567,7 +541,7 @@ export function DetailView() {
             )}
 
           {/* Subtle Reset Zoom Pill (bottom-left of stage ONLY while zoomed in) */}
-          {activeHotspotId && inspectMode === 'studio' && !isAnimatingAdd && (
+          {activeHotspotId && inspectMode === 'studio' && (
             <button
               type="button"
               data-testid="reset-zoom-btn"
@@ -582,18 +556,18 @@ export function DetailView() {
             </button>
           )}
 
-          {inspectMode === '360' && !isAnimatingAdd && (
+          {inspectMode === '360' && (
             <div className="absolute inset-0 z-20 flex items-center justify-center">
               <Sneaker360Viewer sneaker={sneaker} colorway={activeColorway} />
             </div>
           )}
 
           <BagDropAnimation
-            sneaker={sneaker}
-            colorway={activeColorway}
+            image={activeColorway.image ?? sneaker.image}
+            fallbackImage={sneaker.fallbackSvg}
+            filter={activeColorway.filter}
             isActive={isAnimatingAdd}
             onCatch={handleCatch}
-            onRevealHero={handleRevealHero}
             onComplete={handleDropComplete}
           />
         </div>
