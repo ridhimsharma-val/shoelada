@@ -153,6 +153,7 @@ export function App() {
         x: 0,
         duration: 0.38,
         ease: 'power3.out',
+        clearProps: 'transform',
         overwrite: 'auto',
       }
     );

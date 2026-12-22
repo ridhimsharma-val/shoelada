@@ -233,11 +233,11 @@ export function DetailView() {
       prevViewIndexRef.current = activeViewIndex;
       gsap.fromTo(
         heroImageRef.current,
-        { opacity: 0, scale: 0.97 },
+        { opacity: 0.15, scale: 0.98 },
         {
           opacity: 1,
           scale: 1,
-          duration: 0.35,
+          duration: 0.28,
           ease: 'power2.out',
           overwrite: 'auto',
         }
@@ -385,24 +385,28 @@ export function DetailView() {
   };
 
   return (
-      <section
-        aria-label={`${sneaker.name} product detail view`}
-        data-testid="split-detail-view"
-        onClick={() => {
-          if (activeHotspotId) setActiveHotspotId(null);
-        }}
-        className="h-full overflow-y-auto md:h-screen md:overflow-hidden w-full bg-[#f2f2f2] pt-20 pb-6 px-6 md:px-10 grid grid-cols-1 auto-rows-max md:grid-rows-1 md:grid-cols-12 gap-6 md:gap-8 items-center"
-      >
-        {/* Left Column — Sneaker Stage & Colorways (md:col-span-7) */}
-        <div className="md:col-span-7 relative flex flex-col justify-between md:h-full min-h-0 gap-2 md:gap-3">
-          {/* Top Controls Row: Back to Collection + Compare + Share + Hotspots */}
-          <div className="relative z-30 flex items-center justify-between gap-1.5">
+    <section
+      aria-label={`${sneaker.name} product detail view`}
+      data-testid="split-detail-view"
+      onClick={() => {
+        if (activeHotspotId) setActiveHotspotId(null);
+      }}
+      className="h-full w-full overflow-y-auto bg-white"
+    >
+      <div className="max-w-[1280px] mx-auto px-6 pt-24 pb-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        {/* Left Sticky Gallery Column (lg:col-span-7 lg:sticky lg:top-24) */}
+        <div
+          data-testid="sticky-gallery-column"
+          className="lg:col-span-7 lg:sticky lg:top-24 w-full"
+        >
+          {/* Compact Top Controls Bar */}
+          <div className="flex items-center justify-between gap-2 mb-3.5">
             <div className="flex items-center gap-1.5 min-w-0">
               <button
                 type="button"
                 onClick={handleBackToCollection}
                 data-testid="back-to-collection-btn"
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/85 backdrop-blur-xs border border-black/[0.08] hover:border-black/30 px-2.5 lg:px-3.5 py-1.5 text-[11px] lg:text-[12px] font-medium text-[#111111] transition-all cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#f5f5f5] hover:bg-[#ebebeb] border border-black/[0.06] px-3 py-1.5 text-[12px] font-medium text-[#111111] transition-all cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
               >
                 <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
                 <span className="sm:hidden">Back</span>
@@ -417,7 +421,7 @@ export function DetailView() {
                 }}
                 aria-label={`Compare ${sneaker.name}`}
                 data-testid="open-compare-btn"
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/85 backdrop-blur-xs border border-black/[0.08] hover:border-black/30 p-1.5 sm:px-2.5 lg:px-3 sm:py-1.5 text-[11px] lg:text-[12px] font-medium text-[#111111] transition-all cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#f5f5f5] hover:bg-[#ebebeb] border border-black/[0.06] p-1.5 sm:px-3 sm:py-1.5 text-[12px] font-medium text-[#111111] transition-all cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
               >
                 <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
                 <span className="hidden sm:inline">Compare</span>
@@ -434,8 +438,8 @@ export function DetailView() {
                 data-testid="copy-link-btn"
                 className={`inline-flex items-center gap-1.5 rounded-full border transition-all cursor-pointer active:scale-95 whitespace-nowrap shrink-0 ${
                   linkCopied
-                    ? 'bg-[#111111] text-white border-[#111111] px-2.5 py-1.5 text-[10px] sm:text-[11px] font-mono shadow-xs'
-                    : 'bg-white/85 backdrop-blur-xs text-[#111111] border-black/[0.08] hover:border-black/30 p-1.5 sm:px-2 sm:py-1.5'
+                    ? 'bg-[#111111] text-white border-[#111111] px-2.5 py-1.5 text-[10.5px] font-mono shadow-xs'
+                    : 'bg-[#f5f5f5] hover:bg-[#ebebeb] text-[#111111] border-black/[0.06] p-1.5 sm:px-2.5 sm:py-1.5'
                 }`}
               >
                 {linkCopied ? (
@@ -449,54 +453,50 @@ export function DetailView() {
               </button>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (!isSideView) {
-                    setActiveViewIndex(0);
-                    setShowHotspots(true);
-                  } else {
-                    setShowHotspots((prev) => !prev);
-                  }
-                }}
-                aria-pressed={isSideView && showHotspots}
-                data-testid="hotspots-toggle-btn"
-                title={
-                  isSideView
-                    ? 'Toggle tech hotspots'
-                    : 'Return to Side Profile for hotspots'
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (!isSideView) {
+                  setActiveViewIndex(0);
+                  setShowHotspots(true);
+                } else {
+                  setShowHotspots((prev) => !prev);
                 }
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2 sm:px-2.5 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.12em] transition-all cursor-pointer active:scale-95 whitespace-nowrap shrink-0 ${
-                  !isSideView
-                    ? 'bg-white/45 text-[#888888] border-black/[0.06] hover:text-[#111111]'
-                    : showHotspots
-                      ? 'bg-white/90 text-[#111111] border-black/15 shadow-xs'
-                      : 'bg-white/45 text-[#737373] border-black/[0.07] hover:text-[#111111]'
+              }}
+              aria-pressed={isSideView && showHotspots}
+              data-testid="hotspots-toggle-btn"
+              title={
+                isSideView
+                  ? 'Toggle tech hotspots'
+                  : 'Return to Side Profile for hotspots'
+              }
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.12em] transition-all cursor-pointer active:scale-95 whitespace-nowrap shrink-0 ${
+                !isSideView
+                  ? 'bg-[#f5f5f5]/70 text-[#888888] border-black/[0.05] hover:text-[#111111]'
+                  : showHotspots
+                    ? 'bg-white text-[#111111] border-black/20 shadow-xs'
+                    : 'bg-[#f5f5f5] text-[#737373] border-black/[0.06] hover:text-[#111111]'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`w-1.5 h-1.5 rounded-full transition-colors ${
+                  isSideView && showHotspots ? 'bg-[#111111]' : 'bg-[#a3a3a3]'
                 }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`w-1.5 h-1.5 rounded-full transition-colors ${
-                    isSideView && showHotspots
-                      ? 'bg-[#111111]'
-                      : 'bg-[#a3a3a3]'
-                  }`}
-                />
-                <span>Hotspots</span>
-              </button>
-            </div>
+              />
+              <span>Hotspots</span>
+            </button>
           </div>
 
-          {/* Center Gallery Stage: Left Vertical Angle Rail + Main Crossfading Gallery Stage */}
-          <div className="relative flex flex-row items-center gap-2.5 sm:gap-3 lg:gap-4 h-[310px] sm:h-[320px] md:h-auto md:flex-1 md:min-h-0 w-full z-20">
-            {/* Sleek Left Vertical Angle Thumbnail Rail (Side, 3/4, Top, Heel, Sole) */}
+          {/* Nike-Style Gallery Row: Left Vertical Thumbnail Rail + Square Main Studio Box */}
+          <div className="flex items-start gap-2.5 sm:gap-3.5 w-full">
+            {/* Vertical Angle Thumbnail Rail (Hover-to-Switch & Click, 1.5px Active Border) */}
             <nav
               aria-label={`${sneaker.name} camera angles`}
               data-testid="angle-rail"
               onClick={(e) => e.stopPropagation()}
-              className="flex flex-col gap-1.5 sm:gap-2 shrink-0 z-30"
+              className="w-14 sm:w-16 flex flex-col gap-2.5 shrink-0 z-20"
             >
               {sneaker.views.map((view, idx) => {
                 const isActiveAngle = idx === activeViewIndex;
@@ -512,11 +512,12 @@ export function DetailView() {
                     data-testid={`angle-thumb-${view.id}`}
                     aria-label={`${sneaker.name} — ${view.label}`}
                     aria-current={isActiveAngle ? 'true' : undefined}
+                    onMouseEnter={() => handleSelectView(idx)}
                     onClick={() => handleSelectView(idx)}
-                    className={`group relative w-14 h-14 rounded-xl bg-white border flex flex-col items-center justify-between p-1.5 overflow-hidden transition-all cursor-pointer shrink-0 ${
+                    className={`group relative w-full aspect-square rounded-lg bg-[#f5f5f5] flex flex-col items-center justify-between p-1.5 overflow-hidden transition-all cursor-pointer shrink-0 ${
                       isActiveAngle
-                        ? 'border-[#111111] ring-1 ring-[#111111] shadow-sm opacity-100'
-                        : 'border-black/[0.08] hover:border-black/30 opacity-70 hover:opacity-100'
+                        ? 'border-[1.5px] border-[#111111] shadow-xs opacity-100'
+                        : 'border border-transparent hover:border-black/25 opacity-80 hover:opacity-100'
                     }`}
                   >
                     <div className="w-full flex-1 min-h-0 flex items-center justify-center overflow-hidden">
@@ -536,7 +537,7 @@ export function DetailView() {
                         className="w-full h-full object-contain pointer-events-none transition-transform duration-300 group-hover:scale-105"
                       />
                     </div>
-                    <span className="font-mono text-[8px] leading-none tracking-[0.06em] uppercase text-[#555555] shrink-0">
+                    <span className="font-mono text-[8px] leading-none tracking-[0.05em] uppercase text-[#555555] shrink-0">
                       {view.shortLabel}
                     </span>
                   </button>
@@ -544,50 +545,23 @@ export function DetailView() {
               })}
             </nav>
 
-            {/* Main Studio Gallery Stage with Hover Chevrons (< >) & Side-Only Smart Hotspots */}
+            {/* Main Studio Box: flex-1 aspect-square bg-[#f5f5f5] rounded-xl */}
             <div
               data-testid="gallery-main-stage"
               onClick={() => {
                 if (activeHotspotId) setActiveHotspotId(null);
               }}
-              className="group/stage relative flex-1 h-full min-w-0 flex items-center justify-center"
+              className="flex-1 aspect-square bg-[#f5f5f5] rounded-xl relative overflow-hidden flex items-center justify-center"
             >
-              {/* Left & Right Subtle Angle Step Chevrons */}
-              <button
-                type="button"
-                data-testid="angle-prev-btn"
-                aria-label="Previous camera angle"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleSelectView(activeViewIndex - 1);
-                }}
-                className="absolute left-1 sm:left-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/85 backdrop-blur-xs border border-black/[0.08] hover:border-black/30 shadow-xs flex items-center justify-center text-[#111111] opacity-75 sm:opacity-0 sm:group-hover/stage:opacity-100 focus-visible:opacity-100 transition-all cursor-pointer active:scale-95"
-              >
-                <ChevronLeft className="w-4 h-4" strokeWidth={1.8} />
-              </button>
-
-              <button
-                type="button"
-                data-testid="angle-next-btn"
-                aria-label="Next camera angle"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleSelectView(activeViewIndex + 1);
-                }}
-                className="absolute right-1 sm:right-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/85 backdrop-blur-xs border border-black/[0.08] hover:border-black/30 shadow-xs flex items-center justify-center text-[#111111] opacity-75 sm:opacity-0 sm:group-hover/stage:opacity-100 focus-visible:opacity-100 transition-all cursor-pointer active:scale-95"
-              >
-                <ChevronRight className="w-4 h-4" strokeWidth={1.8} />
-              </button>
-
               {/* Clipped Overflow-Hidden Stage Container so Sneaker & Pins Zoom in Sync */}
               <div
                 data-testid="shoe-zoom-stage"
-                className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-2xl"
+                className="w-full h-full flex items-center justify-center overflow-hidden"
               >
                 <div
                   ref={heroShoeRef}
                   data-testid="detail-hero-shoe"
-                  className="relative z-10 w-full max-w-[min(560px,calc(45vh*1400/680))] max-h-[45vh] aspect-[1400/680] flex items-center justify-center no-select-drag"
+                  className="relative z-10 w-[88%] max-w-[540px] aspect-[1400/680] flex items-center justify-center no-select-drag"
                 >
                   {/* Synchronized Focal Zoom Target (transformOrigin permanently locked to center) */}
                   <div
@@ -599,9 +573,9 @@ export function DetailView() {
                     {/* Studio Floor Shadow */}
                     <div
                       aria-hidden="true"
-                      className={`absolute left-1/2 -translate-x-1/2 bottom-[6%] w-[78%] h-[22px] rounded-full bg-black/[0.22] blur-[16px] pointer-events-none transition-opacity duration-300 ${
+                      className={`absolute left-1/2 -translate-x-1/2 bottom-[6%] w-[78%] h-[22px] rounded-full bg-black/[0.2] blur-[16px] pointer-events-none transition-opacity duration-300 ${
                         activeView.id === 'top' || activeView.id === 'sole'
-                          ? 'opacity-40'
+                          ? 'opacity-35'
                           : 'opacity-100'
                       }`}
                     />
@@ -627,7 +601,7 @@ export function DetailView() {
                         onError={(e) => {
                           e.currentTarget.src = sneaker.fallbackSvg;
                         }}
-                        className="w-auto max-w-full h-full max-h-[45vh] object-contain no-select-drag transition-[filter] duration-500 ease-out pointer-events-none"
+                        className="w-full h-full object-contain no-select-drag transition-[filter] duration-500 ease-out pointer-events-none"
                       />
                     </div>
 
@@ -706,10 +680,10 @@ export function DetailView() {
                 </div>
               </div>
 
-              {/* Floating Unscaled Detail Callout Card rendered outside the scaled wrapper */}
+              {/* Floating Unscaled Detail Callout Card matching sneaker frame */}
               {displayedSpot && showHotspots && isSideView && (
                 <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center">
-                  <div className="relative w-full max-w-[min(560px,calc(45vh*1400/680))] max-h-[45vh] aspect-[1400/680]">
+                  <div className="relative w-[88%] max-w-[540px] aspect-[1400/680]">
                     <div
                       style={{
                         left: `${calloutX}%`,
@@ -749,11 +723,24 @@ export function DetailView() {
                 </div>
               )}
 
-              {/* Subtle Studio Camera Label / Macro Framing Indicator */}
-              {!activeHotspotId && (
+              {/* Bottom-Left Camera Angle Tag or Reset Zoom Pill */}
+              {activeHotspotId && isSideView ? (
+                <button
+                  type="button"
+                  data-testid="reset-zoom-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setActiveHotspotId(null);
+                  }}
+                  className="absolute bottom-4 left-4 z-30 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-xs border border-black/[0.12] hover:border-black/35 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#111111] shadow-xs transition-all cursor-pointer active:scale-95"
+                >
+                  <RotateCcw className="w-3 h-3" strokeWidth={1.8} />
+                  <span>Reset Zoom</span>
+                </button>
+              ) : (
                 <div
                   data-testid="angle-studio-badge"
-                  className="pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 z-30 max-w-full truncate rounded-full bg-white/80 backdrop-blur-xs border border-black/[0.07] px-2.5 sm:px-3 py-1 font-mono text-[8.5px] sm:text-[9.5px] uppercase tracking-[0.08em] sm:tracking-[0.12em] text-[#666666] shadow-xs whitespace-nowrap"
+                  className="pointer-events-none absolute bottom-4 left-4 z-30 max-w-[calc(100%-7.5rem)] truncate rounded-full bg-white/90 backdrop-blur-xs border border-black/[0.06] px-3 py-1.5 font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.12em] text-[#555555] shadow-xs"
                 >
                   <span className="sm:hidden">
                     0{activeViewIndex + 1} / 0{sneaker.views.length} ·{' '}
@@ -768,107 +755,61 @@ export function DetailView() {
                 </div>
               )}
 
-              {/* Subtle Reset Zoom Pill (bottom-left of stage ONLY while zoomed in on Side view) */}
-              {activeHotspotId && isSideView && (
+              {/* Bottom-Right Subtle Circular < and > Navigation Buttons */}
+              <div className="absolute bottom-4 right-4 z-30 flex items-center gap-2">
                 <button
                   type="button"
-                  data-testid="reset-zoom-btn"
+                  data-testid="angle-prev-btn"
+                  aria-label="Previous camera angle"
                   onClick={(e) => {
                     e.stopPropagation();
-                    setActiveHotspotId(null);
+                    handleSelectView(activeViewIndex - 1);
                   }}
-                  className="absolute bottom-1.5 left-1.5 z-30 inline-flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur-xs border border-black/[0.12] hover:border-black/35 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#111111] shadow-xs transition-all cursor-pointer active:scale-95"
+                  className="w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-black/[0.08] hover:border-black/25 shadow-xs flex items-center justify-center text-[#111111] transition-all cursor-pointer active:scale-95"
                 >
-                  <RotateCcw className="w-3 h-3" strokeWidth={1.8} />
-                  <span>Reset Zoom</span>
+                  <ChevronLeft className="w-4 h-4" strokeWidth={1.8} />
                 </button>
-              )}
-            </div>
 
-            <BagDropAnimation
-              image={activeColorway.image ?? sneaker.image}
-              fallbackImage={sneaker.fallbackSvg}
-              filter={activeColorway.filter}
-              isActive={isAnimatingAdd}
-              onCatch={handleCatch}
-              onComplete={handleDropComplete}
-            />
+                <button
+                  type="button"
+                  data-testid="angle-next-btn"
+                  aria-label="Next camera angle"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleSelectView(activeViewIndex + 1);
+                  }}
+                  className="w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-black/[0.08] hover:border-black/25 shadow-xs flex items-center justify-center text-[#111111] transition-all cursor-pointer active:scale-95"
+                >
+                  <ChevronRight className="w-4 h-4" strokeWidth={1.8} />
+                </button>
+              </div>
+            </div>
           </div>
 
-        {/* Bottom Colorway Strip: Compact horizontal row anchored at bottom of left column */}
-        <div
-          aria-label={`Select colorway for ${sneaker.name}`}
-          data-testid="colorway-strip"
-          className={`relative z-30 grid gap-2 w-full ${
-            sneaker.colorways.length === 4
-              ? 'grid-cols-4 max-w-[440px]'
-              : 'grid-cols-5 max-w-[540px]'
-          }`}
-        >
-          {sneaker.colorways.map((cw, idx) => {
-            const isCurrent = idx === activeColorwayIndex;
-            return (
-              <button
-                key={cw.id}
-                type="button"
-                onClick={() => {
-                  if (!isAnimatingAdd && idx !== activeColorwayIndex) {
-                    setActiveColorwayIndex(idx);
-                  }
-                }}
-                data-testid={`detail-colorway-${cw.id}`}
-                aria-label={`${sneaker.name} — ${cw.name} colorway`}
-                aria-current={isCurrent ? 'true' : undefined}
-                className={`group h-16 flex flex-col justify-between rounded-lg sm:rounded-xl px-1.5 sm:px-2 py-1.5 border-x border-t border-black/[0.08] border-b-2 transition-all text-left cursor-pointer ${
-                  isCurrent
-                    ? 'bg-white border-b-[#111111] shadow-sm opacity-100'
-                    : 'bg-white/75 border-b-transparent hover:border-x-black/25 hover:border-t-black/25 hover:border-b-black/40 opacity-70 hover:opacity-100'
-                }`}
-              >
-                <div className="flex-1 min-h-0 w-full flex items-center justify-center">
-                  <img
-                    src={cw.image ?? sneaker.image}
-                    alt={`${sneaker.name} in ${cw.name}`}
-                    style={{ filter: cw.filter }}
-                    onError={(e) => {
-                      e.currentTarget.src = sneaker.fallbackSvg;
-                    }}
-                    className="max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-105"
-                  />
-                </div>
-                <div className="mt-0.5 flex items-center justify-between gap-1 font-mono text-[8.5px] sm:text-[9px] text-[#737373] shrink-0">
-                  <span className="truncate min-w-0">
-                    {cw.id}{' '}
-                    <span className="hidden lg:inline text-[#111111] font-medium">
-                      {cw.name}
-                    </span>
-                  </span>
-                  <span
-                    className="w-2 h-2 rounded-full border border-black/20 shrink-0"
-                    style={{ backgroundColor: cw.hex }}
-                    aria-hidden="true"
-                  />
-                </div>
-              </button>
-            );
-          })}
+          <BagDropAnimation
+            image={activeColorway.image ?? sneaker.image}
+            fallbackImage={sneaker.fallbackSvg}
+            filter={activeColorway.filter}
+            isActive={isAnimatingAdd}
+            onCatch={handleCatch}
+            onComplete={handleDropComplete}
+          />
         </div>
-      </div>
 
-      {/* Right Column — Price, Size Grid & CTA (md:col-span-5 side-by-side from 768px up) */}
-      <aside
-        ref={panelRef}
-        className="md:col-span-5 flex flex-col justify-center md:h-full min-h-0 md:overflow-y-auto w-full max-w-md mx-auto border-t border-black/[0.08] pt-5 md:border-t-0 md:pt-0 md:pr-1"
-      >
-        <div className="my-auto w-full space-y-3.5 py-1">
-          {/* Header: SKU + Edition, Sneaker Name, Colorway Subtitle, INR Price, Compact 2-Line Description */}
-          <div className="space-y-1">
+        {/* Right Naturally-Scrolling Product Info Column (lg:col-span-5) */}
+        <aside
+          ref={panelRef}
+          data-testid="detail-info-column"
+          className="lg:col-span-5 w-full space-y-6"
+        >
+          {/* Product Header */}
+          <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <span
                 data-testid="detail-panel-sku"
-                className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#737373]"
+                className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#737373]"
               >
-                {activeSku} · EDITION {sneaker.id}
+                {activeSku} · EDITION {sneaker.id} · {sneaker.category}
               </span>
               <span
                 data-testid="detail-color-dot"
@@ -878,39 +819,105 @@ export function DetailView() {
               />
             </div>
 
-            <h1 className="font-display text-3xl font-bold tracking-[-0.03em] leading-[1.06] text-[#111111]">
+            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.06] text-[#111111]">
               {sneaker.name}
             </h1>
 
             <p
               data-testid="detail-colorway-subtitle"
-              className="font-mono text-xs text-[#737373]"
+              className="font-mono text-[12.5px] text-[#737373]"
             >
               {activeColorway.subtitle}
             </p>
 
-            <div
-              data-testid="detail-inr-price"
-              className="pt-0.5 font-mono text-2xl font-semibold tracking-tight tabular-nums text-[#111111]"
-            >
-              {formatINR(sneaker.price)}
+            <div className="pt-2">
+              <div
+                data-testid="detail-inr-price"
+                className="font-mono text-2xl font-semibold tracking-tight tabular-nums text-[#111111]"
+              >
+                MRP : {formatINR(sneaker.price)}
+              </div>
+              <p className="font-mono text-[11px] text-[#737373] mt-0.5">
+                Inclusive of all taxes · Free Studio Archive Dispatch
+              </p>
+            </div>
+          </div>
+
+          {/* Colorway Thumbnail Swatch Grid */}
+          <div>
+            <div className="flex items-center justify-between mb-2.5">
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#737373]">
+                Colorway · {activeColorway.name}
+              </span>
+              <span className="font-mono text-[10.5px] text-[#737373]">
+                {sneaker.colorways.length} Editions
+              </span>
             </div>
 
-            <p className="text-xs leading-relaxed text-black/60 line-clamp-2">
-              {sneaker.description}
-            </p>
+            <div
+              aria-label={`Select colorway for ${sneaker.name}`}
+              data-testid="colorway-strip"
+              className={`grid gap-2 w-full ${
+                sneaker.colorways.length === 4 ? 'grid-cols-4' : 'grid-cols-5'
+              }`}
+            >
+              {sneaker.colorways.map((cw, idx) => {
+                const isCurrent = idx === activeColorwayIndex;
+                return (
+                  <button
+                    key={cw.id}
+                    type="button"
+                    onClick={() => {
+                      if (!isAnimatingAdd && idx !== activeColorwayIndex) {
+                        setActiveColorwayIndex(idx);
+                      }
+                    }}
+                    data-testid={`detail-colorway-${cw.id}`}
+                    aria-label={`${sneaker.name} — ${cw.name} colorway`}
+                    aria-current={isCurrent ? 'true' : undefined}
+                    className={`group h-16 flex flex-col justify-between rounded-lg px-2 py-1.5 bg-[#f5f5f5] transition-all text-left cursor-pointer ${
+                      isCurrent
+                        ? 'border-[1.5px] border-[#111111] shadow-xs opacity-100'
+                        : 'border border-transparent hover:border-black/25 opacity-80 hover:opacity-100'
+                    }`}
+                  >
+                    <div className="flex-1 min-h-0 w-full flex items-center justify-center">
+                      <img
+                        src={cw.image ?? sneaker.image}
+                        alt={`${sneaker.name} in ${cw.name}`}
+                        style={{ filter: cw.filter }}
+                        onError={(e) => {
+                          e.currentTarget.src = sneaker.fallbackSvg;
+                        }}
+                        className="max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-105"
+                      />
+                    </div>
+                    <div className="mt-0.5 flex items-center justify-between gap-1 font-mono text-[8.5px] text-[#737373] shrink-0">
+                      <span className="truncate min-w-0 text-[#111111] font-medium">
+                        {cw.id}
+                      </span>
+                      <span
+                        className="w-2 h-2 rounded-full border border-black/20 shrink-0"
+                        style={{ backgroundColor: cw.hex }}
+                        aria-hidden="true"
+                      />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Interactive 3×2 Size Selector with Live UK | US | EU Toggle */}
           <div>
-            <div className="flex items-center justify-between mb-1.5 gap-2">
+            <div className="flex items-center justify-between mb-2.5 gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373] truncate">
+                <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#737373] truncate">
                   Select Size
                 </span>
                 <span
                   data-testid="selected-size-readout"
-                  className="font-mono text-[10.5px] font-medium text-[#111111] shrink-0"
+                  className="font-mono text-[11px] font-medium text-[#111111] shrink-0"
                 >
                   · {selectedSize}
                 </span>
@@ -921,7 +928,7 @@ export function DetailView() {
                 role="group"
                 aria-label="Size unit selector"
                 data-testid="size-unit-toggle"
-                className="inline-flex items-center rounded-full bg-white/75 border border-black/[0.08] p-0.5 shrink-0"
+                className="inline-flex items-center rounded-full bg-[#f5f5f5] border border-black/[0.06] p-0.5 shrink-0"
               >
                 {SIZE_UNITS.map((unit) => {
                   const isActiveUnit = sizeUnit === unit;
@@ -932,7 +939,7 @@ export function DetailView() {
                       onClick={() => setSizeUnit(unit)}
                       aria-pressed={isActiveUnit}
                       data-testid={`unit-btn-${unit.toLowerCase()}`}
-                      className={`px-2 sm:px-2.5 py-0.5 rounded-full font-mono text-[9.5px] tracking-[0.08em] transition-all cursor-pointer ${
+                      className={`px-2.5 py-0.5 rounded-full font-mono text-[10px] tracking-[0.08em] transition-all cursor-pointer ${
                         isActiveUnit
                           ? 'bg-[#111111] text-white font-medium shadow-xs'
                           : 'text-[#737373] hover:text-[#111111]'
@@ -946,7 +953,7 @@ export function DetailView() {
             </div>
 
             <div
-              className="grid grid-cols-3 gap-2"
+              className="grid grid-cols-3 gap-2.5"
               role="radiogroup"
               aria-label={`${sizeUnit} Shoe Size`}
             >
@@ -961,10 +968,10 @@ export function DetailView() {
                     aria-checked={isSelected}
                     data-testid={`size-option-${slug}`}
                     onClick={() => setSelectedSize(sizeLabel)}
-                    className={`py-2 rounded-xl font-mono text-xs font-medium border transition-all cursor-pointer active:scale-[0.97] ${
+                    className={`py-3 rounded-xl font-mono text-[13px] font-medium border transition-all cursor-pointer active:scale-[0.97] ${
                       isSelected
                         ? 'bg-[#111111] text-white border-[#111111] shadow-sm'
-                        : 'bg-white/75 text-[#111111] border-[#d4d4d4] hover:border-[#737373] hover:bg-white'
+                        : 'bg-white text-[#111111] border-black/15 hover:border-black/60'
                     }`}
                   >
                     {sizeLabel}
@@ -980,7 +987,7 @@ export function DetailView() {
             disabled={isAnimatingAdd}
             onClick={handleAddToBag}
             data-testid="detail-add-to-bag-btn"
-            className="w-full rounded-full py-3 px-6 text-sm font-medium tracking-[-0.01em] bg-[#111111] hover:bg-[#242424] text-white shadow-[0_12px_28px_rgba(17,17,17,0.18)] inline-flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98] disabled:cursor-wait"
+            className="w-full rounded-full py-4 px-6 text-[14px] font-medium tracking-[-0.01em] bg-[#111111] hover:bg-[#242424] text-white shadow-[0_12px_28px_rgba(17,17,17,0.18)] inline-flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98] disabled:cursor-wait"
           >
             {addedFeedback ? (
               <>
@@ -992,14 +999,33 @@ export function DetailView() {
             )}
           </button>
 
-          {/* Collapsible Swiss-Grid Spec Strip (closed by default) */}
+          {/* Editorial Craftsmanship Description & Architecture Notes */}
+          <div className="pt-2 border-t border-black/[0.08] space-y-4">
+            <p className="text-[14px] leading-[1.65] text-[#333333]">
+              {sneaker.description}
+            </p>
+
+            <div className="rounded-xl bg-[#f5f5f5] p-4 space-y-2.5">
+              <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#737373]">
+                Architecture Highlights
+              </span>
+              <ul className="space-y-1.5 text-[12.5px] text-[#333333]">
+                <li>• Shown: {activeColorway.subtitle}</li>
+                <li>• Upper: {sneaker.specs.upper}</li>
+                <li>• Midsole: {sneaker.specs.sole}</li>
+                <li>• Style: {activeSku}</li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Collapsible Swiss-Grid Spec Strip */}
           <div>
             <button
               type="button"
               onClick={() => setIsSpecsOpen((prev) => !prev)}
               aria-expanded={isSpecsOpen}
               data-testid="specs-accordion-btn"
-              className="w-full flex items-center justify-between pb-2 border-b border-black/[0.15] font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#111111] hover:opacity-75 transition-opacity cursor-pointer"
+              className="w-full flex items-center justify-between py-3 border-t border-b border-black/[0.12] font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#111111] hover:opacity-75 transition-opacity cursor-pointer"
             >
               <span>Specs & Care</span>
               <ChevronDown
@@ -1019,36 +1045,36 @@ export function DetailView() {
               }`}
             >
               <div className="overflow-hidden">
-                <div className="grid grid-cols-2 border-t border-l border-black/[0.09] bg-white/60">
-                  <div className="p-2.5 border-r border-b border-black/[0.09]">
+                <div className="grid grid-cols-2 border-t border-l border-black/[0.09] bg-[#f5f5f5]">
+                  <div className="p-3 border-r border-b border-black/[0.09]">
                     <span className="block font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#737373]">
                       WEIGHT
                     </span>
-                    <span className="block text-[12px] font-medium text-[#111111] mt-0.5">
+                    <span className="block text-[12px] font-medium text-[#111111] mt-1">
                       {sneaker.specs.weight}
                     </span>
                   </div>
-                  <div className="p-2.5 border-r border-b border-black/[0.09]">
+                  <div className="p-3 border-r border-b border-black/[0.09]">
                     <span className="block font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#737373]">
                       HEEL DROP
                     </span>
-                    <span className="block text-[12px] font-medium text-[#111111] mt-0.5">
+                    <span className="block text-[12px] font-medium text-[#111111] mt-1">
                       {sneaker.specs.drop}
                     </span>
                   </div>
-                  <div className="p-2.5 border-r border-b border-black/[0.09]">
+                  <div className="p-3 border-r border-b border-black/[0.09]">
                     <span className="block font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#737373]">
                       MIDSOLE
                     </span>
-                    <span className="block text-[12px] font-medium text-[#111111] mt-0.5">
+                    <span className="block text-[12px] font-medium text-[#111111] mt-1">
                       {sneaker.specs.sole}
                     </span>
                   </div>
-                  <div className="p-2.5 border-r border-b border-black/[0.09]">
+                  <div className="p-3 border-r border-b border-black/[0.09]">
                     <span className="block font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#737373]">
                       CARE
                     </span>
-                    <span className="block text-[12px] font-medium text-[#111111] mt-0.5">
+                    <span className="block text-[12px] font-medium text-[#111111] mt-1">
                       {sneaker.specs.care}
                     </span>
                   </div>
@@ -1056,8 +1082,14 @@ export function DetailView() {
               </div>
             </div>
           </div>
-        </div>
-      </aside>
+
+          {/* Dispatch & Studio Promise Footnote (provides natural scroll clearance past sticky gallery) */}
+          <div className="pt-2 space-y-2 font-mono text-[10.5px] text-[#737373] border-t border-black/[0.06]">
+            <p>Complimentary express courier dispatch from Shoelada India Studio.</p>
+            <p>30-day unworn studio return policy with digital shoebox certificate.</p>
+          </div>
+        </aside>
+      </div>
     </section>
   );
 }
