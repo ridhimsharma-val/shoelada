@@ -1,88 +1,80 @@
 import { create } from 'zustand';
-import { SNEAKERS, type SizeOption, type Sneaker } from '../data/sneakers';
+import { SNEAKERS, type Sneaker } from '../data/sneakers';
 
 export interface BagItem {
   key: string;
   sneaker: Sneaker;
+  ukSize: number;
   quantity: number;
-  euSize: number;
 }
 
-export type ViewMode = 'stage' | 'grid';
-
-const DEFAULT_SIZE: SizeOption = { eu: 42, us: 9, uk: 8, cm: 26.0 };
+export type ViewMode = 'carousel' | 'detail';
 
 interface ShoeladaStore {
   activeIndex: number;
-  bag: BagItem[];
-  wishlist: string[];
   viewMode: ViewMode;
-  selectedSize: SizeOption;
+  selectedUkSize: number;
+  bag: BagItem[];
   isBagOpen: boolean;
-  isSizeModalOpen: boolean;
-  isShopOpen: boolean;
-  isMenuOpen: boolean;
-  isSearchOpen: boolean;
-  dragDeltaX: number;
+  isDropAnimating: boolean;
 
   setActiveIndex: (index: number) => void;
-  setDragDeltaX: (dx: number) => void;
   nextSneaker: () => void;
   prevSneaker: () => void;
-  addToBag: (sneaker: Sneaker, euSize?: number) => void;
-  removeFromBag: (keyOrId: string) => void;
+  openDetail: (index?: number) => void;
+  backToCollection: () => void;
+  setSelectedUkSize: (ukSize: number) => void;
+  addToBag: (sneaker: Sneaker, ukSize: number) => void;
   updateBagQty: (key: string, delta: number) => void;
-  toggleWishlist: (id: string) => void;
-  setViewMode: (mode: ViewMode) => void;
-  toggleViewMode: () => void;
-  toggleBag: () => void;
-  toggleSizeModal: () => void;
+  removeFromBag: (key: string) => void;
   setBagOpen: (open: boolean) => void;
-  setSizeModalOpen: (open: boolean) => void;
-  setShopOpen: (open: boolean) => void;
-  setMenuOpen: (open: boolean) => void;
-  setSearchOpen: (open: boolean) => void;
-  setSelectedSize: (size: SizeOption) => void;
-  closeAllOverlays: () => void;
+  setIsDropAnimating: (animating: boolean) => void;
 }
 
-export const useStore = create<ShoeladaStore>((set, get) => ({
+export const useStore = create<ShoeladaStore>((set) => ({
   activeIndex: 0,
+  viewMode: 'carousel',
+  selectedUkSize: 8,
   bag: [],
-  wishlist: [],
-  viewMode: 'stage',
-  selectedSize: DEFAULT_SIZE,
   isBagOpen: false,
-  isSizeModalOpen: false,
-  isShopOpen: false,
-  isMenuOpen: false,
-  isSearchOpen: false,
-  dragDeltaX: 0,
+  isDropAnimating: false,
 
   setActiveIndex: (index) =>
     set({
-      activeIndex: Math.max(0, Math.min(SNEAKERS.length - 1, index)),
+      activeIndex: ((index % SNEAKERS.length) + SNEAKERS.length) % SNEAKERS.length,
     }),
-
-  setDragDeltaX: (dragDeltaX) => set({ dragDeltaX }),
 
   nextSneaker: () =>
     set((state) => ({
-      viewMode: 'stage',
-      activeIndex: Math.min(SNEAKERS.length - 1, state.activeIndex + 1),
+      activeIndex: (state.activeIndex + 1) % SNEAKERS.length,
     })),
 
   prevSneaker: () =>
     set((state) => ({
-      viewMode: 'stage',
-      activeIndex: Math.max(0, state.activeIndex - 1),
+      activeIndex:
+        (state.activeIndex - 1 + SNEAKERS.length) % SNEAKERS.length,
     })),
 
-  addToBag: (sneaker, euSize) =>
+  openDetail: (index) =>
+    set((state) => ({
+      activeIndex:
+        typeof index === 'number'
+          ? ((index % SNEAKERS.length) + SNEAKERS.length) % SNEAKERS.length
+          : state.activeIndex,
+      viewMode: 'detail',
+    })),
+
+  backToCollection: () =>
+    set({
+      viewMode: 'carousel',
+      isDropAnimating: false,
+    }),
+
+  setSelectedUkSize: (selectedUkSize) => set({ selectedUkSize }),
+
+  addToBag: (sneaker, ukSize) =>
     set((state) => {
-      const resolvedEu =
-        euSize ?? resolveEuForSneaker(sneaker, get().selectedSize.eu);
-      const key = `${sneaker.id}-eu-${resolvedEu}`;
+      const key = `${sneaker.id}-uk-${ukSize}`;
       const existing = state.bag.find((item) => item.key === key);
       if (existing) {
         return {
@@ -92,16 +84,9 @@ export const useStore = create<ShoeladaStore>((set, get) => ({
         };
       }
       return {
-        bag: [...state.bag, { key, sneaker, euSize: resolvedEu, quantity: 1 }],
+        bag: [...state.bag, { key, sneaker, ukSize, quantity: 1 }],
       };
     }),
-
-  removeFromBag: (keyOrId) =>
-    set((state) => ({
-      bag: state.bag.filter(
-        (item) => item.key !== keyOrId && item.sneaker.id !== keyOrId
-      ),
-    })),
 
   updateBagQty: (key, delta) =>
     set((state) => ({
@@ -112,48 +97,11 @@ export const useStore = create<ShoeladaStore>((set, get) => ({
         .filter((item) => item.quantity > 0),
     })),
 
-  toggleWishlist: (id) =>
-    set((state) => {
-      const exists = state.wishlist.includes(id);
-      return {
-        wishlist: exists
-          ? state.wishlist.filter((item) => item !== id)
-          : [...state.wishlist, id],
-      };
-    }),
-
-  setViewMode: (viewMode) => set({ viewMode }),
-
-  toggleViewMode: () =>
+  removeFromBag: (key) =>
     set((state) => ({
-      viewMode: state.viewMode === 'stage' ? 'grid' : 'stage',
+      bag: state.bag.filter((item) => item.key !== key),
     })),
 
-  toggleBag: () => set((state) => ({ isBagOpen: !state.isBagOpen })),
-
-  toggleSizeModal: () =>
-    set((state) => ({ isSizeModalOpen: !state.isSizeModalOpen })),
-
   setBagOpen: (isBagOpen) => set({ isBagOpen }),
-  setSizeModalOpen: (isSizeModalOpen) => set({ isSizeModalOpen }),
-  setShopOpen: (isShopOpen) => set({ isShopOpen }),
-  setMenuOpen: (isMenuOpen) => set({ isMenuOpen }),
-  setSearchOpen: (isSearchOpen) => set({ isSearchOpen }),
-  setSelectedSize: (selectedSize) => set({ selectedSize }),
-
-  closeAllOverlays: () =>
-    set({
-      isBagOpen: false,
-      isSizeModalOpen: false,
-      isShopOpen: false,
-      isMenuOpen: false,
-      isSearchOpen: false,
-    }),
+  setIsDropAnimating: (isDropAnimating) => set({ isDropAnimating }),
 }));
-
-export function resolveEuForSneaker(sneaker: Sneaker, preferredEu: number): number {
-  if (sneaker.sizes.some((s) => s.eu === preferredEu)) {
-    return preferredEu;
-  }
-  return sneaker.sizes.find((s) => s.eu === 42)?.eu ?? sneaker.sizes[0].eu;
-}

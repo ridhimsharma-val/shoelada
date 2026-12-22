@@ -1,7 +1,8 @@
 import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
-import { useStore } from '../../store/useStore';
+import { formatINR } from '../data/sneakers';
+import { useStore } from '../store/useStore';
 
 export function BagDrawer() {
   const isBagOpen = useStore((s) => s.isBagOpen);
@@ -13,7 +14,7 @@ export function BagDrawer() {
   const [checkedOut, setCheckedOut] = useState(false);
 
   const subtotal = bag.reduce(
-    (sum, item) => sum + item.sneaker.price * item.quantity,
+    (sum, item) => sum + item.sneaker.priceInr * item.quantity,
     0
   );
   const totalQty = bag.reduce((acc, item) => acc + item.quantity, 0);
@@ -24,7 +25,7 @@ export function BagDrawer() {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="shoelada shopping bag"
+          aria-label="SHOELADA Shopping Bag"
           className="fixed inset-0 z-50 flex justify-end"
         >
           <motion.div
@@ -42,47 +43,15 @@ export function BagDrawer() {
             transition={{ type: 'spring', stiffness: 360, damping: 34 }}
             className="relative z-10 w-full max-w-[400px] h-full bg-white border-l border-black/[0.08] flex flex-col justify-between shadow-2xl"
           >
-            {/* Branded shoelada drawer header */}
             <div className="px-6 py-5 border-b border-black/[0.07] flex items-center justify-between">
-              <div className="flex flex-col">
-                <div className="flex items-center gap-2">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 22 22"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <defs>
-                      <mask id="bag-shoelada-emblem">
-                        <circle cx="11" cy="11" r="10" fill="white" />
-                        <path
-                          d="M4.5 13.5 L11.5 6.5 L14.2 6.5 L7.2 13.5 Z"
-                          fill="black"
-                        />
-                        <path
-                          d="M9.8 15.2 L16.2 8.8 L17.6 10.2 L12.6 15.2 Z"
-                          fill="black"
-                        />
-                      </mask>
-                    </defs>
-                    <circle
-                      cx="11"
-                      cy="11"
-                      r="10"
-                      fill="#111111"
-                      mask="url(#bag-shoelada-emblem)"
-                    />
-                  </svg>
-                  <span className="font-display font-extrabold lowercase tracking-[-0.04em] text-[18px] text-[#111111]">
-                    shoelada
-                  </span>
-                </div>
-                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#737373] mt-1">
-                  Shopping Bag ({totalQty})
+              <div>
+                <span className="font-display font-extrabold uppercase tracking-[0.18em] text-[15px] text-[#111111]">
+                  SHOELADA
                 </span>
+                <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#737373] mt-0.5">
+                  Shopping Bag ({totalQty})
+                </p>
               </div>
-
               <button
                 type="button"
                 onClick={() => setBagOpen(false)}
@@ -96,14 +65,14 @@ export function BagDrawer() {
             <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
               {bag.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center py-16">
-                  <div className="w-12 h-12 rounded-full bg-[#f6f6f6] flex items-center justify-center mb-3">
+                  <div className="w-12 h-12 rounded-full bg-[#f2f2f2] flex items-center justify-center mb-3">
                     <ShoppingBag className="w-5 h-5 text-[#737373]" />
                   </div>
                   <p className="text-[14px] font-medium text-[#111111]">
-                    Your shoelada bag is empty
+                    Your SHOELADA bag is empty
                   </p>
                   <p className="text-[12px] text-[#737373] mt-1 max-w-[230px]">
-                    Hover or tap any sneaker on the studio stage to quick-add a silhouette.
+                    Open any flagship silhouette to select a UK size and add it to your bag.
                   </p>
                 </div>
               ) : (
@@ -112,7 +81,7 @@ export function BagDrawer() {
                     key={item.key}
                     className="flex gap-3.5 pb-4 border-b border-black/[0.06]"
                   >
-                    <div className="w-20 h-16 rounded-xl bg-[#f6f6f6] border border-black/[0.05] p-1.5 flex items-center justify-center shrink-0">
+                    <div className="w-20 h-16 rounded-xl bg-[#f2f2f2] border border-black/[0.05] p-1.5 flex items-center justify-center shrink-0">
                       <img
                         src={item.sneaker.image}
                         alt={item.sneaker.modelName}
@@ -143,7 +112,7 @@ export function BagDrawer() {
                       </div>
 
                       <p className="text-[11px] text-[#737373] mt-0.5">
-                        {item.sneaker.colorway} · Size EU {item.euSize}
+                        {item.sneaker.colorway} · UK {item.ukSize}
                       </p>
 
                       <div className="mt-2.5 flex items-center justify-between">
@@ -170,7 +139,7 @@ export function BagDrawer() {
                         </div>
 
                         <span className="font-mono text-[13px] font-medium tabular-nums">
-                          ${item.sneaker.price * item.quantity}
+                          {formatINR(item.sneaker.priceInr * item.quantity)}
                         </span>
                       </div>
                     </div>
@@ -179,16 +148,18 @@ export function BagDrawer() {
               )}
             </div>
 
-            <div className="px-6 py-5 border-t border-black/[0.07] bg-[#f6f6f6]/80">
+            <div className="px-6 py-5 border-t border-black/[0.07] bg-[#f2f2f2]/80">
               <div className="flex items-center justify-between text-[13px] mb-1">
-                <span className="text-[#737373]">Complimentary Studio Courier</span>
+                <span className="text-[#737373]">Express Atelier Courier</span>
                 <span className="font-mono text-[11px] uppercase text-[#111111]">
-                  Included
+                  Complimentary
                 </span>
               </div>
               <div className="flex items-center justify-between text-[15px] font-semibold mb-4">
                 <span>Subtotal</span>
-                <span className="font-mono tabular-nums">${subtotal}</span>
+                <span className="font-mono tabular-nums">
+                  {formatINR(subtotal)}
+                </span>
               </div>
               <button
                 type="button"
@@ -199,7 +170,7 @@ export function BagDrawer() {
                 }}
                 className="w-full rounded-full bg-[#111111] hover:bg-[#262626] disabled:opacity-35 disabled:pointer-events-none text-white py-3 text-[13px] font-medium transition-all cursor-pointer"
               >
-                {checkedOut ? 'Atelier Reservation Confirmed ✓' : 'Checkout'}
+                {checkedOut ? 'Order Reserved ✓' : 'Checkout'}
               </button>
             </div>
           </motion.aside>

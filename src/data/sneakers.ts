@@ -1,159 +1,157 @@
-export interface SizeOption {
-  eu: number;
-  us: number;
-  uk: number;
-  cm: number;
-}
-
 export interface Sneaker {
-  id: 'luxe' | 'court' | 'suede' | 'racer';
-  number: string;
-  bigWord: string;
-  wordmark: string;
+  id:
+    | 'volt-low'
+    | 'sand-wave'
+    | 'rose-runner'
+    | 'navy-classic'
+    | 'lilac-glide'
+    | 'cloud-white';
+  indexLabel: string;
   modelName: string;
   sku: string;
   colorway: string;
-  sizeRange: string;
-  price: number;
+  priceInr: number;
   description: string;
   image: string;
   fallbackSvg: string;
-  swatch: string;
+  accentHex: string;
   specs: {
     origin: string;
     upper: string;
-    sole: string;
-    construction: string;
-    weight: string;
+    midsole: string;
+    outsole: string;
   };
-  sizes: SizeOption[];
 }
 
-function makeFallbackSvg(
-  primary: string,
-  secondary: string,
-  sole: string,
-  isHighTop = false
-): string {
-  const collarPath = isHighTop
-    ? 'M64 132 L78 52 L145 78 L215 112 L338 148 C362 156 368 176 364 190 L58 190 Z'
-    : 'M62 146 L78 106 L142 114 L208 110 L338 148 C362 156 368 176 364 190 L58 190 Z';
+export const UK_SIZES = [6, 7, 8, 9, 10, 11] as const;
+
+export function formatINR(amount: number): string {
+  return `₹${new Intl.NumberFormat('en-IN').format(amount)}`;
+}
+
+function makeFallbackSvg(primary: string, accent: string, sole: string): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 220" fill="none">
-    <path d="${collarPath}" fill="${primary}" stroke="#111111" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M62 146 L78 106 L142 114 L208 110 L338 148 C362 156 368 176 364 190 L58 190 Z" fill="${primary}" stroke="#111111" stroke-width="2" stroke-linejoin="round"/>
     <path d="M56 188 L368 188 C370 198 362 206 346 206 L64 206 C56 206 54 196 56 188 Z" fill="${sole}" stroke="#111111" stroke-width="2"/>
-    <path d="M160 120 L218 145 M172 114 L232 139" stroke="${secondary}" stroke-width="6" stroke-linecap="round"/>
-    <circle cx="96" cy="142" r="10" fill="${secondary}" opacity="0.85"/>
+    <path d="M160 120 L218 145 M172 114 L232 139" stroke="${accent}" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="96" cy="142" r="10" fill="${accent}" opacity="0.85"/>
   </svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
-export const STANDARD_SIZES: SizeOption[] = [
-  { eu: 38, us: 5.5, uk: 5, cm: 23.5 },
-  { eu: 39, us: 6.5, uk: 5.5, cm: 24.5 },
-  { eu: 40, us: 7, uk: 6.5, cm: 25.0 },
-  { eu: 41, us: 8, uk: 7, cm: 25.5 },
-  { eu: 42, us: 9, uk: 8, cm: 26.0 },
-  { eu: 43, us: 10, uk: 9, cm: 27.0 },
-  { eu: 44, us: 11, uk: 10, cm: 27.5 },
-  { eu: 45, us: 12, uk: 11, cm: 28.5 },
-  { eu: 46, us: 13, uk: 12, cm: 29.0 },
-];
-
 export const SNEAKERS: Sneaker[] = [
   {
-    id: 'luxe',
-    number: '01',
-    bigWord: 'LUXE',
-    wordmark: 'LUXE',
-    modelName: 'Luxe Low',
-    sku: 'SKU 04',
-    colorway: 'Ivory / Gold',
-    sizeRange: 'EU 38–46',
-    price: 220,
+    id: 'volt-low',
+    indexLabel: '01',
+    modelName: 'Volt Low',
+    sku: 'SLD-01-VLT',
+    colorway: 'Volt Lime / Chalk / Obsidian',
+    priceInr: 14990,
     description:
-      'A minimal Italian leather low-top, hand-finished with a stitched cupsole and gold accents.',
-    image: '/sneakers/luxe.png',
-    fallbackSvg: makeFallbackSvg('#F3EFE6', '#C9A45C', '#EAE4D7'),
-    swatch: '#D8BE82',
+      'Matte chalk calfskin energized with electric volt paneling, obsidian heel counter, and a stitched architectural cupsole.',
+    image: '/sneakers/volt-low.png',
+    fallbackSvg: makeFallbackSvg('#F5F5F2', '#B7FF2A', '#FFFFFF'),
+    accentHex: '#B7FF2A',
     specs: {
       origin: 'Civitanova Marche, Italy',
-      upper: 'Full-Grain Ivory Calfskin + Brushed Gold Heel Tab',
-      sole: 'Stitched Ivory Natural Rubber Cupsole',
-      construction: '360° Blake Sidewall Stitch + Calfskin Lining',
-      weight: '380 g (US 9)',
+      upper: 'Matte Chalk Calfskin & Volt Technical Leather',
+      midsole: 'Dual-Density Cushioned Footbed',
+      outsole: '360° Stitched Natural Rubber Cupsole',
     },
-    sizes: STANDARD_SIZES,
   },
   {
-    id: 'court',
-    number: '02',
-    bigWord: 'COURT',
-    wordmark: 'COURT',
-    modelName: 'Court High',
-    sku: 'SKU 01',
-    colorway: 'Varsity Red / Black',
-    sizeRange: 'EU 39–46',
-    price: 185,
+    id: 'sand-wave',
+    indexLabel: '02',
+    modelName: 'Sand Wave',
+    sku: 'SLD-02-SND',
+    colorway: 'Desert Sand / Oatmeal',
+    priceInr: 16490,
     description:
-      'A tumbled leather high-top with a padded ankle collar and a pivot-point cupsole.',
-    image: '/sneakers/court.png',
-    fallbackSvg: makeFallbackSvg('#1C1C1C', '#C81E2B', '#F4F1EA', true),
-    swatch: '#C81E2B',
+      'Breathable desert sand knit mesh and brushed suede overlays suspended over an organic sculpted wave midsole.',
+    image: '/sneakers/sand-wave.png',
+    fallbackSvg: makeFallbackSvg('#D8C8B4', '#A89074', '#F3ECE1'),
+    accentHex: '#D8C8B4',
     specs: {
       origin: 'Porto, Portugal',
-      upper: 'Tumbled Varsity Red & Matte Black Leather',
-      sole: 'Pivot-Point Stitched Rubber Cupsole',
-      construction: 'Padded High-Top Collar + Reinforced Toe Box',
-      weight: '430 g (US 9)',
+      upper: 'Engineered Oatmeal Knit & Desert Suede',
+      midsole: 'Sculpted Organic Wave EVA Stack',
+      outsole: 'Micro-Lug Sand Rubber Tread',
     },
-    sizes: STANDARD_SIZES.slice(1),
   },
   {
-    id: 'suede',
-    number: '03',
-    bigWord: 'SUEDE',
-    wordmark: 'SUEDE',
-    modelName: 'Suede Classic',
-    sku: 'SKU 02',
-    colorway: 'Forest / Gum',
-    sizeRange: 'EU 38–45',
-    price: 150,
+    id: 'rose-runner',
+    indexLabel: '03',
+    modelName: 'Rose Runner',
+    sku: 'SLD-03-RSE',
+    colorway: 'Dusty Rose / Bone / Gum',
+    priceInr: 15290,
     description:
-      'A low-profile terrace sneaker in velvet nubuck suede with leather caps and twin stripes.',
-    image: '/sneakers/suede.png',
-    fallbackSvg: makeFallbackSvg('#1F4633', '#F2EDE2', '#BD8A52'),
-    swatch: '#1F4633',
+      'Dusty rose brushed suede paired with open-cell mauve mesh, tapered bone foam geometry, and natural gum grip.',
+    image: '/sneakers/rose-runner.png',
+    fallbackSvg: makeFallbackSvg('#D9A5A7', '#F2E7E5', '#C28E58'),
+    accentHex: '#D9A5A7',
     specs: {
       origin: 'Civitanova Marche, Italy',
-      upper: 'Forest Velvet Nubuck Suede & Leather T-Toe Cap',
-      sole: 'Low-Profile Natural Honey-Gum Terrace Sole',
-      construction: 'Strobel Flex Last + Twin Leather Side Stripes',
-      weight: '355 g (US 9)',
+      upper: 'Dusty Rose Italian Suede & Mauve Mesh',
+      midsole: 'Tapered Nitrogen-Infused Bone Foam',
+      outsole: 'Natural Honey-Gum Waffle Tread',
     },
-    sizes: STANDARD_SIZES.slice(0, -1),
   },
   {
-    id: 'racer',
-    number: '04',
-    bigWord: 'RACER',
-    wordmark: 'RACER',
-    modelName: 'Racer Carbon',
-    sku: 'SKU 03',
-    colorway: 'Plasma / Violet',
-    sizeRange: 'EU 39–46',
-    price: 250,
+    id: 'navy-classic',
+    indexLabel: '04',
+    modelName: 'Navy Classic',
+    sku: 'SLD-04-NVY',
+    colorway: 'Midnight Navy / Vintage Cream',
+    priceInr: 13990,
     description:
-      'A featherlight race shoe with a full carbon plate in a high-rebound foam stack.',
-    image: '/sneakers/racer.png',
-    fallbackSvg: makeFallbackSvg('#6D28D9', '#111111', '#F5F3FF'),
-    swatch: '#6D28D9',
+      'Timeless court proportion cut from deep midnight navy Tuscan leather with a tonal suede toe cap and vintage cream sole.',
+    image: '/sneakers/navy-classic.png',
+    fallbackSvg: makeFallbackSvg('#1C2A44', '#394D72', '#F3EFE6'),
+    accentHex: '#1C2A44',
+    specs: {
+      origin: 'Porto, Portugal',
+      upper: 'Midnight Navy Full-Grain Leather & Suede',
+      midsole: 'Cork-Lined Anatomical Insole',
+      outsole: 'Vintage Cream Herringbone Cupsole',
+    },
+  },
+  {
+    id: 'lilac-glide',
+    indexLabel: '05',
+    modelName: 'Lilac Glide',
+    sku: 'SLD-05-LLC',
+    colorway: 'Pastel Lilac / Pearl',
+    priceInr: 17490,
+    description:
+      'Soft pastel lilac nubuck and seamless engineered mesh contoured onto a curved pearl rocker sole for zero-drag stride.',
+    image: '/sneakers/lilac-glide.png',
+    fallbackSvg: makeFallbackSvg('#C8B4DC', '#E8E1F2', '#F7F5FA'),
+    accentHex: '#C8B4DC',
     specs: {
       origin: 'Montebelluna, Italy',
-      upper: 'Translucent Plasma Violet Technical Monomesh',
-      sole: 'High-Rebound Nitrogen Foam + Full Carbon Plate',
-      construction: 'Seamless Featherweight Race Last',
-      weight: '215 g (US 9)',
+      upper: 'Pastel Lilac Nubuck & Seamless Mesh',
+      midsole: 'Curved Pearl Rocker Glide Foam',
+      outsole: 'High-Abrasion Translucent Rubber',
     },
-    sizes: STANDARD_SIZES.slice(1),
+  },
+  {
+    id: 'cloud-white',
+    indexLabel: '06',
+    modelName: 'Cloud White',
+    sku: 'SLD-06-CLD',
+    colorway: 'Monochrome Cloud White',
+    priceInr: 14490,
+    description:
+      'Pure architectural minimalism in matte cloud-white full-grain calfskin with concealed seams and waxed cotton laces.',
+    image: '/sneakers/cloud-white.png',
+    fallbackSvg: makeFallbackSvg('#F7F7F7', '#DEDEDE', '#FFFFFF'),
+    accentHex: '#E5E5E5',
+    specs: {
+      origin: 'Civitanova Marche, Italy',
+      upper: 'Monochrome Matte Cloud-White Calfskin',
+      midsole: 'Full Leather-Wrapped Strobel Cushion',
+      outsole: 'Tonal Cloud-White Margom Cupsole',
+    },
   },
 ];
