@@ -4,6 +4,7 @@ import {
   ArrowLeftRight,
   Check,
   ChevronDown,
+  Link2,
   Plus,
 } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -23,7 +24,7 @@ const SIZE_UNITS: SizeUnit[] = ['UK', 'US', 'EU'];
 export function DetailView() {
   const activeIndex = useStore((s) => s.activeIndex);
   const activeColorwayIndex = useStore((s) => s.activeColorwayIndex);
-  const sizeUnit = useStore((s) => s.sizeUnit);
+  const sizeUnit = useStore((s) => s.selectedSizeUnit);
   const selectedSize = useStore((s) => s.selectedSize);
   const isAnimatingAdd = useStore((s) => s.isAnimatingAdd);
 
@@ -36,6 +37,7 @@ export function DetailView() {
   const openCompare = useStore((s) => s.openCompare);
 
   const [addedFeedback, setAddedFeedback] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
   const [showHotspots, setShowHotspots] = useState(true);
   const [hoveredSpotId, setHoveredSpotId] = useState<string | null>(null);
   const [lockedSpotId, setLockedSpotId] = useState<string | null>(null);
@@ -46,6 +48,7 @@ export function DetailView() {
   const firstMountRef = useRef(true);
   const prevIndexRef = useRef(activeIndex);
   const feedbackTimerRef = useRef<number | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
 
   const sneaker = SNEAKERS[activeIndex];
   const activeColorway =
@@ -59,6 +62,9 @@ export function DetailView() {
     return () => {
       if (feedbackTimerRef.current !== null) {
         window.clearTimeout(feedbackTimerRef.current);
+      }
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
       }
     };
   }, []);
@@ -161,6 +167,37 @@ export function DetailView() {
     }, 650);
   }, [setAnimatingAdd]);
 
+  const handleCopyDeepLink = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    const shareUrl = `${window.location.origin}${window.location.pathname}?shoe=${sneaker.id}&color=${activeColorway.id}&view=detail`;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+      } else {
+        throw new Error('Clipboard API unavailable');
+      }
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = shareUrl;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
+
+    setLinkCopied(true);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      setLinkCopied(false);
+      copyTimerRef.current = null;
+    }, 1800);
+  };
+
   return (
     <section
       aria-label={`${sneaker.name} product detail view`}
@@ -172,17 +209,18 @@ export function DetailView() {
     >
       {/* Left Stage (lg:col-span-7) */}
       <div className="lg:col-span-7 relative flex flex-col justify-between px-5 sm:px-8 lg:px-14 pt-20 sm:pt-24 pb-5 sm:pb-8 min-h-[380px] sm:min-h-[460px] lg:min-h-0 lg:h-full lg:overflow-hidden">
-        {/* Top Bar: Back to Collection + Compare + Hotspots Toggle + SKU */}
-        <div className="relative z-30 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+        {/* Top Bar: Back to Collection + Compare + Copy Link + Hotspots Toggle + SKU */}
+        <div className="relative z-30 flex items-center justify-between gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <button
               type="button"
               onClick={closeDetail}
               data-testid="back-to-collection-btn"
-              className="inline-flex items-center gap-2 rounded-full bg-white/85 backdrop-blur-xs border border-black/[0.08] hover:border-black/30 px-3.5 sm:px-4 py-2 text-[12px] sm:text-[12.5px] font-medium text-[#111111] transition-all cursor-pointer active:scale-95"
+              className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-white/85 backdrop-blur-xs border border-black/[0.08] hover:border-black/30 px-2.5 sm:px-4 py-2 text-[11.5px] sm:text-[12.5px] font-medium text-[#111111] transition-all cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
             >
-              <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.8} />
-              <span>Back to Collection</span>
+              <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
+              <span className="sm:hidden">Back</span>
+              <span className="hidden sm:inline">Back to Collection</span>
             </button>
 
             <button
@@ -193,14 +231,39 @@ export function DetailView() {
               }}
               aria-label={`Compare ${sneaker.name}`}
               data-testid="open-compare-btn"
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/85 backdrop-blur-xs border border-black/[0.08] hover:border-black/30 px-2.5 sm:px-3.5 py-2 text-[12px] sm:text-[12.5px] font-medium text-[#111111] transition-all cursor-pointer active:scale-95"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/85 backdrop-blur-xs border border-black/[0.08] hover:border-black/30 px-2 sm:px-3.5 py-2 text-[11.5px] sm:text-[12.5px] font-medium text-[#111111] transition-all cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
             >
-              <ArrowLeftRight className="w-3.5 h-3.5" strokeWidth={1.8} />
+              <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
               <span className="hidden sm:inline">Compare</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleCopyDeepLink}
+              aria-label={
+                linkCopied
+                  ? 'Link copied'
+                  : `Copy share link for ${sneaker.name}`
+              }
+              data-testid="copy-link-btn"
+              className={`inline-flex items-center gap-1.5 rounded-full border transition-all cursor-pointer active:scale-95 whitespace-nowrap shrink-0 ${
+                linkCopied
+                  ? 'bg-[#111111] text-white border-[#111111] px-2.5 sm:px-3 py-2 text-[10px] sm:text-[11.5px] font-mono shadow-xs'
+                  : 'bg-white/85 backdrop-blur-xs text-[#111111] border-black/[0.08] hover:border-black/30 p-2 sm:px-2.5 sm:py-2'
+              }`}
+            >
+              {linkCopied ? (
+                <>
+                  <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" strokeWidth={2} />
+                  <span>Link copied</span>
+                </>
+              ) : (
+                <Link2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
+              )}
             </button>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <span
               data-testid="detail-stage-sku"
               className="hidden sm:inline font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#737373]"
@@ -216,7 +279,7 @@ export function DetailView() {
               }}
               aria-pressed={showHotspots}
               data-testid="hotspots-toggle-btn"
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] transition-all cursor-pointer active:scale-95 ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 sm:px-3 py-1.5 font-mono text-[9.5px] sm:text-[10px] uppercase tracking-[0.12em] sm:tracking-[0.14em] transition-all cursor-pointer active:scale-95 whitespace-nowrap shrink-0 ${
                 isAnimatingAdd
                   ? 'opacity-0 pointer-events-none'
                   : showHotspots

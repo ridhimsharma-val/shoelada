@@ -8,14 +8,18 @@ import { Navbar } from './components/ui/Navbar';
 import { Preloader } from './components/ui/Preloader';
 import { CarouselView } from './components/views/CarouselView';
 import { DetailView } from './components/views/DetailView';
+import { SNEAKERS } from './data/sneakers';
 import { useStore, type ViewMode } from './store/useStore';
 
 export function App() {
+  const activeIndex = useStore((s) => s.activeIndex);
+  const activeColorwayIndex = useStore((s) => s.activeColorwayIndex);
   const viewMode = useStore((s) => s.viewMode);
   const isBagOpen = useStore((s) => s.isBagOpen);
   const isCollectionOpen = useStore((s) => s.isCollectionOpen);
   const isCompareOpen = useStore((s) => s.isCompareOpen);
   const isCheckoutOpen = useStore((s) => s.isCheckoutOpen);
+
   const nextSneaker = useStore((s) => s.nextSneaker);
   const prevSneaker = useStore((s) => s.prevSneaker);
   const closeDetail = useStore((s) => s.closeDetail);
@@ -27,6 +31,29 @@ export function App() {
   const [displayedView, setDisplayedView] = useState<ViewMode>(viewMode);
   const viewStageRef = useRef<HTMLDivElement>(null);
   const hasInteractedViewRef = useRef(false);
+
+  // Sync activeIndex, activeColorwayIndex, and detail view state to browser URL
+  useEffect(() => {
+    const sneaker = SNEAKERS[activeIndex];
+    if (!sneaker) return;
+    const colorway =
+      sneaker.colorways[activeColorwayIndex] ?? sneaker.colorways[0];
+
+    const url = new URL(window.location.href);
+    url.searchParams.set('shoe', sneaker.id);
+    url.searchParams.set('color', colorway.id);
+    if (viewMode === 'detail') {
+      url.searchParams.set('view', 'detail');
+    } else {
+      url.searchParams.delete('view');
+    }
+
+    const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (nextUrl !== currentUrl) {
+      window.history.replaceState(null, '', nextUrl);
+    }
+  }, [activeIndex, activeColorwayIndex, viewMode]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
