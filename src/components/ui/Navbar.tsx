@@ -40,7 +40,7 @@ export function Navbar() {
     <header
       className={`fixed top-0 inset-x-0 z-40 px-5 sm:px-8 py-5 sm:py-6 flex justify-between items-center pointer-events-none ${
         viewMode === 'detail'
-          ? 'bg-gradient-to-b from-[#f2f2f2] via-[#f2f2f2]/90 to-transparent lg:bg-none'
+          ? 'bg-gradient-to-b from-[#f2f2f2] via-[#f2f2f2]/90 to-transparent md:bg-none'
           : 'bg-transparent'
       }`}
     >
