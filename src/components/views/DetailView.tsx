@@ -130,7 +130,14 @@ export function DetailView() {
     pincode?: string;
     message: string;
   } | null>(null);
-  const [loupe, setLoupe] = useState<LoupeState | null>(null);
+  const [isZooming, setIsZooming] = useState(false);
+  const [loupeCoords, setLoupeCoords] = useState<LoupeState>({
+    cx: LENS_HALF_PX,
+    cy: LENS_HALF_PX,
+    xPercent: 50,
+    yPercent: 50,
+  });
+  const showZoomOverlay = isZooming && !activeHotspotId && !isAnimatingAdd;
 
   const heroShoeRef = useRef<HTMLDivElement>(null);
   const heroImageRef = useRef<HTMLDivElement>(null);
@@ -334,7 +341,14 @@ export function DetailView() {
         gsap.fromTo(
           panelRef.current,
           { x: 36, opacity: 0 },
-          { x: 0, opacity: 1, duration: 0.55, ease: 'power3.out', overwrite: 'auto' }
+          {
+            x: 0,
+            opacity: 1,
+            duration: 0.55,
+            ease: 'power3.out',
+            overwrite: 'auto',
+            clearProps: 'transform',
+          }
         );
       }
       return;
@@ -483,16 +497,16 @@ export function DetailView() {
 
   const updateLoupeFromMouse = (e: React.MouseEvent<HTMLDivElement>) => {
     if (typeof window === 'undefined' || window.innerWidth < 1024) {
-      if (loupe) setLoupe(null);
+      if (isZooming) setIsZooming(false);
       return;
     }
     if (activeHotspotId || isAnimatingAdd) {
-      if (loupe) setLoupe(null);
+      if (isZooming) setIsZooming(false);
       return;
     }
     const target = e.target as HTMLElement | null;
     if (target?.closest('button, a, [role="tooltip"]')) {
-      if (loupe) setLoupe(null);
+      if (isZooming) setIsZooming(false);
       return;
     }
     const stageEl = galleryStageRef.current;
@@ -518,27 +532,28 @@ export function DetailView() {
     const xPercent = ((clampedX - LENS_HALF_PX) / travelX) * 100;
     const yPercent = ((clampedY - LENS_HALF_PX) / travelY) * 100;
 
-    setLoupe({
+    setLoupeCoords({
       cx: clampedX,
       cy: clampedY,
       xPercent,
       yPercent,
     });
+    if (!isZooming) setIsZooming(true);
   };
 
   const clearLoupe = () => {
-    if (loupe) setLoupe(null);
+    if (isZooming) setIsZooming(false);
   };
 
   const handleBackToCollection = () => {
-    setLoupe(null);
+    setIsZooming(false);
     setActiveHotspotId(null);
     setHoveredSpotId(null);
     closeDetail();
   };
 
   const handleSelectRelated = (targetIndex: number) => {
-    setLoupe(null);
+    setIsZooming(false);
     setActiveHotspotId(null);
     setHoveredSpotId(null);
     setIsSizeGuideOpen(false);
@@ -971,59 +986,19 @@ export function DetailView() {
               </div>
 
               {/* Translucent Square Hover Zoom Lens Box (Desktop Only, Clamped Within Bounds) */}
-              {loupe && !activeHotspotId && !isAnimatingAdd && (
-                <div
-                  aria-hidden="true"
-                  data-testid="hover-zoom-lens"
-                  style={{
-                    left: `${loupe.cx}px`,
-                    top: `${loupe.cy}px`,
-                    transform: 'translate(-50%, -50%)',
-                  }}
-                  className="hidden lg:block absolute w-36 h-36 bg-white/35 border border-black/15 backdrop-blur-[1px] pointer-events-none z-[25] shadow-xs"
-                />
-              )}
-            </div>
-
-            {/* Desktop Floating 2.5× Magnified Preview Panel Over Right Column */}
-            {loupe && !activeHotspotId && !isAnimatingAdd && (
               <div
                 aria-hidden="true"
-                data-testid="hover-zoom-flyout"
-                className="hidden lg:block absolute left-[calc(100%+2.5rem)] top-0 w-[460px] max-w-[calc(42vw-2rem)] xl:max-w-none h-[520px] bg-[#f5f5f5] rounded-xl shadow-2xl border border-black/10 z-50 overflow-hidden pointer-events-none"
-              >
-                <div
-                  data-testid="hover-zoom-flyout-content"
-                  style={{
-                    transformOrigin: `${loupe.xPercent}% ${loupe.yPercent}%`,
-                    transform: 'scale(2.5)',
-                  }}
-                  className="w-full h-full flex items-center justify-center will-change-transform"
-                >
-                  <div className="w-[88%] aspect-[1400/680] flex items-center justify-center">
-                    <img
-                      src={activeStageSrc}
-                      alt=""
-                      draggable={false}
-                      style={{
-                        filter: activeColorway.filter,
-                        transform: hasRealAngleAsset
-                          ? undefined
-                          : FALLBACK_HERO_TRANSFORMS[activeView.id],
-                      }}
-                      onError={(e) => {
-                        e.currentTarget.src = sneaker.fallbackSvg;
-                      }}
-                      className="w-full h-full object-contain pointer-events-none"
-                    />
-                  </div>
-                </div>
-
-                <div className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-white/90 backdrop-blur-xs border border-black/[0.07] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-[#555555] shadow-xs">
-                  2.5× Studio Loupe · {activeView.shortLabel}
-                </div>
-              </div>
-            )}
+                data-testid="hover-zoom-lens"
+                style={{
+                  left: `${loupeCoords.cx}px`,
+                  top: `${loupeCoords.cy}px`,
+                  transform: 'translate(-50%, -50%)',
+                }}
+                className={`hidden lg:block absolute w-36 h-36 bg-white/35 border border-black/15 backdrop-blur-[1px] pointer-events-none z-[25] shadow-xs transition-[opacity,visibility] duration-150 ease-out ${
+                  showZoomOverlay ? 'opacity-100 visible' : 'opacity-0 invisible'
+                }`}
+              />
+            </div>
           </div>
 
           <BagDropAnimation
@@ -1036,12 +1011,13 @@ export function DetailView() {
           />
         </div>
 
-        {/* Right Naturally-Scrolling Product Info Column (lg:col-span-5) */}
+        {/* Right Naturally-Scrolling Product Info Column (lg:col-span-5 relative) */}
         <aside
           ref={panelRef}
           data-testid="detail-info-column"
-          className="lg:col-span-5 relative z-10 w-full space-y-6"
+          className="lg:col-span-5 relative lg:z-20 w-full"
         >
+          <div className="space-y-6">
           {/* Product Header */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
@@ -1469,6 +1445,55 @@ export function DetailView() {
                     </p>
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+          </div>
+
+          {/* Full-Coverage Right-Column 2.5× Magnified Zoom Overlay */}
+          <div
+            aria-hidden="true"
+            data-testid="hover-zoom-overlay"
+            className={`hidden lg:block absolute -inset-2 z-50 bg-[#f2f2f2] pointer-events-none transition-[opacity,visibility] duration-150 ease-out ${
+              showZoomOverlay ? 'opacity-100 visible' : 'opacity-0 invisible'
+            }`}
+          >
+            <div
+              data-testid="hover-zoom-flyout"
+              className="sticky top-24 w-full h-[calc(100vh-7.5rem)] bg-[#f5f5f5] rounded-xl border border-black/10 shadow-xl overflow-hidden"
+            >
+              <div
+                data-testid="hover-zoom-flyout-content"
+                style={{
+                  transformOrigin: `${loupeCoords.xPercent}% ${loupeCoords.yPercent}%`,
+                  transform: 'scale(2.5)',
+                }}
+                className="w-full h-full flex items-center justify-center will-change-transform"
+              >
+                <div className="w-[88%] aspect-[1400/680] flex items-center justify-center">
+                  <img
+                    src={activeStageSrc}
+                    alt=""
+                    draggable={false}
+                    style={{
+                      filter: activeColorway.filter,
+                      transform: hasRealAngleAsset
+                        ? undefined
+                        : FALLBACK_HERO_TRANSFORMS[activeView.id],
+                    }}
+                    onError={(e) => {
+                      e.currentTarget.src = sneaker.fallbackSvg;
+                    }}
+                    className="w-full h-full object-contain pointer-events-none"
+                  />
+                </div>
+              </div>
+
+              <div
+                data-testid="loupe-badge"
+                className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-white/90 backdrop-blur-xs border border-black/[0.07] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-[#555555] shadow-xs"
+              >
+                2.5× STUDIO LOUPE · {activeView.shortLabel}
               </div>
             </div>
           </div>
