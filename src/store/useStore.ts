@@ -34,6 +34,7 @@ interface ShoeladaStore {
   selectedSizeUnit: SizeUnit;
   selectedSize: string;
   bag: BagItem[];
+  wishlist: string[];
   isBagOpen: boolean;
   isAnimatingAdd: boolean;
   isCollectionOpen: boolean;
@@ -53,6 +54,7 @@ interface ShoeladaStore {
   removeFromBag: (keyOrId: string) => void;
   updateBagQty: (key: string, delta: number) => void;
   clearBag: () => void;
+  toggleWishlist: (id: string) => void;
   toggleBag: () => void;
   setAnimatingAdd: (animating: boolean) => void;
   toggleCollection: () => void;
@@ -118,6 +120,7 @@ export const useStore = create<ShoeladaStore>()(
       selectedSizeUnit: 'UK',
       selectedSize: 'UK 8',
       bag: [],
+      wishlist: [],
       isBagOpen: false,
       isAnimatingAdd: false,
       isCollectionOpen: false,
@@ -235,6 +238,13 @@ export const useStore = create<ShoeladaStore>()(
 
       clearBag: () => set({ bag: [] }),
 
+      toggleWishlist: (id) =>
+        set((state) => ({
+          wishlist: state.wishlist.includes(id)
+            ? state.wishlist.filter((item) => item !== id)
+            : [...state.wishlist, id],
+        })),
+
       toggleBag: () =>
         set((state) => {
           const opening = !state.isBagOpen;
@@ -303,6 +313,7 @@ export const useStore = create<ShoeladaStore>()(
       name: 'shoelada-bag-storage',
       partialize: (state) => ({
         bag: state.bag,
+        wishlist: state.wishlist,
         selectedSizeUnit: state.selectedSizeUnit,
       }),
       onRehydrateStorage: () => (state) => {

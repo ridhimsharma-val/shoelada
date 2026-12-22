@@ -6,11 +6,16 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Heart,
   Link2,
   Plus,
   RotateCcw,
+  Ruler,
+  Truck,
+  X,
 } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   formatINR,
   getSizeIndex,
@@ -18,12 +23,30 @@ import {
   SIZE_TABLE,
   SNEAKERS,
   type SizeUnit,
+  type SneakerCategory,
   type SneakerAngleId,
 } from '../../data/sneakers';
 import { useStore } from '../../store/useStore';
 import { BagDropAnimation } from '../ui/BagDropAnimation';
 
 const SIZE_UNITS: SizeUnit[] = ['UK', 'US', 'EU'];
+
+const CATEGORY_SUBTITLES: Record<SneakerCategory, string> = {
+  RUNNERS: "Men's / Unisex Running Shoes",
+  'LOW-TOPS': "Men's / Unisex Low-Top Shoes",
+  CLASSICS: "Men's / Unisex Court Classics",
+};
+
+const SIZE_GUIDE_ROWS = [
+  { uk: 'UK 6', us: 'US 7', eu: 'EU 40', cm: '25.0 cm' },
+  { uk: 'UK 7', us: 'US 8', eu: 'EU 41', cm: '25.8 cm' },
+  { uk: 'UK 8', us: 'US 9', eu: 'EU 42', cm: '26.7 cm' },
+  { uk: 'UK 9', us: 'US 10', eu: 'EU 43', cm: '27.5 cm' },
+  { uk: 'UK 10', us: 'US 11', eu: 'EU 44', cm: '28.3 cm' },
+  { uk: 'UK 11', us: 'US 12', eu: 'EU 45', cm: '29.2 cm' },
+];
+
+const INDIAN_PINCODE_RE = /^[1-9]\d{5}$/;
 
 const angleAssetCache = new Map<string, Promise<boolean>>();
 
@@ -74,12 +97,14 @@ export function DetailView() {
   const sizeUnit = useStore((s) => s.selectedSizeUnit);
   const selectedSize = useStore((s) => s.selectedSize);
   const isAnimatingAdd = useStore((s) => s.isAnimatingAdd);
+  const wishlist = useStore((s) => s.wishlist);
 
   const setActiveColorwayIndex = useStore((s) => s.setActiveColorwayIndex);
   const closeDetail = useStore((s) => s.closeDetail);
   const setSizeUnit = useStore((s) => s.setSizeUnit);
   const setSelectedSize = useStore((s) => s.setSelectedSize);
   const addToBag = useStore((s) => s.addToBag);
+  const toggleWishlist = useStore((s) => s.toggleWishlist);
   const setAnimatingAdd = useStore((s) => s.setAnimatingAdd);
   const openCompare = useStore((s) => s.openCompare);
 
@@ -92,7 +117,16 @@ export function DetailView() {
   const [showHotspots, setShowHotspots] = useState(true);
   const [hoveredSpotId, setHoveredSpotId] = useState<string | null>(null);
   const [activeHotspotId, setActiveHotspotId] = useState<string | null>(null);
+  const [isColorwayTransitioning, setIsColorwayTransitioning] = useState(false);
+  const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
   const [isSpecsOpen, setIsSpecsOpen] = useState(false);
+  const [isReturnsOpen, setIsReturnsOpen] = useState(false);
+  const [pincodeInput, setPincodeInput] = useState('');
+  const [pincodeResult, setPincodeResult] = useState<{
+    valid: boolean;
+    pincode?: string;
+    message: string;
+  } | null>(null);
   const [loupe, setLoupe] = useState<LoupeState | null>(null);
 
   const heroShoeRef = useRef<HTMLDivElement>(null);
@@ -107,6 +141,7 @@ export function DetailView() {
   const prevViewIndexRef = useRef(activeViewIndex);
   const feedbackTimerRef = useRef<number | null>(null);
   const copyTimerRef = useRef<number | null>(null);
+  const swatchTimerRef = useRef<number | null>(null);
 
   const sneaker = SNEAKERS[activeIndex];
   const activeColorway =
@@ -122,6 +157,7 @@ export function DetailView() {
 
   const displayedSizes = SIZE_TABLE[sizeUnit];
   const selectedSizeIdx = getSizeIndex(selectedSize);
+  const isWishlisted = wishlist.includes(activeSku);
 
   const activeHotspot =
     sneaker.hotspots.find((h) => h.id === activeHotspotId) ?? null;
@@ -150,8 +186,22 @@ export function DetailView() {
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
       }
+      if (swatchTimerRef.current !== null) {
+        window.clearTimeout(swatchTimerRef.current);
+      }
     };
   }, []);
+
+  useEffect(() => {
+    if (!isSizeGuideOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsSizeGuideOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isSizeGuideOpen]);
 
   // Probe silently for dedicated camera angle PNGs (/sneakers/${id}/side|front|top|heel|sole.png)
   useEffect(() => {
@@ -293,6 +343,12 @@ export function DetailView() {
       setActiveViewIndex(0);
       setHoveredSpotId(null);
       setActiveHotspotId(null);
+      if (swatchTimerRef.current !== null) {
+        window.clearTimeout(swatchTimerRef.current);
+        swatchTimerRef.current = null;
+      }
+      setIsColorwayTransitioning(false);
+      setIsSizeGuideOpen(false);
       if (zoomTargetRef.current) {
         wasZoomedRef.current = false;
         gsap.set(zoomTargetRef.current, {
@@ -333,6 +389,38 @@ export function DetailView() {
     setHoveredSpotId(null);
     setAnimatingAdd(true);
     setAddedFeedback(true);
+  };
+
+  const handleSelectColorway = (idx: number) => {
+    if (isAnimatingAdd || idx === activeColorwayIndex) return;
+    setActiveHotspotId(null);
+    setHoveredSpotId(null);
+    if (swatchTimerRef.current !== null) {
+      window.clearTimeout(swatchTimerRef.current);
+    }
+    setIsColorwayTransitioning(true);
+    setActiveColorwayIndex(idx);
+    swatchTimerRef.current = window.setTimeout(() => {
+      setIsColorwayTransitioning(false);
+      swatchTimerRef.current = null;
+    }, 180);
+  };
+
+  const handleCheckPincode = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const cleaned = pincodeInput.replace(/\s+/g, '');
+    if (!INDIAN_PINCODE_RE.test(cleaned)) {
+      setPincodeResult({
+        valid: false,
+        message: 'Enter a valid 6-digit Indian pincode (e.g. 400001).',
+      });
+      return;
+    }
+    setPincodeResult({
+      valid: true,
+      pincode: cleaned,
+      message: 'Free delivery available · Est. 3–5 days',
+    });
   };
 
   const handleCatch = useCallback(() => {
@@ -653,9 +741,11 @@ export function DetailView() {
                     <div
                       ref={heroImageRef}
                       data-testid="gallery-hero-frame"
-                      className={`relative z-10 w-full h-full flex items-center justify-center ${
-                        isFallbackMacro ? 'overflow-hidden rounded-2xl' : ''
-                      }`}
+                      className={`relative z-10 w-full h-full flex items-center justify-center transition-all duration-[180ms] ease-out ${
+                        isColorwayTransitioning
+                          ? 'opacity-30 scale-[0.985]'
+                          : 'opacity-100 scale-100'
+                      } ${isFallbackMacro ? 'overflow-hidden rounded-2xl' : ''}`}
                     >
                       <img
                         src={activeStageSrc}
@@ -673,6 +763,14 @@ export function DetailView() {
                         className="w-full h-full object-contain no-select-drag transition-[filter] duration-500 ease-out pointer-events-none"
                       />
                     </div>
+
+                    {isColorwayTransitioning && (
+                      <div
+                        data-testid="gallery-colorway-skeleton"
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-6 z-20 rounded-2xl bg-[#e9e9e9]/70 animate-pulse"
+                      />
+                    )}
 
                     {/* 3 Minimal Pulsing + Tech Hotspot Pins (ONLY on Side View) */}
                     {showHotspots && isSideView && (
@@ -927,19 +1025,27 @@ export function DetailView() {
         >
           {/* Product Header */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span
-                data-testid="detail-panel-sku"
-                className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#737373]"
+                data-testid="detail-eyebrow"
+                className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#9e472a]"
               >
-                {activeSku} · EDITION {sneaker.id} · {sneaker.category}
+                Just In · Edition {sneaker.id}
               </span>
-              <span
-                data-testid="detail-color-dot"
-                className="w-3.5 h-3.5 rounded-full border border-black/15 transition-colors duration-300"
-                style={{ backgroundColor: activeColorway.hex }}
-                aria-hidden="true"
-              />
+              <div className="flex items-center gap-2 shrink-0">
+                <span
+                  data-testid="detail-panel-sku"
+                  className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#737373]"
+                >
+                  {activeSku}
+                </span>
+                <span
+                  data-testid="detail-color-dot"
+                  className="w-3 h-3 rounded-full border border-black/15 transition-colors duration-300"
+                  style={{ backgroundColor: activeColorway.hex }}
+                  aria-hidden="true"
+                />
+              </div>
             </div>
 
             <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.06] text-[#111111]">
@@ -947,30 +1053,36 @@ export function DetailView() {
             </h1>
 
             <p
-              data-testid="detail-colorway-subtitle"
-              className="font-mono text-[12.5px] text-[#737373]"
+              data-testid="detail-category-subtitle"
+              className="text-[14px] font-medium text-[#525252]"
             >
-              {activeColorway.subtitle}
+              {CATEGORY_SUBTITLES[sneaker.category]}
             </p>
 
-            <div className="pt-2">
+            <div className="pt-2.5">
               <div
                 data-testid="detail-inr-price"
-                className="font-mono text-2xl font-semibold tracking-tight tabular-nums text-[#111111]"
+                className="font-mono text-[22px] font-semibold tracking-tight tabular-nums text-[#111111]"
               >
                 MRP : {formatINR(sneaker.price)}
               </div>
-              <p className="font-mono text-[11px] text-[#737373] mt-0.5">
-                Inclusive of all taxes · Free Studio Archive Dispatch
+              <p
+                data-testid="detail-tax-caption"
+                className="font-mono text-[11px] text-[#737373] mt-0.5 leading-relaxed"
+              >
+                Inclusive of all taxes
               </p>
             </div>
           </div>
 
-          {/* Colorway Thumbnail Swatch Grid */}
+          {/* Colorway Thumbnail Swatches (w-16 h-16 rounded-md bg-[#f5f5f5]) */}
           <div>
             <div className="flex items-center justify-between mb-2.5">
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#737373]">
-                Colorway · {activeColorway.name}
+              <span
+                data-testid="detail-colorway-subtitle"
+                className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#737373]"
+              >
+                Colour · {activeColorway.name}
               </span>
               <span className="font-mono text-[10.5px] text-[#737373]">
                 {sneaker.colorways.length} Editions
@@ -980,9 +1092,7 @@ export function DetailView() {
             <div
               aria-label={`Select colorway for ${sneaker.name}`}
               data-testid="colorway-strip"
-              className={`grid gap-2 w-full ${
-                sneaker.colorways.length === 4 ? 'grid-cols-4' : 'grid-cols-5'
-              }`}
+              className="flex flex-wrap gap-2.5"
             >
               {sneaker.colorways.map((cw, idx) => {
                 const isCurrent = idx === activeColorwayIndex;
@@ -990,48 +1100,38 @@ export function DetailView() {
                   <button
                     key={cw.id}
                     type="button"
-                    onClick={() => {
-                      if (!isAnimatingAdd && idx !== activeColorwayIndex) {
-                        setActiveColorwayIndex(idx);
-                      }
-                    }}
+                    onClick={() => handleSelectColorway(idx)}
                     data-testid={`detail-colorway-${cw.id}`}
                     aria-label={`${sneaker.name} — ${cw.name} colorway`}
                     aria-current={isCurrent ? 'true' : undefined}
-                    className={`group h-16 flex flex-col justify-between rounded-lg px-2 py-1.5 bg-[#f5f5f5] transition-all text-left cursor-pointer ${
+                    title={cw.name}
+                    className={`group relative w-16 h-16 rounded-md bg-[#f5f5f5] p-1.5 flex items-center justify-center overflow-hidden transition-all cursor-pointer shrink-0 ${
                       isCurrent
                         ? 'border-[1.5px] border-[#111111] shadow-xs opacity-100'
-                        : 'border border-transparent hover:border-black/25 opacity-80 hover:opacity-100'
+                        : 'border border-transparent hover:border-black/25 opacity-85 hover:opacity-100'
                     }`}
                   >
-                    <div className="flex-1 min-h-0 w-full flex items-center justify-center">
-                      <img
-                        src={cw.image ?? sneaker.image}
-                        alt={`${sneaker.name} in ${cw.name}`}
-                        style={{ filter: cw.filter }}
-                        onError={(e) => {
-                          e.currentTarget.src = sneaker.fallbackSvg;
-                        }}
-                        className="max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-105"
-                      />
-                    </div>
-                    <div className="mt-0.5 flex items-center justify-between gap-1 font-mono text-[8.5px] text-[#737373] shrink-0">
-                      <span className="truncate min-w-0 text-[#111111] font-medium">
-                        {cw.id}
-                      </span>
-                      <span
-                        className="w-2 h-2 rounded-full border border-black/20 shrink-0"
-                        style={{ backgroundColor: cw.hex }}
-                        aria-hidden="true"
-                      />
-                    </div>
+                    <img
+                      src={cw.image ?? sneaker.image}
+                      alt={`${sneaker.name} in ${cw.name}`}
+                      style={{ filter: cw.filter }}
+                      onError={(e) => {
+                        e.currentTarget.src = sneaker.fallbackSvg;
+                      }}
+                      className="max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-105"
+                    />
+                    <span
+                      className="absolute bottom-1 right-1 w-2 h-2 rounded-full border border-black/20"
+                      style={{ backgroundColor: cw.hex }}
+                      aria-hidden="true"
+                    />
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Interactive 3×2 Size Selector with Live UK | US | EU Toggle */}
+          {/* Interactive 2-Column Size Selector with Live UK | US | EU Switcher + Size Guide */}
           <div>
             <div className="flex items-center justify-between mb-2.5 gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
@@ -1046,37 +1146,50 @@ export function DetailView() {
                 </span>
               </div>
 
-              {/* Compact Segmented Toggle: UK | US | EU */}
-              <div
-                role="group"
-                aria-label="Size unit selector"
-                data-testid="size-unit-toggle"
-                className="inline-flex items-center rounded-full bg-[#f5f5f5] border border-black/[0.06] p-0.5 shrink-0"
-              >
-                {SIZE_UNITS.map((unit) => {
-                  const isActiveUnit = sizeUnit === unit;
-                  return (
-                    <button
-                      key={unit}
-                      type="button"
-                      onClick={() => setSizeUnit(unit)}
-                      aria-pressed={isActiveUnit}
-                      data-testid={`unit-btn-${unit.toLowerCase()}`}
-                      className={`px-2.5 py-0.5 rounded-full font-mono text-[10px] tracking-[0.08em] transition-all cursor-pointer ${
-                        isActiveUnit
-                          ? 'bg-[#111111] text-white font-medium shadow-xs'
-                          : 'text-[#737373] hover:text-[#111111]'
-                      }`}
-                    >
-                      {unit}
-                    </button>
-                  );
-                })}
+              <div className="flex items-center gap-2.5 shrink-0">
+                {/* Compact Segmented Toggle: UK | US | EU */}
+                <div
+                  role="group"
+                  aria-label="Size unit selector"
+                  data-testid="size-unit-toggle"
+                  className="inline-flex items-center rounded-full bg-[#f5f5f5] border border-black/[0.06] p-0.5"
+                >
+                  {SIZE_UNITS.map((unit) => {
+                    const isActiveUnit = sizeUnit === unit;
+                    return (
+                      <button
+                        key={unit}
+                        type="button"
+                        onClick={() => setSizeUnit(unit)}
+                        aria-pressed={isActiveUnit}
+                        data-testid={`unit-btn-${unit.toLowerCase()}`}
+                        className={`px-2 py-0.5 rounded-full font-mono text-[10px] tracking-[0.08em] transition-all cursor-pointer ${
+                          isActiveUnit
+                            ? 'bg-[#111111] text-white font-medium shadow-xs'
+                            : 'text-[#737373] hover:text-[#111111]'
+                        }`}
+                      >
+                        {unit}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setIsSizeGuideOpen(true)}
+                  data-testid="size-guide-btn"
+                  className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#525252] hover:text-[#111111] transition-colors cursor-pointer"
+                >
+                  <Ruler className="w-3.5 h-3.5" strokeWidth={1.7} />
+                  <span className="underline underline-offset-4">Size Guide</span>
+                </button>
               </div>
             </div>
 
             <div
-              className="grid grid-cols-3 gap-2.5"
+              data-testid="size-grid-2col"
+              className="grid grid-cols-2 gap-2"
               role="radiogroup"
               aria-label={`${sizeUnit} Shoe Size`}
             >
@@ -1091,10 +1204,10 @@ export function DetailView() {
                     aria-checked={isSelected}
                     data-testid={`size-option-${slug}`}
                     onClick={() => setSelectedSize(sizeLabel)}
-                    className={`py-3 rounded-xl font-mono text-[13px] font-medium border transition-all cursor-pointer active:scale-[0.97] ${
+                    className={`py-3 rounded-lg font-mono text-[13px] font-medium border transition-all cursor-pointer active:scale-[0.98] ${
                       isSelected
-                        ? 'bg-[#111111] text-white border-[#111111] shadow-sm'
-                        : 'bg-white text-[#111111] border-black/15 hover:border-black/60'
+                        ? 'bg-[#111111] text-white border-[#111111] shadow-xs'
+                        : 'bg-white text-[#111111] border-black/15 hover:border-[#111111]'
                     }`}
                   >
                     {sizeLabel}
@@ -1104,115 +1217,334 @@ export function DetailView() {
             </div>
           </div>
 
-          {/* Primary Action: Add to Bag Pill CTA */}
-          <button
-            type="button"
-            disabled={isAnimatingAdd}
-            onClick={handleAddToBag}
-            data-testid="detail-add-to-bag-btn"
-            className="w-full rounded-full py-4 px-6 text-[14px] font-medium tracking-[-0.01em] bg-[#111111] hover:bg-[#242424] text-white shadow-[0_12px_28px_rgba(17,17,17,0.18)] inline-flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98] disabled:cursor-wait"
-          >
-            {addedFeedback ? (
-              <>
-                <span>Added</span>
-                <Check className="w-4 h-4" strokeWidth={2.3} />
-              </>
-            ) : (
-              <span>Add to Bag</span>
-            )}
-          </button>
-
-          {/* Editorial Craftsmanship Description & Architecture Notes */}
-          <div className="pt-2 border-t border-black/[0.08] space-y-4">
-            <p className="text-[14px] leading-[1.65] text-[#333333]">
-              {sneaker.description}
-            </p>
-
-            <div className="rounded-xl bg-[#f5f5f5] p-4 space-y-2.5">
-              <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#737373]">
-                Architecture Highlights
-              </span>
-              <ul className="space-y-1.5 text-[12.5px] text-[#333333]">
-                <li>• Shown: {activeColorway.subtitle}</li>
-                <li>• Upper: {sneaker.specs.upper}</li>
-                <li>• Midsole: {sneaker.specs.sole}</li>
-                <li>• Style: {activeSku}</li>
-              </ul>
-            </div>
-          </div>
-
-          {/* Collapsible Swiss-Grid Spec Strip */}
-          <div>
+          {/* Dual CTAs: Full-Width Add to Bag + Full-Width Outlined Favourite */}
+          <div className="space-y-2.5">
             <button
               type="button"
-              onClick={() => setIsSpecsOpen((prev) => !prev)}
-              aria-expanded={isSpecsOpen}
-              data-testid="specs-accordion-btn"
-              className="w-full flex items-center justify-between py-3 border-t border-b border-black/[0.12] font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#111111] hover:opacity-75 transition-opacity cursor-pointer"
+              disabled={isAnimatingAdd}
+              onClick={handleAddToBag}
+              data-testid="detail-add-to-bag-btn"
+              className="w-full rounded-full py-4 px-6 text-[14px] font-medium tracking-[-0.01em] bg-[#111111] hover:bg-[#242424] text-white shadow-[0_12px_28px_rgba(17,17,17,0.18)] inline-flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98] disabled:cursor-wait"
             >
-              <span>Specs & Care</span>
-              <ChevronDown
-                className={`w-3.5 h-3.5 transition-transform duration-300 ${
-                  isSpecsOpen ? 'rotate-180' : ''
+              {addedFeedback ? (
+                <>
+                  <span>Added</span>
+                  <Check className="w-4 h-4" strokeWidth={2.3} />
+                </>
+              ) : (
+                <span>Add to Bag</span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => toggleWishlist(activeSku)}
+              aria-pressed={isWishlisted}
+              data-testid="detail-favourite-btn"
+              className="w-full rounded-full py-3.5 px-6 text-[14px] font-medium tracking-[-0.01em] bg-white border border-black/20 hover:border-[#111111] text-[#111111] inline-flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98]"
+            >
+              <span>{isWishlisted ? 'Favourited' : 'Favourite'}</span>
+              <Heart
+                className={`w-4 h-4 transition-colors ${
+                  isWishlisted
+                    ? 'fill-[#ef4444] text-[#ef4444]'
+                    : 'text-[#111111]'
                 }`}
                 strokeWidth={1.8}
               />
             </button>
+          </div>
 
-            <div
-              data-testid="specs-grid-panel"
-              className={`grid transition-all duration-300 ease-out ${
-                isSpecsOpen
-                  ? 'visible grid-rows-[1fr] opacity-100 mt-3'
-                  : 'invisible grid-rows-[0fr] opacity-0 mt-0'
-              }`}
+          {/* Editorial Description + 2 Nike-Style Bullet Highlights */}
+          <div className="pt-2 border-t border-black/[0.08] space-y-3.5">
+            <p className="text-[14px] leading-[1.65] text-[#333333]">
+              {sneaker.description}
+            </p>
+
+            <ul
+              data-testid="detail-bullets"
+              className="space-y-1.5 text-[13px] text-[#111111]"
             >
-              <div className="overflow-hidden">
-                <div className="grid grid-cols-2 border-t border-l border-black/[0.09] bg-[#f5f5f5]">
-                  <div className="p-3 border-r border-b border-black/[0.09]">
-                    <span className="block font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#737373]">
-                      WEIGHT
-                    </span>
-                    <span className="block text-[12px] font-medium text-[#111111] mt-1">
-                      {sneaker.specs.weight}
-                    </span>
+              <li>• Colour Shown: {activeColorway.subtitle}</li>
+              <li>• Style: {activeSku}</li>
+            </ul>
+          </div>
+
+          {/* Pincode Delivery Checker */}
+          <div
+            data-testid="pincode-checker-box"
+            className="rounded-xl border border-black/[0.1] bg-[#fafafa] p-4 space-y-3"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Truck className="w-4 h-4 text-[#111111]" strokeWidth={1.7} />
+                <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#111111] font-medium">
+                  Delivery &amp; Returns
+                </span>
+              </div>
+              <span className="font-mono text-[10px] text-[#737373]">
+                India Studio Dispatch
+              </span>
+            </div>
+
+            <form
+              onSubmit={handleCheckPincode}
+              className="flex items-center gap-2"
+            >
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                value={pincodeInput}
+                onChange={(e) => {
+                  const digitsOnly = e.target.value.replace(/[^\d\s]/g, '');
+                  setPincodeInput(digitsOnly);
+                  if (pincodeResult) setPincodeResult(null);
+                }}
+                placeholder="Enter Pincode"
+                aria-label="Enter 6-digit Indian pincode"
+                data-testid="pincode-input"
+                className="flex-1 min-w-0 rounded-lg bg-white border border-black/15 focus:border-[#111111] focus:outline-none px-3 py-2 font-mono text-[12.5px] text-[#111111] placeholder:text-[#999999] transition-colors"
+              />
+              <button
+                type="submit"
+                data-testid="pincode-check-btn"
+                className="shrink-0 rounded-lg bg-[#111111] hover:bg-[#2a2a2a] text-white px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors cursor-pointer"
+              >
+                Check
+              </button>
+            </form>
+
+            {pincodeResult && (
+              <div
+                data-testid="pincode-result"
+                className={`text-[12px] leading-relaxed ${
+                  pincodeResult.valid ? 'text-[#111111]' : 'text-[#b91c1c]'
+                }`}
+              >
+                {pincodeResult.valid ? (
+                  <div className="space-y-1">
+                    <p className="font-medium flex items-center gap-1.5">
+                      <Check
+                        className="w-3.5 h-3.5 text-[#15803d] shrink-0"
+                        strokeWidth={2.4}
+                      />
+                      <span>
+                        {pincodeResult.message} ({pincodeResult.pincode})
+                      </span>
+                    </p>
+                    <p className="font-mono text-[11px] text-[#525252] pl-5">
+                      14-day return and size exchange
+                    </p>
                   </div>
-                  <div className="p-3 border-r border-b border-black/[0.09]">
-                    <span className="block font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#737373]">
-                      HEEL DROP
-                    </span>
-                    <span className="block text-[12px] font-medium text-[#111111] mt-1">
-                      {sneaker.specs.drop}
-                    </span>
+                ) : (
+                  <p className="font-mono text-[11.5px]">
+                    {pincodeResult.message}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Collapsible Accordions: Specs & Care + Return & Exchange Policy */}
+          <div className="divide-y divide-black/[0.12] border-t border-b border-black/[0.12]">
+            <div>
+              <button
+                type="button"
+                onClick={() => setIsSpecsOpen((prev) => !prev)}
+                aria-expanded={isSpecsOpen}
+                data-testid="specs-accordion-btn"
+                className="w-full flex items-center justify-between py-3.5 font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#111111] hover:opacity-75 transition-opacity cursor-pointer"
+              >
+                <span>Specs &amp; Care</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-300 ${
+                    isSpecsOpen ? 'rotate-180' : ''
+                  }`}
+                  strokeWidth={1.8}
+                />
+              </button>
+
+              <div
+                data-testid="specs-grid-panel"
+                className={`grid transition-all duration-300 ease-out ${
+                  isSpecsOpen
+                    ? 'visible grid-rows-[1fr] opacity-100 pb-4'
+                    : 'invisible grid-rows-[0fr] opacity-0'
+                }`}
+              >
+                <div className="overflow-hidden">
+                  <div className="grid grid-cols-2 border-t border-l border-black/[0.09] bg-[#f5f5f5]">
+                    <div className="p-3 border-r border-b border-black/[0.09]">
+                      <span className="block font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#737373]">
+                        WEIGHT
+                      </span>
+                      <span className="block text-[12px] font-medium text-[#111111] mt-1">
+                        {sneaker.specs.weight}
+                      </span>
+                    </div>
+                    <div className="p-3 border-r border-b border-black/[0.09]">
+                      <span className="block font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#737373]">
+                        HEEL DROP
+                      </span>
+                      <span className="block text-[12px] font-medium text-[#111111] mt-1">
+                        {sneaker.specs.drop}
+                      </span>
+                    </div>
+                    <div className="p-3 border-r border-b border-black/[0.09]">
+                      <span className="block font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#737373]">
+                        MIDSOLE
+                      </span>
+                      <span className="block text-[12px] font-medium text-[#111111] mt-1">
+                        {sneaker.specs.sole}
+                      </span>
+                    </div>
+                    <div className="p-3 border-r border-b border-black/[0.09]">
+                      <span className="block font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#737373]">
+                        CARE
+                      </span>
+                      <span className="block text-[12px] font-medium text-[#111111] mt-1">
+                        {sneaker.specs.care}
+                      </span>
+                    </div>
                   </div>
-                  <div className="p-3 border-r border-b border-black/[0.09]">
-                    <span className="block font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#737373]">
-                      MIDSOLE
-                    </span>
-                    <span className="block text-[12px] font-medium text-[#111111] mt-1">
-                      {sneaker.specs.sole}
-                    </span>
-                  </div>
-                  <div className="p-3 border-r border-b border-black/[0.09]">
-                    <span className="block font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#737373]">
-                      CARE
-                    </span>
-                    <span className="block text-[12px] font-medium text-[#111111] mt-1">
-                      {sneaker.specs.care}
-                    </span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <button
+                type="button"
+                onClick={() => setIsReturnsOpen((prev) => !prev)}
+                aria-expanded={isReturnsOpen}
+                data-testid="returns-accordion-btn"
+                className="w-full flex items-center justify-between py-3.5 font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#111111] hover:opacity-75 transition-opacity cursor-pointer"
+              >
+                <span>Return &amp; Exchange Policy</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-300 ${
+                    isReturnsOpen ? 'rotate-180' : ''
+                  }`}
+                  strokeWidth={1.8}
+                />
+              </button>
+
+              <div
+                data-testid="returns-policy-panel"
+                className={`grid transition-all duration-300 ease-out ${
+                  isReturnsOpen
+                    ? 'visible grid-rows-[1fr] opacity-100 pb-4'
+                    : 'invisible grid-rows-[0fr] opacity-0'
+                }`}
+              >
+                <div className="overflow-hidden">
+                  <div className="rounded-lg bg-[#f5f5f5] p-3.5 space-y-2 text-[12px] leading-relaxed text-[#444444]">
+                    <p>
+                      Enjoy complimentary 14-day return and size exchange on all
+                      unworn studio pairs returned in their original Shoelada box
+                      with shoebox certificate intact.
+                    </p>
+                    <p className="font-mono text-[10.5px] text-[#737373]">
+                      Doorstep reverse pickup scheduled within 24 hours across
+                      serviceable Indian pincodes.
+                    </p>
                   </div>
                 </div>
               </div>
             </div>
           </div>
-
-          {/* Dispatch & Studio Promise Footnote (provides natural scroll clearance past sticky gallery) */}
-          <div className="pt-2 space-y-2 font-mono text-[10.5px] text-[#737373] border-t border-black/[0.06]">
-            <p>Complimentary express courier dispatch from Shoelada India Studio.</p>
-            <p>30-day unworn studio return policy with digital shoebox certificate.</p>
-          </div>
         </aside>
       </div>
+
+      {/* Size Guide Modal */}
+      {isSizeGuideOpen &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Shoelada Size Guide"
+            data-testid="size-guide-modal"
+            onClick={() => setIsSizeGuideOpen(false)}
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-black/40 backdrop-blur-xs p-4"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-2xl bg-white shadow-2xl border border-black/10 p-6 space-y-4"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#737373]">
+                    Shoelada Studio Fit
+                  </span>
+                  <h2 className="font-display text-xl font-semibold tracking-tight text-[#111111] mt-0.5">
+                    Size &amp; Length Conversion
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsSizeGuideOpen(false)}
+                  aria-label="Close Size Guide"
+                  data-testid="close-size-guide-btn"
+                  className="w-8 h-8 rounded-full border border-black/10 hover:border-black flex items-center justify-center text-[#111111] transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <p className="text-[12.5px] text-[#525252]">
+                Select any row to apply that size directly in your current{' '}
+                <span className="font-mono font-medium text-[#111111]">
+                  {sizeUnit}
+                </span>{' '}
+                selector.
+              </p>
+
+              <div className="overflow-hidden rounded-xl border border-black/10">
+                <table className="w-full text-left border-collapse font-mono text-[12px]">
+                  <thead>
+                    <tr className="bg-[#f5f5f5] border-b border-black/10 text-[10px] uppercase tracking-[0.12em] text-[#737373]">
+                      <th className="py-2.5 px-3">UK</th>
+                      <th className="py-2.5 px-3">US</th>
+                      <th className="py-2.5 px-3">EU</th>
+                      <th className="py-2.5 px-3">Foot CM</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-black/[0.06]">
+                    {SIZE_GUIDE_ROWS.map((row, idx) => {
+                      const isCurrentRow = idx === selectedSizeIdx;
+                      const unitValue =
+                        sizeUnit === 'UK'
+                          ? row.uk
+                          : sizeUnit === 'US'
+                          ? row.us
+                          : row.eu;
+                      return (
+                        <tr
+                          key={row.uk}
+                          onClick={() => {
+                            setSelectedSize(unitValue);
+                            setIsSizeGuideOpen(false);
+                          }}
+                          className={`cursor-pointer transition-colors ${
+                            isCurrentRow
+                              ? 'bg-[#111111] text-white'
+                              : 'hover:bg-[#f5f5f5] text-[#111111]'
+                          }`}
+                        >
+                          <td className="py-2.5 px-3 font-medium">{row.uk}</td>
+                          <td className="py-2.5 px-3">{row.us}</td>
+                          <td className="py-2.5 px-3">{row.eu}</td>
+                          <td className="py-2.5 px-3">{row.cm}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </section>
   );
 }
