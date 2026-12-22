@@ -313,7 +313,7 @@ export function CarouselView() {
         className="absolute z-30 left-5 sm:left-10 lg:left-14 bottom-6 sm:bottom-auto sm:top-[18%] lg:top-[20%] max-w-[260px] sm:max-w-[310px]"
       >
         <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#6b6b6b] mb-2">
-          <span>{activeSneaker.indexLabel} / 06</span>
+          <span>{activeSneaker.id} / 06</span>
           <span>·</span>
           <span>{activeSneaker.sku}</span>
         </div>
@@ -323,7 +323,7 @@ export function CarouselView() {
         </h1>
 
         <p className="mt-2.5 text-[12px] sm:text-[13.5px] leading-[1.45] sm:leading-[1.5] text-[#555555] line-clamp-3">
-          {activeSneaker.desc}
+          {activeSneaker.description}
         </p>
 
         <div className="mt-4 flex items-center gap-4">
@@ -355,7 +355,7 @@ export function CarouselView() {
           data-testid="right-index-watermark"
           className="block font-display font-black text-[76px] sm:text-[144px] lg:text-[184px] tracking-[-0.06em] leading-[0.82] text-[#111111]/[0.065]"
         >
-          {activeSneaker.indexLabel}
+          {activeSneaker.id}
         </span>
       </div>
 
@@ -375,7 +375,7 @@ export function CarouselView() {
           data-testid="carousel-pager"
           className="px-2 font-mono text-[11px] font-medium tracking-[0.06em] text-[#111111] tabular-nums"
         >
-          {activeSneaker.indexLabel} / 06
+          {activeSneaker.id} / 06
         </span>
 
         <button

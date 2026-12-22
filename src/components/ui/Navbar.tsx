@@ -5,9 +5,9 @@ import { useStore } from '../../store/useStore';
 
 export function Navbar() {
   const bag = useStore((s) => s.bag);
-  const backToCollection = useStore((s) => s.backToCollection);
+  const closeDetail = useStore((s) => s.closeDetail);
   const setActiveIndex = useStore((s) => s.setActiveIndex);
-  const setBagOpen = useStore((s) => s.setBagOpen);
+  const toggleBag = useStore((s) => s.toggleBag);
 
   const badgeRef = useRef<HTMLSpanElement>(null);
   const bagCount = bag.reduce((sum, item) => sum + item.quantity, 0);
@@ -28,7 +28,7 @@ export function Navbar() {
       <button
         type="button"
         onClick={() => {
-          backToCollection();
+          closeDetail();
           setActiveIndex(0);
         }}
         aria-label="SHOELADA Home"
@@ -71,7 +71,7 @@ export function Navbar() {
       {/* Right: Shopping bag icon with live count badge */}
       <button
         type="button"
-        onClick={() => setBagOpen(true)}
+        onClick={toggleBag}
         aria-label={`Open shopping bag with ${bagCount} items`}
         data-testid="navbar-bag-btn"
         className="relative p-2.5 -mr-2 rounded-full text-[#111111] hover:bg-black/[0.05] active:scale-95 transition-all cursor-pointer"

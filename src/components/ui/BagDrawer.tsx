@@ -7,7 +7,7 @@ import { useStore } from '../../store/useStore';
 export function BagDrawer() {
   const isBagOpen = useStore((s) => s.isBagOpen);
   const bag = useStore((s) => s.bag);
-  const setBagOpen = useStore((s) => s.setBagOpen);
+  const toggleBag = useStore((s) => s.toggleBag);
   const updateBagQty = useStore((s) => s.updateBagQty);
   const removeFromBag = useStore((s) => s.removeFromBag);
 
@@ -50,7 +50,7 @@ export function BagDrawer() {
     >
       <div
         ref={backdropRef}
-        onClick={() => setBagOpen(false)}
+        onClick={toggleBag}
         className="fixed inset-0 bg-black/25 backdrop-blur-[2px]"
       />
 
@@ -69,7 +69,7 @@ export function BagDrawer() {
           </div>
           <button
             type="button"
-            onClick={() => setBagOpen(false)}
+            onClick={toggleBag}
             aria-label="Close bag"
             className="w-8 h-8 rounded-full hover:bg-black/[0.05] flex items-center justify-center cursor-pointer"
           >
@@ -127,7 +127,7 @@ export function BagDrawer() {
                   </div>
 
                   <p className="text-[11px] text-[#737373] mt-0.5">
-                    {item.sneaker.colorway} · UK {item.size}
+                    {item.sneaker.colorway} · {item.size}
                   </p>
 
                   <div className="mt-2.5 flex items-center justify-between">

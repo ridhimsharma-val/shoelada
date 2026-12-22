@@ -10,10 +10,10 @@ export function DetailView() {
   const selectedSize = useStore((s) => s.selectedSize);
   const isAnimatingAdd = useStore((s) => s.isAnimatingAdd);
   const setActiveIndex = useStore((s) => s.setActiveIndex);
-  const backToCollection = useStore((s) => s.backToCollection);
+  const closeDetail = useStore((s) => s.closeDetail);
   const setSelectedSize = useStore((s) => s.setSelectedSize);
   const addToBag = useStore((s) => s.addToBag);
-  const setIsAnimatingAdd = useStore((s) => s.setIsAnimatingAdd);
+  const setAnimatingAdd = useStore((s) => s.setAnimatingAdd);
 
   const [addedFeedback, setAddedFeedback] = useState(false);
 
@@ -59,7 +59,7 @@ export function DetailView() {
 
   const handleAddToBag = () => {
     if (isAnimatingAdd) return;
-    setIsAnimatingAdd(true);
+    setAnimatingAdd(true);
     setAddedFeedback(true);
 
     if (heroShoeRef.current) {
@@ -77,7 +77,7 @@ export function DetailView() {
   }, [addToBag, sneaker, selectedSize]);
 
   const handleDropComplete = useCallback(() => {
-    setIsAnimatingAdd(false);
+    setAnimatingAdd(false);
     if (heroShoeRef.current) {
       gsap.fromTo(
         heroShoeRef.current,
@@ -86,21 +86,21 @@ export function DetailView() {
       );
     }
     window.setTimeout(() => setAddedFeedback(false), 600);
-  }, [setIsAnimatingAdd]);
+  }, [setAnimatingAdd]);
 
   return (
     <section
       aria-label={`${sneaker.name} product detail view`}
       data-testid="split-detail-view"
-      className="flex-1 w-full flex flex-col lg:flex-row min-h-0"
+      className="flex-1 w-full flex flex-col lg:flex-row min-h-0 overflow-y-auto lg:overflow-hidden"
     >
       {/* Left 60% Stage */}
-      <div className="w-full lg:w-[60%] relative flex flex-col justify-between px-5 sm:px-10 lg:px-14 py-4 sm:py-6 min-h-[380px] sm:min-h-[460px] overflow-hidden">
+      <div className="w-full lg:w-[60%] relative flex flex-col justify-between px-5 sm:px-10 lg:px-14 py-4 sm:py-6 min-h-[360px] sm:min-h-[440px] shrink-0 lg:shrink overflow-hidden">
         {/* Top-left: Back to Collection trigger */}
         <div className="relative z-30 flex items-center justify-between">
           <button
             type="button"
-            onClick={backToCollection}
+            onClick={closeDetail}
             data-testid="back-to-collection-btn"
             className="inline-flex items-center gap-2 rounded-full bg-white/85 backdrop-blur-xs border border-black/[0.08] hover:border-black/30 px-4 py-2 text-[12.5px] font-medium text-[#111111] transition-all cursor-pointer active:scale-95"
           >
@@ -109,7 +109,7 @@ export function DetailView() {
           </button>
 
           <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#737373]">
-            {sneaker.indexLabel} / 06 · {sneaker.sku}
+            {sneaker.id} / 06 · {sneaker.sku}
           </span>
         </div>
 
@@ -177,7 +177,7 @@ export function DetailView() {
                   />
                 </div>
                 <div className="mt-1 flex items-center justify-between font-mono text-[9px] text-[#737373]">
-                  <span>{item.indexLabel}</span>
+                  <span>{item.id}</span>
                   <span className="truncate ml-1 text-[#111111] font-medium">
                     {item.name.split(' ')[0]}
                   </span>
@@ -191,12 +191,12 @@ export function DetailView() {
       {/* Right 40% Panel */}
       <aside
         ref={panelRef}
-        className="w-full lg:w-[40%] bg-white border-t lg:border-t-0 lg:border-l border-black/[0.07] p-6 sm:p-10 lg:p-12 flex flex-col justify-between"
+        className="w-full lg:w-[40%] bg-white border-t lg:border-t-0 lg:border-l border-black/[0.07] p-6 sm:p-10 lg:p-12 flex flex-col justify-between lg:overflow-y-auto"
       >
         <div>
           <div className="flex items-center justify-between">
             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#737373]">
-              {sneaker.sku} · EDITION {sneaker.indexLabel}
+              {sneaker.sku} · EDITION {sneaker.id}
             </span>
             <span
               className="w-3.5 h-3.5 rounded-full border border-black/15"
@@ -221,7 +221,7 @@ export function DetailView() {
           </div>
 
           <p className="mt-4 text-[13.5px] leading-[1.6] text-[#555555]">
-            {sneaker.desc}
+            {sneaker.description}
           </p>
 
           {/* Interactive UK Size Grid (6–11) */}
@@ -231,28 +231,29 @@ export function DetailView() {
                 Select Size (UK)
               </span>
               <span className="font-mono text-[11px] font-medium text-[#111111]">
-                UK {selectedSize} selected
+                {selectedSize} selected
               </span>
             </div>
 
             <div className="grid grid-cols-3 gap-2.5" role="radiogroup" aria-label="UK Shoe Size">
-              {sneaker.sizes.map((uk) => {
-                const isSelected = uk === selectedSize;
+              {sneaker.sizes.map((size) => {
+                const isSelected = size === selectedSize;
+                const slug = size.toLowerCase().replace(/\s+/g, '-');
                 return (
                   <button
-                    key={uk}
+                    key={size}
                     type="button"
                     role="radio"
                     aria-checked={isSelected}
-                    data-testid={`uk-size-${uk}`}
-                    onClick={() => setSelectedSize(uk)}
+                    data-testid={`uk-size-${slug}`}
+                    onClick={() => setSelectedSize(size)}
                     className={`py-3 rounded-xl font-mono text-[13px] font-medium border transition-all cursor-pointer active:scale-[0.97] ${
                       isSelected
                         ? 'bg-[#111111] text-white border-[#111111] shadow-sm'
                         : 'bg-[#f8f8f8] text-[#111111] border-black/[0.08] hover:border-black/35 hover:bg-white'
                     }`}
                   >
-                    UK {uk}
+                    {size}
                   </button>
                 );
               })}
@@ -299,7 +300,7 @@ export function DetailView() {
                 <Check className="w-4 h-4" strokeWidth={2.3} />
               </>
             ) : (
-              <span>Add to Bag · UK {selectedSize}</span>
+              <span>Add to Bag · {selectedSize}</span>
             )}
           </button>
         </div>

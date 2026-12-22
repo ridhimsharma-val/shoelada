@@ -4,7 +4,7 @@ import { SNEAKERS, type Sneaker } from '../data/sneakers';
 export interface BagItem {
   key: string;
   sneaker: Sneaker;
-  size: number;
+  size: string;
   quantity: number;
 }
 
@@ -13,7 +13,7 @@ export type ViewMode = 'carousel' | 'detail';
 interface ShoeladaStore {
   activeIndex: number;
   viewMode: ViewMode;
-  selectedSize: number;
+  selectedSize: string;
   bag: BagItem[];
   isBagOpen: boolean;
   isAnimatingAdd: boolean;
@@ -22,19 +22,19 @@ interface ShoeladaStore {
   nextSneaker: () => void;
   prevSneaker: () => void;
   openDetail: (index?: number) => void;
-  backToCollection: () => void;
-  setSelectedSize: (size: number) => void;
-  addToBag: (sneaker: Sneaker, size: number) => void;
+  closeDetail: () => void;
+  setSelectedSize: (size: string) => void;
+  addToBag: (sneaker: Sneaker, size: string) => void;
+  removeFromBag: (keyOrId: string) => void;
   updateBagQty: (key: string, delta: number) => void;
-  removeFromBag: (key: string) => void;
-  setBagOpen: (open: boolean) => void;
-  setIsAnimatingAdd: (animating: boolean) => void;
+  toggleBag: () => void;
+  setAnimatingAdd: (animating: boolean) => void;
 }
 
 export const useStore = create<ShoeladaStore>((set) => ({
   activeIndex: 0,
   viewMode: 'carousel',
-  selectedSize: 8,
+  selectedSize: 'UK 8',
   bag: [],
   isBagOpen: false,
   isAnimatingAdd: false,
@@ -64,7 +64,7 @@ export const useStore = create<ShoeladaStore>((set) => ({
       viewMode: 'detail',
     })),
 
-  backToCollection: () =>
+  closeDetail: () =>
     set({
       viewMode: 'carousel',
       isAnimatingAdd: false,
@@ -74,7 +74,7 @@ export const useStore = create<ShoeladaStore>((set) => ({
 
   addToBag: (sneaker, size) =>
     set((state) => {
-      const key = `${sneaker.id}-uk-${size}`;
+      const key = `${sneaker.id}-${size}`;
       const existing = state.bag.find((item) => item.key === key);
       if (existing) {
         return {
@@ -88,6 +88,13 @@ export const useStore = create<ShoeladaStore>((set) => ({
       };
     }),
 
+  removeFromBag: (keyOrId) =>
+    set((state) => ({
+      bag: state.bag.filter(
+        (item) => item.key !== keyOrId && item.sneaker.id !== keyOrId
+      ),
+    })),
+
   updateBagQty: (key, delta) =>
     set((state) => ({
       bag: state.bag
@@ -97,11 +104,7 @@ export const useStore = create<ShoeladaStore>((set) => ({
         .filter((item) => item.quantity > 0),
     })),
 
-  removeFromBag: (key) =>
-    set((state) => ({
-      bag: state.bag.filter((item) => item.key !== key),
-    })),
+  toggleBag: () => set((state) => ({ isBagOpen: !state.isBagOpen })),
 
-  setBagOpen: (isBagOpen) => set({ isBagOpen }),
-  setIsAnimatingAdd: (isAnimatingAdd) => set({ isAnimatingAdd }),
+  setAnimatingAdd: (isAnimatingAdd) => set({ isAnimatingAdd }),
 }));
