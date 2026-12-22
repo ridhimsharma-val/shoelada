@@ -1,6 +1,8 @@
 import gsap from 'gsap';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BagDrawer } from './components/ui/BagDrawer';
+import { CollectionOverlay } from './components/ui/CollectionOverlay';
+import { CompareModal } from './components/ui/CompareModal';
 import { Navbar } from './components/ui/Navbar';
 import { Preloader } from './components/ui/Preloader';
 import { CarouselView } from './components/views/CarouselView';
@@ -10,10 +12,14 @@ import { useStore, type ViewMode } from './store/useStore';
 export function App() {
   const viewMode = useStore((s) => s.viewMode);
   const isBagOpen = useStore((s) => s.isBagOpen);
+  const isCollectionOpen = useStore((s) => s.isCollectionOpen);
+  const isCompareOpen = useStore((s) => s.isCompareOpen);
   const nextSneaker = useStore((s) => s.nextSneaker);
   const prevSneaker = useStore((s) => s.prevSneaker);
   const closeDetail = useStore((s) => s.closeDetail);
   const toggleBag = useStore((s) => s.toggleBag);
+  const toggleCollection = useStore((s) => s.toggleCollection);
+  const closeCompare = useStore((s) => s.closeCompare);
 
   const [displayedView, setDisplayedView] = useState<ViewMode>(viewMode);
   const viewStageRef = useRef<HTMLDivElement>(null);
@@ -22,7 +28,11 @@ export function App() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (isBagOpen) {
+        if (isCompareOpen) {
+          closeCompare();
+        } else if (isCollectionOpen) {
+          toggleCollection();
+        } else if (isBagOpen) {
           toggleBag();
         } else if (viewMode === 'detail') {
           closeDetail();
@@ -30,7 +40,7 @@ export function App() {
         return;
       }
 
-      if (isBagOpen) return;
+      if (isBagOpen || isCollectionOpen || isCompareOpen) return;
 
       if (viewMode === 'carousel') {
         if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
@@ -43,7 +53,18 @@ export function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [viewMode, isBagOpen, nextSneaker, prevSneaker, closeDetail, toggleBag]);
+  }, [
+    viewMode,
+    isBagOpen,
+    isCollectionOpen,
+    isCompareOpen,
+    nextSneaker,
+    prevSneaker,
+    closeDetail,
+    toggleBag,
+    toggleCollection,
+    closeCompare,
+  ]);
 
   useEffect(() => {
     const el = viewStageRef.current;
@@ -116,6 +137,8 @@ export function App() {
       </main>
 
       <BagDrawer />
+      <CollectionOverlay />
+      <CompareModal />
     </div>
   );
 }

@@ -1,5 +1,11 @@
 import gsap from 'gsap';
-import { ArrowLeft, Check, ChevronDown, Plus } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowLeftRight,
+  Check,
+  ChevronDown,
+  Plus,
+} from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   formatINR,
@@ -27,6 +33,7 @@ export function DetailView() {
   const setSelectedSize = useStore((s) => s.setSelectedSize);
   const addToBag = useStore((s) => s.addToBag);
   const setAnimatingAdd = useStore((s) => s.setAnimatingAdd);
+  const openCompare = useStore((s) => s.openCompare);
 
   const [addedFeedback, setAddedFeedback] = useState(false);
   const [showHotspots, setShowHotspots] = useState(true);
@@ -165,17 +172,33 @@ export function DetailView() {
     >
       {/* Left Stage (lg:col-span-7) */}
       <div className="lg:col-span-7 relative flex flex-col justify-between px-5 sm:px-8 lg:px-14 pt-20 sm:pt-24 pb-5 sm:pb-8 min-h-[380px] sm:min-h-[460px] lg:min-h-0 lg:h-full lg:overflow-hidden">
-        {/* Top Bar: Back to Collection + Hotspots Toggle + SKU */}
+        {/* Top Bar: Back to Collection + Compare + Hotspots Toggle + SKU */}
         <div className="relative z-30 flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={closeDetail}
-            data-testid="back-to-collection-btn"
-            className="inline-flex items-center gap-2 rounded-full bg-white/85 backdrop-blur-xs border border-black/[0.08] hover:border-black/30 px-4 py-2 text-[12.5px] font-medium text-[#111111] transition-all cursor-pointer active:scale-95"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.8} />
-            <span>Back to Collection</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={closeDetail}
+              data-testid="back-to-collection-btn"
+              className="inline-flex items-center gap-2 rounded-full bg-white/85 backdrop-blur-xs border border-black/[0.08] hover:border-black/30 px-3.5 sm:px-4 py-2 text-[12px] sm:text-[12.5px] font-medium text-[#111111] transition-all cursor-pointer active:scale-95"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.8} />
+              <span>Back to Collection</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                openCompare(activeIndex);
+              }}
+              aria-label={`Compare ${sneaker.name}`}
+              data-testid="open-compare-btn"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/85 backdrop-blur-xs border border-black/[0.08] hover:border-black/30 px-2.5 sm:px-3.5 py-2 text-[12px] sm:text-[12.5px] font-medium text-[#111111] transition-all cursor-pointer active:scale-95"
+            >
+              <ArrowLeftRight className="w-3.5 h-3.5" strokeWidth={1.8} />
+              <span className="hidden sm:inline">Compare</span>
+            </button>
+          </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
             <span

@@ -35,6 +35,9 @@ interface ShoeladaStore {
   bag: BagItem[];
   isBagOpen: boolean;
   isAnimatingAdd: boolean;
+  isCollectionOpen: boolean;
+  isCompareOpen: boolean;
+  compareIds: [number, number];
 
   setActiveIndex: (index: number) => void;
   setActiveColorwayIndex: (index: number) => void;
@@ -50,6 +53,14 @@ interface ShoeladaStore {
   clearBag: () => void;
   toggleBag: () => void;
   setAnimatingAdd: (animating: boolean) => void;
+  toggleCollection: () => void;
+  openCompare: (baseIndex: number) => void;
+  closeCompare: () => void;
+  setCompareSlot: (slot: 0 | 1, index: number) => void;
+}
+
+function normalizeSneakerIndex(index: number): number {
+  return ((index % SNEAKERS.length) + SNEAKERS.length) % SNEAKERS.length;
 }
 
 export const useStore = create<ShoeladaStore>((set) => ({
@@ -61,10 +72,13 @@ export const useStore = create<ShoeladaStore>((set) => ({
   bag: [],
   isBagOpen: false,
   isAnimatingAdd: false,
+  isCollectionOpen: false,
+  isCompareOpen: false,
+  compareIds: [0, 1],
 
   setActiveIndex: (index) =>
     set({
-      activeIndex: ((index % SNEAKERS.length) + SNEAKERS.length) % SNEAKERS.length,
+      activeIndex: normalizeSneakerIndex(index),
       activeColorwayIndex: 0,
     }),
 
@@ -93,10 +107,12 @@ export const useStore = create<ShoeladaStore>((set) => ({
     set((state) => ({
       activeIndex:
         typeof index === 'number'
-          ? ((index % SNEAKERS.length) + SNEAKERS.length) % SNEAKERS.length
+          ? normalizeSneakerIndex(index)
           : state.activeIndex,
       activeColorwayIndex: 0,
       viewMode: 'detail',
+      isCollectionOpen: false,
+      isCompareOpen: false,
     })),
 
   closeDetail: () =>
@@ -158,7 +174,44 @@ export const useStore = create<ShoeladaStore>((set) => ({
 
   clearBag: () => set({ bag: [] }),
 
-  toggleBag: () => set((state) => ({ isBagOpen: !state.isBagOpen })),
+  toggleBag: () =>
+    set((state) => {
+      const opening = !state.isBagOpen;
+      return {
+        isBagOpen: opening,
+        ...(opening ? { isCollectionOpen: false, isCompareOpen: false } : {}),
+      };
+    }),
 
   setAnimatingAdd: (isAnimatingAdd) => set({ isAnimatingAdd }),
+
+  toggleCollection: () =>
+    set((state) => {
+      const opening = !state.isCollectionOpen;
+      return {
+        isCollectionOpen: opening,
+        ...(opening ? { isBagOpen: false, isCompareOpen: false } : {}),
+      };
+    }),
+
+  openCompare: (baseIndex) => {
+    const primary = normalizeSneakerIndex(baseIndex);
+    const secondary = (primary + 1) % SNEAKERS.length;
+    set({
+      isCompareOpen: true,
+      isCollectionOpen: false,
+      isBagOpen: false,
+      compareIds: [primary, secondary],
+    });
+  },
+
+  closeCompare: () => set({ isCompareOpen: false }),
+
+  setCompareSlot: (slot, index) =>
+    set((state) => {
+      const normalized = normalizeSneakerIndex(index);
+      const nextIds: [number, number] = [...state.compareIds];
+      nextIds[slot] = normalized;
+      return { compareIds: nextIds };
+    }),
 }));

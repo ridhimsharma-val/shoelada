@@ -1,5 +1,6 @@
 export type UkSize = 'UK 6' | 'UK 7' | 'UK 8' | 'UK 9' | 'UK 10' | 'UK 11';
 export type SizeUnit = 'UK' | 'US' | 'EU';
+export type SneakerCategory = 'RUNNERS' | 'LOW-TOPS' | 'CLASSICS';
 
 export const UK_SIZES: UkSize[] = [
   'UK 6',
@@ -57,6 +58,7 @@ export interface SneakerSpecs {
 export interface Sneaker {
   id: '01' | '02' | '03' | '04' | '05' | '06';
   name: string;
+  category: SneakerCategory;
   sku: string;
   colorway: string;
   description: string;
@@ -96,6 +98,7 @@ export const SNEAKERS: Sneaker[] = [
   {
     id: '01',
     name: 'Volt Low',
+    category: 'LOW-TOPS',
     sku: 'SLD-01-VLT',
     colorway: 'Cyber Yellow / Chalk / Obsidian',
     description:
@@ -181,6 +184,7 @@ export const SNEAKERS: Sneaker[] = [
   {
     id: '02',
     name: 'Sand Wave',
+    category: 'RUNNERS',
     sku: 'SLD-02-SND',
     colorway: 'Neutral Suede / Oatmeal Mesh',
     description:
@@ -258,6 +262,7 @@ export const SNEAKERS: Sneaker[] = [
   {
     id: '03',
     name: 'Rose Runner',
+    category: 'RUNNERS',
     sku: 'SLD-03-RSE',
     colorway: 'Tonal Pink / Bone / Gum',
     description:
@@ -343,6 +348,7 @@ export const SNEAKERS: Sneaker[] = [
   {
     id: '04',
     name: 'Navy Classic',
+    category: 'CLASSICS',
     sku: 'SLD-04-NVY',
     colorway: 'Washed Navy / Cream',
     description:
@@ -420,6 +426,7 @@ export const SNEAKERS: Sneaker[] = [
   {
     id: '05',
     name: 'Lilac Glide',
+    category: 'LOW-TOPS',
     sku: 'SLD-05-LLC',
     colorway: 'Pastel Lilac / Cream',
     description:
@@ -497,6 +504,7 @@ export const SNEAKERS: Sneaker[] = [
   {
     id: '06',
     name: 'Cloud White',
+    category: 'CLASSICS',
     sku: 'SLD-06-CLD',
     colorway: 'Triple White',
     description:

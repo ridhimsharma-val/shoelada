@@ -1,14 +1,16 @@
 import gsap from 'gsap';
-import { ShoppingBag } from 'lucide-react';
+import { LayoutGrid, ShoppingBag } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useStore } from '../../store/useStore';
 
 export function Navbar() {
   const bag = useStore((s) => s.bag);
   const viewMode = useStore((s) => s.viewMode);
+  const isCollectionOpen = useStore((s) => s.isCollectionOpen);
   const closeDetail = useStore((s) => s.closeDetail);
   const setActiveIndex = useStore((s) => s.setActiveIndex);
   const toggleBag = useStore((s) => s.toggleBag);
+  const toggleCollection = useStore((s) => s.toggleCollection);
 
   const badgeRef = useRef<HTMLSpanElement>(null);
   const bagCount = bag.reduce((sum, item) => sum + item.quantity, 0);
@@ -86,25 +88,39 @@ export function Navbar() {
         </span>
       </button>
 
-      {/* Right: ShoppingBag icon with small black item-count badge */}
-      <button
-        type="button"
-        onClick={toggleBag}
-        aria-label={`Open shopping bag with ${bagCount} items`}
-        data-testid="navbar-bag-btn"
-        className="pointer-events-auto relative p-2.5 -mr-2 rounded-full text-[#111111] hover:bg-black/[0.05] active:scale-95 transition-all cursor-pointer"
-      >
-        <ShoppingBag className="w-[19px] h-[19px]" strokeWidth={1.75} />
-        {bagCount > 0 && (
-          <span
-            ref={badgeRef}
-            data-testid="bag-count-badge"
-            className="absolute top-1 right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#111111] text-white flex items-center justify-center font-mono text-[10px] font-semibold leading-none tabular-nums shadow-xs"
-          >
-            {bagCount}
-          </span>
-        )}
-      </button>
+      {/* Right: Collection overlay trigger + ShoppingBag icon with item-count badge */}
+      <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
+        <button
+          type="button"
+          onClick={toggleCollection}
+          aria-label="Open collection overlay"
+          aria-expanded={isCollectionOpen}
+          data-testid="navbar-collection-btn"
+          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#111111] hover:bg-black/[0.06] active:scale-95 transition-all cursor-pointer"
+        >
+          <LayoutGrid className="w-3.5 h-3.5" strokeWidth={1.75} />
+          <span className="hidden sm:inline">Collection</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={toggleBag}
+          aria-label={`Open shopping bag with ${bagCount} items`}
+          data-testid="navbar-bag-btn"
+          className="relative p-2.5 -mr-2 rounded-full text-[#111111] hover:bg-black/[0.05] active:scale-95 transition-all cursor-pointer"
+        >
+          <ShoppingBag className="w-[19px] h-[19px]" strokeWidth={1.75} />
+          {bagCount > 0 && (
+            <span
+              ref={badgeRef}
+              data-testid="bag-count-badge"
+              className="absolute top-1 right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#111111] text-white flex items-center justify-center font-mono text-[10px] font-semibold leading-none tabular-nums shadow-xs"
+            >
+              {bagCount}
+            </span>
+          )}
+        </button>
+      </div>
     </header>
   );
 }
