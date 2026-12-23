@@ -38,10 +38,8 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-40 px-5 sm:px-8 py-5 sm:py-6 flex justify-between items-center pointer-events-none ${
-        viewMode === 'detail'
-          ? 'bg-white/90 backdrop-blur-md border-b border-black/[0.05]'
-          : 'bg-transparent'
+      className={`fixed top-0 inset-x-0 z-40 px-5 sm:px-8 py-5 sm:py-6 flex justify-between items-center pointer-events-none bg-[color-mix(in_srgb,var(--bg-canvas)_80%,transparent)] backdrop-blur-md theme-transition ${
+        viewMode === 'detail' ? 'border-b border-black/[0.05]' : ''
       }`}
     >
       {/* Left: Crisp geometric emblem + uppercase SHOELADA wordmark */}
@@ -114,7 +112,7 @@ export function Navbar() {
             <span
               ref={badgeRef}
               data-testid="bag-count-badge"
-              className="absolute top-1 right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#111111] text-white flex items-center justify-center font-mono text-[10px] font-semibold leading-none tabular-nums shadow-xs"
+              className="absolute top-1 right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] theme-transition flex items-center justify-center font-mono text-[10px] font-semibold leading-none tabular-nums shadow-xs"
             >
               {bagCount}
             </span>

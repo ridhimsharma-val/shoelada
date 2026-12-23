@@ -1,11 +1,50 @@
 @import "tailwindcss";
 
+@property --bg-canvas {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f2f2f2;
+}
+
+@property --bg-surface {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f5f5f5;
+}
+
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #141414;
+}
+
+@property --accent-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+
+@property --stage-glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(20, 20, 20, 0.08);
+}
+
+:root {
+  --bg-canvas: #f2f2f2;
+  --bg-surface: #f5f5f5;
+  --accent: #141414;
+  --accent-soft: rgba(20, 20, 20, 0.1);
+  --accent-ink: #ffffff;
+  --stage-glow: rgba(20, 20, 20, 0.08);
+}
+
 @theme {
   --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-display: "Outfit", "Syne", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
   --color-studio: #f2f2f2;
-  --color-ink: #111111;
+  --color-ink: #141414;
   --color-preloader: #121212;
 }
 
@@ -15,17 +54,36 @@
   #root {
     height: 100%;
     overflow: hidden;
-    background-color: #f2f2f2;
-    color: #111111;
+    background-color: var(--bg-canvas);
+    color: #141414;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: #141414;
+    transition: background-color 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
 
 .studio-backdrop {
-  background:
-    radial-gradient(62% 54% at 54% 48%, #ffffff 0%, #f4f4f4 48%, #f2f2f2 100%);
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(
+    62% 54% at 54% 48%,
+    rgba(255, 255, 255, 0.6) 0%,
+    transparent 70%
+  );
+  transition: background-color 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-transition {
+  transition:
+    background-color 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 450ms ease,
+    color 450ms ease,
+    box-shadow 450ms ease;
 }
 
 .no-select-drag {

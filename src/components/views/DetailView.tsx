@@ -37,6 +37,41 @@ const CATEGORY_SUBTITLES: Record<SneakerCategory, string> = {
 
 const INDIAN_PINCODE_RE = /^[1-9]\d{5}$/;
 
+const opaqueBgCache = new Map<string, boolean>();
+
+function detectOpaqueNeutralBackground(
+  imgEl: HTMLImageElement,
+  src: string
+): boolean {
+  if (!src || src.startsWith('data:')) return false;
+  const cached = opaqueBgCache.get(src);
+  if (cached !== undefined) return cached;
+
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 4;
+    canvas.height = 4;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return false;
+    ctx.drawImage(imgEl, 0, 0, 4, 4);
+    const data = ctx.getImageData(0, 0, 4, 4).data;
+    const corners = [0, 3 * 4, (3 * 4) * 4, (4 * 4 - 1) * 4];
+    const isOpaqueLight = corners.every((offset) => {
+      const r = data[offset];
+      const g = data[offset + 1];
+      const b = data[offset + 2];
+      const a = data[offset + 3];
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      return a >= 220 && min >= 205 && max - min <= 28;
+    });
+    opaqueBgCache.set(src, isOpaqueLight);
+    return isOpaqueLight;
+  } catch {
+    return false;
+  }
+}
+
 const angleAssetCache = new Map<string, Promise<boolean>>();
 
 function checkAngleImageExists(url: string): Promise<boolean> {
@@ -111,6 +146,19 @@ export function DetailView() {
   const [activeViewIndex, setActiveViewIndex] = useState(0);
   const [verifiedAngles, setVerifiedAngles] = useState<Record<string, boolean>>(
     {}
+  );
+  const [opaqueBgMap, setOpaqueBgMap] = useState<Record<string, boolean>>({});
+  const handleProbeOpaqueBg = useCallback(
+    (imgEl: HTMLImageElement, src: string) => {
+      if (!src || src.startsWith('data:') || opaqueBgMap[src] !== undefined) {
+        return;
+      }
+      const isOpaque = detectOpaqueNeutralBackground(imgEl, src);
+      setOpaqueBgMap((prev) =>
+        prev[src] === isOpaque ? prev : { ...prev, [src]: isOpaque }
+      );
+    },
+    [opaqueBgMap]
   );
   const [showHotspots, setShowHotspots] = useState(true);
   const [hoveredSpotId, setHoveredSpotId] = useState<string | null>(null);
@@ -584,7 +632,7 @@ export function DetailView() {
       onClick={() => {
         if (activeHotspotId) setActiveHotspotId(null);
       }}
-      className="h-full w-full overflow-y-auto bg-white"
+      className="h-full w-full overflow-y-auto bg-[var(--bg-canvas)] theme-transition"
     >
       <div className="max-w-[1280px] mx-auto px-6 pt-24 pb-4 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         {/* Left Sticky Gallery Column (lg:col-span-7 lg:sticky lg:top-24 lg:z-30 so hover flyout floats cleanly above right column) */}
@@ -599,7 +647,7 @@ export function DetailView() {
                 type="button"
                 onClick={handleBackToCollection}
                 data-testid="back-to-collection-btn"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#f5f5f5] hover:bg-[#ebebeb] border border-black/[0.06] px-3 py-1.5 text-[12px] font-medium text-[#111111] transition-all cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-surface)] hover:bg-[var(--accent-soft)] border border-black/[0.06] px-3 py-1.5 text-[12px] font-medium text-[#141414] theme-transition cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
               >
                 <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
                 <span className="sm:hidden">Back</span>
@@ -614,7 +662,7 @@ export function DetailView() {
                 }}
                 aria-label={`Compare ${sneaker.name}`}
                 data-testid="open-compare-btn"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#f5f5f5] hover:bg-[#ebebeb] border border-black/[0.06] p-1.5 sm:px-3 sm:py-1.5 text-[12px] font-medium text-[#111111] transition-all cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-surface)] hover:bg-[var(--accent-soft)] border border-black/[0.06] p-1.5 sm:px-3 sm:py-1.5 text-[12px] font-medium text-[#141414] theme-transition cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
               >
                 <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
                 <span className="hidden sm:inline">Compare</span>
@@ -629,10 +677,10 @@ export function DetailView() {
                     : `Copy share link for ${sneaker.name}`
                 }
                 data-testid="copy-link-btn"
-                className={`inline-flex items-center gap-1.5 rounded-full border transition-all cursor-pointer active:scale-95 whitespace-nowrap shrink-0 ${
+                className={`inline-flex items-center gap-1.5 rounded-full border theme-transition cursor-pointer active:scale-95 whitespace-nowrap shrink-0 ${
                   linkCopied
-                    ? 'bg-[#111111] text-white border-[#111111] px-2.5 py-1.5 text-[10.5px] font-mono shadow-xs'
-                    : 'bg-[#f5f5f5] hover:bg-[#ebebeb] text-[#111111] border-black/[0.06] p-1.5 sm:px-2.5 sm:py-1.5'
+                    ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-[var(--accent)] px-2.5 py-1.5 text-[10.5px] font-mono shadow-xs'
+                    : 'bg-[var(--bg-surface)] hover:bg-[var(--accent-soft)] text-[#141414] border-black/[0.06] p-1.5 sm:px-2.5 sm:py-1.5'
                 }`}
               >
                 {linkCopied ? (
@@ -664,18 +712,18 @@ export function DetailView() {
                   ? 'Toggle tech hotspots'
                   : 'Return to Side Profile for hotspots'
               }
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.12em] transition-all cursor-pointer active:scale-95 whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.12em] theme-transition cursor-pointer active:scale-95 whitespace-nowrap shrink-0 ${
                 !isSideView
-                  ? 'bg-[#f5f5f5]/70 text-[#888888] border-black/[0.05] hover:text-[#111111]'
+                  ? 'bg-[color-mix(in_srgb,var(--bg-surface)_75%,transparent)] text-[#888888] border-black/[0.05] hover:text-[#141414]'
                   : showHotspots
-                    ? 'bg-white text-[#111111] border-black/20 shadow-xs'
-                    : 'bg-[#f5f5f5] text-[#737373] border-black/[0.06] hover:text-[#111111]'
+                    ? 'bg-white text-[#141414] border-[var(--accent)] shadow-xs'
+                    : 'bg-[var(--bg-surface)] text-[#737373] border-black/[0.06] hover:text-[#141414]'
               }`}
             >
               <span
                 aria-hidden="true"
-                className={`w-1.5 h-1.5 rounded-full transition-colors ${
-                  isSideView && showHotspots ? 'bg-[#111111]' : 'bg-[#a3a3a3]'
+                className={`w-1.5 h-1.5 rounded-full theme-transition ${
+                  isSideView && showHotspots ? 'bg-[var(--accent)]' : 'bg-[#a3a3a3]'
                 }`}
               />
               <span>Hotspots</span>
@@ -711,11 +759,11 @@ export function DetailView() {
                     aria-current={isActiveAngle ? 'true' : undefined}
                     onMouseEnter={() => handleSelectView(idx)}
                     onClick={() => handleSelectView(idx)}
-                    className={`group relative w-full aspect-square rounded-lg bg-[#f5f5f5] flex flex-col items-center justify-between overflow-hidden transition-all cursor-pointer shrink-0 ${
+                    className={`group relative w-full aspect-square rounded-lg bg-[var(--bg-surface)] flex flex-col items-center justify-between overflow-hidden theme-transition cursor-pointer shrink-0 ${
                       isFullBleedThumb ? 'p-0' : 'p-1.5'
                     } ${
                       isActiveAngle
-                        ? 'border-[1.5px] border-[#111111] shadow-xs opacity-100'
+                        ? 'border-[1.5px] border-[var(--accent)] ring-1 ring-[var(--accent-soft)] shadow-xs opacity-100'
                         : 'border border-transparent hover:border-black/25 opacity-80 hover:opacity-100'
                     }`}
                   >
@@ -730,18 +778,23 @@ export function DetailView() {
                             ? undefined
                             : FALLBACK_THUMB_TRANSFORMS[view.id],
                         }}
+                        onLoad={(e) => handleProbeOpaqueBg(e.currentTarget, thumbSrc)}
                         onError={(e) => {
                           e.currentTarget.src = sneaker.fallbackSvg;
                         }}
                         className={`w-full h-full pointer-events-none transition-transform duration-300 group-hover:scale-105 ${
                           isFullBleedThumb ? 'object-cover' : 'object-contain'
+                        } ${
+                          !isFullBleedThumb && opaqueBgMap[thumbSrc]
+                            ? 'mix-blend-multiply'
+                            : ''
                         }`}
                       />
                     </div>
                     <span
                       className={`max-w-full truncate font-mono text-[7px] leading-none tracking-[0.04em] uppercase text-[#555555] shrink-0 ${
                         isFullBleedThumb
-                          ? 'absolute bottom-1 left-1/2 -translate-x-1/2 bg-white/85 backdrop-blur-xs px-1.5 py-0.5 rounded-full text-[#111111]'
+                          ? 'absolute bottom-1 left-1/2 -translate-x-1/2 bg-white/85 backdrop-blur-xs px-1.5 py-0.5 rounded-full text-[#141414]'
                           : ''
                       }`}
                     >
@@ -763,7 +816,7 @@ export function DetailView() {
               onClick={() => {
                 if (activeHotspotId) setActiveHotspotId(null);
               }}
-              className={`relative w-full aspect-[4/3] md:aspect-square bg-[#f5f5f5] rounded-xl overflow-hidden flex items-center justify-center min-h-0 flex-1 ${
+              className={`relative w-full aspect-[4/3] md:aspect-square bg-[var(--bg-surface)] theme-transition rounded-xl overflow-hidden flex items-center justify-center min-h-0 flex-1 ${
                 !activeHotspotId && !isAnimatingAdd ? 'lg:cursor-crosshair' : ''
               }`}
             >
@@ -816,11 +869,18 @@ export function DetailView() {
                             ? undefined
                             : FALLBACK_HERO_TRANSFORMS[activeView.id],
                         }}
+                        onLoad={(e) =>
+                          handleProbeOpaqueBg(e.currentTarget, activeStageSrc)
+                        }
                         onError={(e) => {
                           e.currentTarget.src = sneaker.fallbackSvg;
                         }}
                         className={`w-full h-full block select-none rounded-xl transition-all duration-300 ease-out no-select-drag pointer-events-none ${
                           isFullBleedShot ? 'object-cover' : 'object-contain'
+                        } ${
+                          !isFullBleedShot && opaqueBgMap[activeStageSrc]
+                            ? 'mix-blend-multiply'
+                            : ''
                         }`}
                       />
                     </div>
@@ -884,12 +944,12 @@ export function DetailView() {
                                     curr === spot.id ? null : spot.id
                                   );
                                 }}
-                                className={`relative w-6 h-6 rounded-full border shadow-sm flex items-center justify-center transition-all cursor-pointer active:scale-95 ${
+                                className={`relative w-6 h-6 rounded-full border shadow-sm flex items-center justify-center theme-transition cursor-pointer active:scale-95 ${
                                   isActiveZoom
-                                    ? 'bg-[#111111] text-white border-[#111111] shadow-md'
+                                    ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-[var(--accent)] shadow-md'
                                     : isPreviewing
-                                      ? 'bg-white text-[#111111] border-black/30 ring-2 ring-[#111111]/15 hover:scale-110'
-                                      : 'bg-white/90 text-[#111111] border-black/15 hover:scale-110'
+                                      ? 'bg-white text-[var(--accent)] border-[var(--accent)] ring-2 ring-[var(--accent-soft)] hover:scale-110'
+                                      : 'bg-white/90 text-[#141414] border-black/15 hover:scale-110'
                                 }`}
                               >
                                 <Plus
@@ -1054,7 +1114,7 @@ export function DetailView() {
             <div className="flex items-center justify-between gap-2">
               <span
                 data-testid="detail-eyebrow"
-                className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#9e472a]"
+                className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--accent)] theme-transition"
               >
                 Just In · Edition {sneaker.id}
               </span>
@@ -1101,7 +1161,7 @@ export function DetailView() {
             </div>
           </div>
 
-          {/* Colorway Thumbnail Swatches (w-16 h-16 rounded-md bg-[#f5f5f5]) */}
+          {/* Colorway Thumbnail Swatches (w-16 h-16 rounded-md bg-[var(--bg-surface)]) */}
           <div>
             <div className="flex items-center justify-between mb-2.5">
               <span
@@ -1122,6 +1182,7 @@ export function DetailView() {
             >
               {sneaker.colorways.map((cw, idx) => {
                 const isCurrent = idx === activeColorwayIndex;
+                const cwSrc = cw.image ?? sneaker.image;
                 return (
                   <button
                     key={cw.id}
@@ -1131,20 +1192,23 @@ export function DetailView() {
                     aria-label={`${sneaker.name} — ${cw.name} colorway`}
                     aria-current={isCurrent ? 'true' : undefined}
                     title={cw.name}
-                    className={`group relative w-16 h-16 rounded-md bg-[#f5f5f5] p-1.5 flex items-center justify-center overflow-hidden transition-all cursor-pointer shrink-0 ${
+                    className={`group relative w-16 h-16 rounded-md bg-[var(--bg-surface)] p-1.5 flex items-center justify-center overflow-hidden theme-transition cursor-pointer shrink-0 ${
                       isCurrent
-                        ? 'border-[1.5px] border-[#111111] shadow-xs opacity-100'
+                        ? 'border-[1.5px] border-[var(--accent)] ring-2 ring-[var(--accent-soft)] shadow-xs opacity-100'
                         : 'border border-transparent hover:border-black/25 opacity-85 hover:opacity-100'
                     }`}
                   >
                     <img
-                      src={cw.image ?? sneaker.image}
+                      src={cwSrc}
                       alt={`${sneaker.name} in ${cw.name}`}
                       style={{ filter: cw.filter }}
+                      onLoad={(e) => handleProbeOpaqueBg(e.currentTarget, cwSrc)}
                       onError={(e) => {
                         e.currentTarget.src = sneaker.fallbackSvg;
                       }}
-                      className="max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-105"
+                      className={`max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-105 ${
+                        opaqueBgMap[cwSrc] ? 'mix-blend-multiply' : ''
+                      }`}
                     />
                     <span
                       className="absolute bottom-1 right-1 w-2 h-2 rounded-full border border-black/20"
@@ -1178,7 +1242,7 @@ export function DetailView() {
                   role="group"
                   aria-label="Size unit selector"
                   data-testid="size-unit-toggle"
-                  className="inline-flex items-center rounded-full bg-[#f5f5f5] border border-black/[0.06] p-0.5"
+                  className="inline-flex items-center rounded-full bg-[var(--bg-surface)] theme-transition border border-black/[0.06] p-0.5"
                 >
                   {SIZE_UNITS.map((unit) => {
                     const isActiveUnit = sizeUnit === unit;
@@ -1189,10 +1253,10 @@ export function DetailView() {
                         onClick={() => setSizeUnit(unit)}
                         aria-pressed={isActiveUnit}
                         data-testid={`unit-btn-${unit.toLowerCase()}`}
-                        className={`px-2 py-0.5 rounded-full font-mono text-[10px] tracking-[0.08em] transition-all cursor-pointer ${
+                        className={`px-2 py-0.5 rounded-full font-mono text-[10px] tracking-[0.08em] theme-transition cursor-pointer ${
                           isActiveUnit
-                            ? 'bg-[#111111] text-white font-medium shadow-xs'
-                            : 'text-[#737373] hover:text-[#111111]'
+                            ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-medium shadow-xs'
+                            : 'text-[#737373] hover:text-[#141414]'
                         }`}
                       >
                         {unit}
@@ -1205,7 +1269,7 @@ export function DetailView() {
                   type="button"
                   onClick={() => setIsSizeGuideOpen(true)}
                   data-testid="size-guide-btn"
-                  className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#525252] hover:text-[#111111] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[var(--accent)] hover:opacity-80 theme-transition cursor-pointer"
                 >
                   <Ruler className="w-3.5 h-3.5" strokeWidth={1.7} />
                   <span className="underline underline-offset-4">Size Guide</span>
@@ -1230,10 +1294,10 @@ export function DetailView() {
                     aria-checked={isSelected}
                     data-testid={`size-option-${slug}`}
                     onClick={() => setSelectedSize(sizeLabel)}
-                    className={`py-3 rounded-lg font-mono text-[13px] font-medium border transition-all cursor-pointer active:scale-[0.98] ${
+                    className={`py-3 rounded-lg font-mono text-[13px] font-medium border theme-transition cursor-pointer active:scale-[0.98] ${
                       isSelected
-                        ? 'bg-[#111111] text-white border-[#111111] shadow-xs'
-                        : 'bg-white text-[#111111] border-black/15 hover:border-[#111111]'
+                        ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-[var(--accent)] shadow-xs'
+                        : 'bg-white/80 text-[#141414] border-black/15 hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]'
                     }`}
                   >
                     {sizeLabel}
@@ -1250,7 +1314,7 @@ export function DetailView() {
               disabled={isAnimatingAdd}
               onClick={handleAddToBag}
               data-testid="detail-add-to-bag-btn"
-              className="w-full rounded-full py-4 px-6 text-[14px] font-medium tracking-[-0.01em] bg-[#111111] hover:bg-[#242424] text-white shadow-[0_12px_28px_rgba(17,17,17,0.18)] inline-flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98] disabled:cursor-wait"
+              className="w-full rounded-full py-4 px-6 text-[14px] font-medium tracking-[-0.01em] bg-[#141414] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)] text-white shadow-[0_12px_28px_rgba(17,17,17,0.18)] inline-flex items-center justify-center gap-2 theme-transition cursor-pointer active:scale-[0.98] disabled:cursor-wait"
             >
               {addedFeedback ? (
                 <>
@@ -1267,7 +1331,7 @@ export function DetailView() {
               onClick={() => toggleWishlist(activeSku)}
               aria-pressed={isWishlisted}
               data-testid="detail-favourite-btn"
-              className="w-full rounded-full py-3.5 px-6 text-[14px] font-medium tracking-[-0.01em] bg-white border border-black/20 hover:border-[#111111] text-[#111111] inline-flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98]"
+              className="w-full rounded-full py-3.5 px-6 text-[14px] font-medium tracking-[-0.01em] bg-white/85 border border-black/20 hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] text-[#141414] inline-flex items-center justify-center gap-2 theme-transition cursor-pointer active:scale-[0.98]"
             >
               <span>{isWishlisted ? 'Favourited' : 'Favourite'}</span>
               <Heart
@@ -1299,7 +1363,7 @@ export function DetailView() {
           {/* Pincode Delivery Checker */}
           <div
             data-testid="pincode-checker-box"
-            className="rounded-xl border border-black/[0.1] bg-[#fafafa] p-4 space-y-3"
+            className="rounded-xl border border-black/[0.1] bg-[var(--bg-surface)] theme-transition p-4 space-y-3"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -1330,12 +1394,12 @@ export function DetailView() {
                 placeholder="Enter Pincode"
                 aria-label="Enter 6-digit Indian pincode"
                 data-testid="pincode-input"
-                className="flex-1 min-w-0 rounded-lg bg-white border border-black/15 focus:border-[#111111] focus:outline-none px-3 py-2 font-mono text-[12.5px] text-[#111111] placeholder:text-[#999999] transition-colors"
+                className="flex-1 min-w-0 rounded-lg bg-white/90 border border-black/15 focus:border-[var(--accent)] focus:outline-none px-3 py-2 font-mono text-[12.5px] text-[#141414] placeholder:text-[#999999] theme-transition"
               />
               <button
                 type="submit"
                 data-testid="pincode-check-btn"
-                className="shrink-0 rounded-lg bg-[#111111] hover:bg-[#2a2a2a] text-white px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors cursor-pointer"
+                className="shrink-0 rounded-lg bg-[#141414] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)] text-white px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] theme-transition cursor-pointer"
               >
                 Check
               </button>
@@ -1400,7 +1464,7 @@ export function DetailView() {
                 }`}
               >
                 <div className="overflow-hidden">
-                  <div className="grid grid-cols-2 border-t border-l border-black/[0.09] bg-[#f5f5f5]">
+                  <div className="grid grid-cols-2 border-t border-l border-black/[0.09] bg-[var(--bg-surface)] theme-transition">
                     <div className="p-3 border-r border-b border-black/[0.09]">
                       <span className="block font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#737373]">
                         WEIGHT
@@ -1464,7 +1528,7 @@ export function DetailView() {
                 }`}
               >
                 <div className="overflow-hidden">
-                  <div className="rounded-lg bg-[#f5f5f5] p-3.5 space-y-2 text-[12px] leading-relaxed text-[#444444]">
+                  <div className="rounded-lg bg-[var(--bg-surface)] theme-transition p-3.5 space-y-2 text-[12px] leading-relaxed text-[#444444]">
                     <p>
                       Enjoy complimentary 14-day return and size exchange on all
                       unworn studio pairs returned in their original Shoelada box
@@ -1485,13 +1549,13 @@ export function DetailView() {
           <div
             aria-hidden="true"
             data-testid="hover-zoom-overlay"
-            className={`hidden lg:block absolute -inset-2 z-50 bg-[#f2f2f2] pointer-events-none transition-[opacity,visibility] duration-150 ease-out ${
+            className={`hidden lg:block absolute -inset-2 z-50 bg-[var(--bg-canvas)] pointer-events-none transition-[opacity,visibility] duration-150 ease-out ${
               showZoomOverlay ? 'opacity-100 visible' : 'opacity-0 invisible'
             }`}
           >
             <div
               data-testid="hover-zoom-flyout"
-              className="sticky top-24 w-full h-[calc(100vh-7.5rem)] bg-[#f5f5f5] rounded-xl border border-black/10 shadow-xl overflow-hidden"
+              className="sticky top-24 w-full h-[calc(100vh-7.5rem)] bg-[var(--bg-surface)] theme-transition rounded-xl border border-black/10 shadow-xl overflow-hidden"
             >
               <div
                 data-testid="hover-zoom-flyout-content"
@@ -1523,6 +1587,10 @@ export function DetailView() {
                     }}
                     className={`w-full h-full pointer-events-none ${
                       isFullBleedShot ? 'object-cover' : 'object-contain'
+                    } ${
+                      !isFullBleedShot && opaqueBgMap[activeStageSrc]
+                        ? 'mix-blend-multiply'
+                        : ''
                     }`}
                   />
                 </div>
@@ -1577,7 +1645,7 @@ export function DetailView() {
                 data-testid={`related-card-${item.id}`}
                 className="group min-w-[240px] sm:min-w-[260px] md:min-w-0 snap-start flex flex-col"
               >
-                <div className="relative aspect-[4/3] w-full rounded-xl bg-[#f5f5f5] overflow-hidden transition-colors duration-200 group-hover:bg-[#efefef]">
+                <div className="relative aspect-[4/3] w-full rounded-xl bg-[var(--bg-surface)] overflow-hidden theme-transition group-hover:bg-[var(--accent-soft)]">
                   <button
                     type="button"
                     onClick={(e) => {
@@ -1592,10 +1660,13 @@ export function DetailView() {
                       src={item.image}
                       alt={item.name}
                       draggable={false}
+                      onLoad={(e) => handleProbeOpaqueBg(e.currentTarget, item.image)}
                       onError={(e) => {
                         e.currentTarget.src = item.fallbackSvg;
                       }}
-                      className="max-h-full max-w-full object-contain transition-transform duration-300 ease-out group-hover:scale-105"
+                      className={`max-h-full max-w-full object-contain transition-transform duration-300 ease-out group-hover:scale-105 ${
+                        opaqueBgMap[item.image] ? 'mix-blend-multiply' : ''
+                      }`}
                     />
                   </button>
 

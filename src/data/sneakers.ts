@@ -29,6 +29,15 @@ export function formatSizeInUnit(index: number, unit: SizeUnit): string {
   return SIZE_TABLE[unit][index] ?? SIZE_TABLE[unit][2];
 }
 
+export interface ColorTheme {
+  canvas: string;
+  surface: string;
+  accent: string;
+  accentSoft: string;
+  accentInk: string;
+  glow: string;
+}
+
 export interface SneakerColorway {
   id: string;
   name: string;
@@ -36,6 +45,7 @@ export interface SneakerColorway {
   skuSuffix: string;
   hex: string;
   filter: string;
+  theme: ColorTheme;
   image?: string;
 }
 
@@ -209,6 +219,14 @@ export const SNEAKERS: Sneaker[] = [
         skuSuffix: 'VLT',
         hex: '#B7FF2A',
         filter: 'none',
+        theme: {
+          canvas: '#F5F7EE',
+          surface: '#EAEEE0',
+          accent: '#527210',
+          accentSoft: 'rgba(82, 114, 16, 0.12)',
+          accentInk: '#FFFFFF',
+          glow: 'rgba(168, 224, 48, 0.24)',
+        },
       },
       {
         id: '02',
@@ -217,6 +235,14 @@ export const SNEAKERS: Sneaker[] = [
         skuSuffix: 'SLR',
         hex: '#F59E0B',
         filter: 'hue-rotate(-44deg) saturate(1.2) brightness(0.96)',
+        theme: {
+          canvas: '#FAF5EC',
+          surface: '#F2E8D8',
+          accent: '#A15C07',
+          accentSoft: 'rgba(161, 92, 7, 0.12)',
+          accentInk: '#FFFFFF',
+          glow: 'rgba(245, 158, 11, 0.22)',
+        },
       },
       {
         id: '03',
@@ -225,6 +251,14 @@ export const SNEAKERS: Sneaker[] = [
         skuSuffix: 'CBL',
         hex: '#2563EB',
         filter: 'hue-rotate(142deg) saturate(1.08) brightness(0.96)',
+        theme: {
+          canvas: '#F0F4FA',
+          surface: '#E2E9F5',
+          accent: '#1E4EC2',
+          accentSoft: 'rgba(30, 78, 194, 0.12)',
+          accentInk: '#FFFFFF',
+          glow: 'rgba(37, 99, 235, 0.20)',
+        },
       },
       {
         id: '04',
@@ -233,6 +267,14 @@ export const SNEAKERS: Sneaker[] = [
         skuSuffix: 'CRM',
         hex: '#DC2626',
         filter: 'hue-rotate(-76deg) saturate(1.28) brightness(0.95)',
+        theme: {
+          canvas: '#FAF1F1',
+          surface: '#F3E3E3',
+          accent: '#B42323',
+          accentSoft: 'rgba(180, 35, 35, 0.12)',
+          accentInk: '#FFFFFF',
+          glow: 'rgba(220, 38, 38, 0.20)',
+        },
       },
       {
         id: '05',
@@ -241,6 +283,14 @@ export const SNEAKERS: Sneaker[] = [
         skuSuffix: 'SLT',
         hex: '#6B7280',
         filter: 'saturate(0.12) contrast(1.06) brightness(0.94)',
+        theme: {
+          canvas: '#F2F3F5',
+          surface: '#E5E7EB',
+          accent: '#4B5563',
+          accentSoft: 'rgba(75, 85, 99, 0.12)',
+          accentInk: '#FFFFFF',
+          glow: 'rgba(107, 114, 128, 0.18)',
+        },
       },
     ],
     hotspots: [
@@ -296,6 +346,14 @@ export const SNEAKERS: Sneaker[] = [
         skuSuffix: 'SND',
         hex: '#D8C8B4',
         filter: 'none',
+        theme: {
+          canvas: '#F6F2EC',
+          surface: '#ECE5DA',
+          accent: '#7A6248',
+          accentSoft: 'rgba(122, 98, 72, 0.12)',
+          accentInk: '#FFFFFF',
+          glow: 'rgba(181, 152, 118, 0.22)',
+        },
       },
       {
         id: '02',
@@ -304,6 +362,14 @@ export const SNEAKERS: Sneaker[] = [
         skuSuffix: 'OBS',
         hex: '#27272A',
         filter: 'brightness(0.42) contrast(1.15) saturate(0.2)',
+        theme: {
+          canvas: '#F1F2F4',
+          surface: '#E4E6EA',
+          accent: '#1F242B',
+          accentSoft: 'rgba(31, 36, 43, 0.10)',
+          accentInk: '#FFFFFF',
+          glow: 'rgba(45, 52, 64, 0.16)',
+        },
       },
       {
         id: '03',
@@ -312,6 +378,14 @@ export const SNEAKERS: Sneaker[] = [
         skuSuffix: 'SGE',
         hex: '#8C9B82',
         filter: 'hue-rotate(65deg) saturate(0.65) brightness(0.92)',
+        theme: {
+          canvas: '#EFF3F0',
+          surface: '#E0E8E2',
+          accent: '#496A57',
+          accentSoft: 'rgba(73, 106, 87, 0.12)',
+          accentInk: '#FFFFFF',
+          glow: 'rgba(104, 145, 120, 0.22)',
+        },
       },
       {
         id: '04',
@@ -320,6 +394,14 @@ export const SNEAKERS: Sneaker[] = [
         skuSuffix: 'TER',
         hex: '#B86B52',
         filter: 'hue-rotate(-25deg) saturate(1.25) brightness(0.88)',
+        theme: {
+          canvas: '#F8F0EC',
+          surface: '#EEE0D8',
+          accent: '#B85233',
+          accentSoft: 'rgba(184, 82, 51, 0.12)',
+          accentInk: '#FFFFFF',
+          glow: 'rgba(200, 90, 50, 0.22)',
+        },
       },
     ],
     hotspots: [
@@ -375,6 +457,14 @@ export const SNEAKERS: Sneaker[] = [
         skuSuffix: 'RSE',
         hex: '#D9A5A7',
         filter: 'none',
+        theme: {
+          canvas: '#F8F2F2',
+          surface: '#EFE4E4',
+          accent: '#9C585B',
+          accentSoft: 'rgba(156, 88, 91, 0.12)',
+          accentInk: '#FFFFFF',
+          glow: 'rgba(217, 165, 167, 0.26)',
+        },
       },
       {
         id: '02',
@@ -383,6 +473,14 @@ export const SNEAKERS: Sneaker[] = [
         skuSuffix: 'PST',
         hex: '#9DB89F',
         filter: 'hue-rotate(110deg) saturate(0.82) brightness(0.96)',
+        theme: {
+          canvas: '#F1F5F1',
+          surface: '#E3EAE4',
+          accent: '#4B6F50',
+          accentSoft: 'rgba(75, 111, 80, 0.12)',
+          accentInk: '#FFFFFF',
+          glow: 'rgba(130, 170, 134, 0.22)',
+        },
       },
       {
         id: '03',
@@ -391,6 +489,14 @@ export const SNEAKERS: Sneaker[] = [
         skuSuffix: 'ESP',
         hex: '#5E463B',
         filter: 'brightness(0.62) contrast(1.12) sepia(0.22)',
+        theme: {
+          canvas: '#F5F1EE',
+          surface: '#EAE2DC',
+          accent: '#5E463B',
+          accentSoft: 'rgba(94, 70, 59, 0.12)',
+          accentInk: '#FFFFFF',
+          glow: 'rgba(115, 85, 72, 0.20)',
+        },
       },
       {
         id: '04',
@@ -399,6 +505,14 @@ export const SNEAKERS: Sneaker[] = [
         skuSuffix: 'GLC',
         hex: '#9FBAD1',
         filter: 'hue-rotate(185deg) saturate(0.85) brightness(0.98)',
+        theme: {
+          canvas: '#F0F4F8',
+          surface: '#E2EAF2',
+          accent: '#456B8A',
+          accentSoft: 'rgba(69, 107, 138, 0.12)',
+          accentInk: '#FFFFFF',
+          glow: 'rgba(135, 172, 204, 0.24)',
+        },
       },
       {
         id: '05',
@@ -407,6 +521,14 @@ export const SNEAKERS: Sneaker[] = [
         skuSuffix: 'NOR',
         hex: '#27272A',
         filter: 'brightness(0.45) contrast(1.14) saturate(0.18)',
+        theme: {
+          canvas: '#F2F2F3',
+          surface: '#E6E6E8',
+          accent: '#232326',
+          accentSoft: 'rgba(35, 35, 38, 0.10)',
+          accentInk: '#FFFFFF',
+          glow: 'rgba(55, 55, 62, 0.16)',
+        },
       },
     ],
     hotspots: [
@@ -462,6 +584,14 @@ export const SNEAKERS: Sneaker[] = [
         skuSuffix: 'NVY',
         hex: '#1C2A44',
         filter: 'none',
+        theme: {
+          canvas: '#F0F2F6',
+          surface: '#E2E6EE',
+          accent: '#1C2A44',
+          accentSoft: 'rgba(28, 42, 68, 0.11)',
+          accentInk: '#FFFFFF',
+          glow: 'rgba(42, 66, 110, 0.20)',
+        },
       },
       {
         id: '02',
@@ -470,6 +600,14 @@ export const SNEAKERS: Sneaker[] = [
         skuSuffix: 'FOR',
         hex: '#254238',
         filter: 'hue-rotate(-55deg) saturate(0.95) brightness(0.94)',
+        theme: {
+          canvas: '#EFF4F2',
+          surface: '#E0EAE5',
+          accent: '#254238',
+          accentSoft: 'rgba(37, 66, 56, 0.12)',
+          accentInk: '#FFFFFF',
+          glow: 'rgba(48, 92, 76, 0.20)',
+        },
       },
       {
         id: '03',
@@ -478,6 +616,14 @@ export const SNEAKERS: Sneaker[] = [
         skuSuffix: 'BRG',
         hex: '#5A2431',
         filter: 'hue-rotate(120deg) saturate(1.08) brightness(0.94)',
+        theme: {
+          canvas: '#F7F1F3',
+          surface: '#EDE2E5',
+          accent: '#6E2B3B',
+          accentSoft: 'rgba(110, 43, 59, 0.12)',
+          accentInk: '#FFFFFF',
+          glow: 'rgba(116, 46, 63, 0.20)',
+        },
       },
       {
         id: '04',
@@ -486,6 +632,14 @@ export const SNEAKERS: Sneaker[] = [
         skuSuffix: 'CHR',
         hex: '#262626',
         filter: 'saturate(0.12) brightness(0.88) contrast(1.08)',
+        theme: {
+          canvas: '#F2F2F2',
+          surface: '#E6E6E6',
+          accent: '#262626',
+          accentSoft: 'rgba(38, 38, 38, 0.10)',
+          accentInk: '#FFFFFF',
+          glow: 'rgba(56, 56, 56, 0.16)',
+        },
       },
     ],
     hotspots: [
@@ -541,6 +695,14 @@ export const SNEAKERS: Sneaker[] = [
         skuSuffix: 'LLC',
         hex: '#C8B4DC',
         filter: 'none',
+        theme: {
+          canvas: '#F5F2F8',
+          surface: '#EAE4F0',
+          accent: '#6F548C',
+          accentSoft: 'rgba(111, 84, 140, 0.12)',
+          accentInk: '#FFFFFF',
+          glow: 'rgba(182, 152, 212, 0.25)',
+        },
       },
       {
         id: '02',
@@ -549,6 +711,14 @@ export const SNEAKERS: Sneaker[] = [
         skuSuffix: 'MTC',
         hex: '#A7BD9F',
         filter: 'hue-rotate(-145deg) saturate(0.95) brightness(0.97)',
+        theme: {
+          canvas: '#F2F6F1',
+          surface: '#E5ECE3',
+          accent: '#506B47',
+          accentSoft: 'rgba(80, 107, 71, 0.12)',
+          accentInk: '#FFFFFF',
+          glow: 'rgba(146, 178, 134, 0.23)',
+        },
       },
       {
         id: '03',
@@ -557,6 +727,14 @@ export const SNEAKERS: Sneaker[] = [
         skuSuffix: 'PCH',
         hex: '#DFB09B',
         filter: 'hue-rotate(92deg) saturate(1.15) brightness(0.97)',
+        theme: {
+          canvas: '#FAF3EF',
+          surface: '#F2E6DF',
+          accent: '#A15E45',
+          accentSoft: 'rgba(161, 94, 69, 0.12)',
+          accentInk: '#FFFFFF',
+          glow: 'rgba(220, 158, 130, 0.24)',
+        },
       },
       {
         id: '04',
@@ -565,6 +743,14 @@ export const SNEAKERS: Sneaker[] = [
         skuSuffix: 'SKY',
         hex: '#9FC2E0',
         filter: 'hue-rotate(-55deg) saturate(1.08) brightness(0.98)',
+        theme: {
+          canvas: '#F0F5FA',
+          surface: '#E2EBF4',
+          accent: '#426F96',
+          accentSoft: 'rgba(66, 111, 150, 0.12)',
+          accentInk: '#FFFFFF',
+          glow: 'rgba(130, 178, 218, 0.24)',
+        },
       },
     ],
     hotspots: [
@@ -620,6 +806,14 @@ export const SNEAKERS: Sneaker[] = [
         skuSuffix: 'CLD',
         hex: '#EAEAEA',
         filter: 'none',
+        theme: {
+          canvas: '#F6F6F5',
+          surface: '#ECECEB',
+          accent: '#3F4247',
+          accentSoft: 'rgba(63, 66, 71, 0.10)',
+          accentInk: '#FFFFFF',
+          glow: 'rgba(180, 184, 190, 0.22)',
+        },
       },
       {
         id: '02',
@@ -628,6 +822,14 @@ export const SNEAKERS: Sneaker[] = [
         skuSuffix: 'PRC',
         hex: '#DDD4C3',
         filter: 'sepia(0.18) brightness(0.96) contrast(1.02)',
+        theme: {
+          canvas: '#F7F4EF',
+          surface: '#EDE7DC',
+          accent: '#6E614D',
+          accentSoft: 'rgba(110, 97, 77, 0.12)',
+          accentInk: '#FFFFFF',
+          glow: 'rgba(196, 180, 152, 0.22)',
+        },
       },
       {
         id: '03',
@@ -636,6 +838,14 @@ export const SNEAKERS: Sneaker[] = [
         skuSuffix: 'FOG',
         hex: '#BFC4CA',
         filter: 'brightness(0.84) contrast(1.06) saturate(0.35)',
+        theme: {
+          canvas: '#F2F3F5',
+          surface: '#E5E7EB',
+          accent: '#545B64',
+          accentSoft: 'rgba(84, 91, 100, 0.12)',
+          accentInk: '#FFFFFF',
+          glow: 'rgba(162, 169, 179, 0.22)',
+        },
       },
       {
         id: '04',
@@ -644,6 +854,14 @@ export const SNEAKERS: Sneaker[] = [
         skuSuffix: 'STL',
         hex: '#222224',
         filter: 'brightness(0.38) contrast(1.18) saturate(0.12)',
+        theme: {
+          canvas: '#F0F0F2',
+          surface: '#E3E4E7',
+          accent: '#18181B',
+          accentSoft: 'rgba(24, 24, 27, 0.10)',
+          accentInk: '#FFFFFF',
+          glow: 'rgba(38, 38, 44, 0.16)',
+        },
       },
     ],
     hotspots: [

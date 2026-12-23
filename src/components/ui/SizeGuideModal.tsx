@@ -234,9 +234,9 @@ export function SizeGuideModal({
                   onClick={() => setLengthUnit(unit)}
                   aria-pressed={isActive}
                   data-testid={`size-guide-unit-${unit}`}
-                  className={`rounded-full px-5 py-1.5 text-sm transition-all cursor-pointer ${
+                  className={`rounded-full px-5 py-1.5 text-sm theme-transition cursor-pointer ${
                     isActive
-                      ? 'bg-white border border-black font-medium text-[#111111]'
+                      ? 'bg-white border border-[var(--accent)] font-medium text-[var(--accent)]'
                       : 'border border-transparent text-neutral-600 hover:text-[#111111]'
                   }`}
                 >
@@ -303,10 +303,10 @@ export function SizeGuideModal({
                     className="group cursor-pointer text-[#111111] transition-colors"
                   >
                     <td
-                      className={`py-3.5 px-4 border border-neutral-200/80 font-medium whitespace-nowrap transition-colors ${
+                      className={`py-3.5 px-4 border border-neutral-200/80 font-medium whitespace-nowrap theme-transition ${
                         isSelected
-                          ? 'bg-neutral-100 group-hover:bg-neutral-100'
-                          : 'bg-white group-hover:bg-neutral-100/80'
+                          ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                          : 'bg-white group-hover:bg-[var(--accent-soft)]'
                       }`}
                     >
                       <span className="inline-flex items-center gap-2">
@@ -314,43 +314,43 @@ export function SizeGuideModal({
                         {isSelected && (
                           <span
                             aria-hidden="true"
-                            className="w-1.5 h-1.5 rounded-full bg-[#111111]"
+                            className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] theme-transition"
                           />
                         )}
                       </span>
                     </td>
                     <td
-                      className={`py-3.5 px-4 border border-neutral-200/80 whitespace-nowrap transition-colors ${
+                      className={`py-3.5 px-4 border border-neutral-200/80 whitespace-nowrap theme-transition ${
                         isSelected
-                          ? 'bg-neutral-100 group-hover:bg-neutral-100'
-                          : 'bg-neutral-50/70 group-hover:bg-neutral-100/80'
+                          ? 'bg-[var(--accent-soft)]'
+                          : 'bg-neutral-50/70 group-hover:bg-[var(--accent-soft)]'
                       }`}
                     >
                       {footLengthText}
                     </td>
                     <td
-                      className={`py-3.5 px-4 border border-neutral-200/80 whitespace-nowrap transition-colors ${
+                      className={`py-3.5 px-4 border border-neutral-200/80 whitespace-nowrap theme-transition ${
                         isSelected
-                          ? 'bg-neutral-100 group-hover:bg-neutral-100'
-                          : 'bg-white group-hover:bg-neutral-100/80'
+                          ? 'bg-[var(--accent-soft)]'
+                          : 'bg-white group-hover:bg-[var(--accent-soft)]'
                       }`}
                     >
                       {row.usSize}
                     </td>
                     <td
-                      className={`py-3.5 px-4 border border-neutral-200/80 whitespace-nowrap transition-colors ${
+                      className={`py-3.5 px-4 border border-neutral-200/80 whitespace-nowrap theme-transition ${
                         isSelected
-                          ? 'bg-neutral-100 group-hover:bg-neutral-100'
-                          : 'bg-neutral-50/70 group-hover:bg-neutral-100/80'
+                          ? 'bg-[var(--accent-soft)]'
+                          : 'bg-neutral-50/70 group-hover:bg-[var(--accent-soft)]'
                       }`}
                     >
                       {row.euSize}
                     </td>
                     <td
-                      className={`py-3.5 px-4 border border-neutral-200/80 whitespace-nowrap transition-colors ${
+                      className={`py-3.5 px-4 border border-neutral-200/80 whitespace-nowrap theme-transition ${
                         isSelected
-                          ? 'bg-neutral-100 group-hover:bg-neutral-100'
-                          : 'bg-white group-hover:bg-neutral-100/80'
+                          ? 'bg-[var(--accent-soft)]'
+                          : 'bg-white group-hover:bg-[var(--accent-soft)]'
                       }`}
                     >
                       {row.cmJp}

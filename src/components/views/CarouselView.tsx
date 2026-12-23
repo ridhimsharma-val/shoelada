@@ -220,8 +220,20 @@ export function CarouselView() {
       aria-label="Diagonal 3D Sneaker Showcase"
       onPointerDown={handlePointerDown}
       onWheel={handleWheel}
-      className="relative flex-1 w-full h-full overflow-hidden flex items-center justify-center select-none"
+      className="relative flex-1 w-full h-full overflow-hidden flex items-center justify-center select-none bg-[var(--bg-canvas)] theme-transition"
     >
+      {/* Dynamic shoe-matched radial studio spotlight behind active sneaker */}
+      <div
+        aria-hidden="true"
+        data-testid="carousel-stage-glow"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 50%, var(--stage-glow) 0%, transparent 65%)',
+          transition: '--stage-glow 650ms cubic-bezier(0.22, 1, 0.36, 1)',
+        }}
+        className="pointer-events-none absolute inset-0"
+      />
+
       {/* Subtle diagonal perspective hairline */}
       <svg
         aria-hidden="true"
@@ -317,7 +329,7 @@ export function CarouselView() {
             type="button"
             onClick={() => openDetail()}
             data-testid="view-details-btn"
-            className="rounded-full border border-[#111111]/35 hover:border-[#111111] hover:bg-[#111111] hover:text-white px-5 py-2 text-[12px] sm:text-[12.5px] font-medium tracking-[-0.01em] text-[#111111] transition-all cursor-pointer active:scale-[0.97]"
+            className="rounded-full border border-[#141414]/35 hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)] px-5 py-2 text-[12px] sm:text-[12.5px] font-medium tracking-[-0.01em] text-[#141414] theme-transition cursor-pointer active:scale-[0.97]"
           >
             View Details
           </button>

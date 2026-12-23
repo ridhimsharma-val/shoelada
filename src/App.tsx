@@ -55,6 +55,22 @@ export function App() {
     }
   }, [activeIndex, activeColorwayIndex, viewMode]);
 
+  // Sync structured ColorTheme CSS variables globally whenever active sneaker/colorway changes
+  useEffect(() => {
+    const activeSneaker = SNEAKERS[activeIndex] ?? SNEAKERS[0];
+    const activeColorway =
+      activeSneaker.colorways[activeColorwayIndex] ?? activeSneaker.colorways[0];
+    const theme = activeColorway.theme;
+    const rootStyle = document.documentElement.style;
+
+    rootStyle.setProperty('--bg-canvas', theme.canvas);
+    rootStyle.setProperty('--bg-surface', theme.surface);
+    rootStyle.setProperty('--accent', theme.accent);
+    rootStyle.setProperty('--accent-soft', theme.accentSoft);
+    rootStyle.setProperty('--accent-ink', theme.accentInk);
+    rootStyle.setProperty('--stage-glow', theme.glow);
+  }, [activeIndex, activeColorwayIndex]);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -163,7 +179,7 @@ export function App() {
   }, [displayedView]);
 
   return (
-    <div className="h-[100dvh] w-full overflow-hidden studio-backdrop flex flex-col justify-between">
+    <div className="h-[100dvh] w-full overflow-hidden bg-[var(--bg-canvas)] studio-backdrop theme-transition flex flex-col justify-between">
       <Preloader />
       <Navbar />
 
