@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import { LayoutGrid, ShoppingBag } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useStore } from '../../store/useStore';
+import { ShoeladaLogo } from './ShoeladaLogo';
 
 export function Navbar() {
   const bag = useStore((s) => s.bag);
@@ -45,48 +46,18 @@ export function Navbar() {
           : 'bg-transparent'
       }`}
     >
-      {/* Left: Crisp geometric emblem + uppercase SHOELADA wordmark */}
+      {/* Left: Dynamic Hindi monogram & जूता wordmark */}
       <button
         type="button"
         onClick={() => {
           closeDetail();
           setActiveIndex(0);
         }}
-        aria-label="SHOELADA Home"
-        className="pointer-events-auto group flex items-center gap-2.5 py-1 pr-2 cursor-pointer hover:opacity-75 transition-opacity"
+        aria-label="जूता · SHOELADA Home"
+        data-testid="navbar-home-btn"
+        className="pointer-events-auto group flex items-center py-0.5 pr-2 cursor-pointer hover:opacity-80 transition-opacity"
       >
-        <svg
-          width="22"
-          height="22"
-          viewBox="0 0 22 22"
-          fill="none"
-          aria-hidden="true"
-          className="shrink-0"
-        >
-          <defs>
-            <mask id="nav-shoelada-mark">
-              <circle cx="11" cy="11" r="10" fill="white" />
-              <path
-                d="M4.5 13.5 L11.5 6.5 L14.2 6.5 L7.2 13.5 Z"
-                fill="black"
-              />
-              <path
-                d="M9.8 15.2 L16.2 8.8 L17.6 10.2 L12.6 15.2 Z"
-                fill="black"
-              />
-            </mask>
-          </defs>
-          <circle
-            cx="11"
-            cy="11"
-            r="10"
-            fill="#111111"
-            mask="url(#nav-shoelada-mark)"
-          />
-        </svg>
-        <span className="font-display font-extrabold uppercase tracking-[0.2em] text-[15px] sm:text-[16px] text-[#111111] leading-none">
-          SHOELADA
-        </span>
+        <ShoeladaLogo />
       </button>
 
       {/* Right: Collection overlay trigger + ShoppingBag icon with item-count badge */}

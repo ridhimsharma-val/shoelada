@@ -81,6 +81,10 @@
     box-shadow 450ms ease;
 }
 
+.font-hindi {
+  font-family: 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Nirmala UI', sans-serif;
+}
+
 .no-select-drag {
   user-select: none;
   -webkit-user-select: none;
