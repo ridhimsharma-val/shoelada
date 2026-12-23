@@ -2,14 +2,13 @@
   <circle cx="32" cy="32" r="32" fill="#141414" />
   <text
     x="32"
-    y="34"
+    y="38"
     text-anchor="middle"
-    dominant-baseline="central"
     fill="#FFFFFF"
-    font-family="'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Nirmala UI', sans-serif"
-    font-size="26"
-    font-weight="700"
+    font-family="Noto Sans Devanagari, Kohinoor Devanagari, Nirmala UI, sans-serif"
+    font-size="30"
+    font-weight="800"
   >
-    जू
+    शू
   </text>
 </svg>

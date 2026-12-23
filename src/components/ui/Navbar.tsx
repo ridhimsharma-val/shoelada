@@ -46,16 +46,16 @@ export function Navbar() {
           : 'bg-transparent'
       }`}
     >
-      {/* Left: Dynamic Hindi monogram & जूता wordmark */}
+      {/* Left: Dynamic circular Hindi "शू" monogram */}
       <button
         type="button"
         onClick={() => {
           closeDetail();
           setActiveIndex(0);
         }}
-        aria-label="जूता · SHOELADA Home"
+        aria-label="शू — Home"
         data-testid="navbar-home-btn"
-        className="pointer-events-auto group flex items-center py-0.5 pr-2 cursor-pointer hover:opacity-80 transition-opacity"
+        className="pointer-events-auto group inline-flex items-center cursor-pointer hover:scale-105 transition-transform duration-200"
       >
         <ShoeladaLogo />
       </button>
