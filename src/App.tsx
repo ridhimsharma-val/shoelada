@@ -179,7 +179,7 @@ export function App() {
   }, [displayedView]);
 
   return (
-    <div className="h-[100dvh] w-full overflow-hidden bg-[var(--bg-canvas)] studio-backdrop theme-transition flex flex-col justify-between">
+    <div className="min-h-screen h-[100dvh] w-full overflow-hidden bg-[var(--bg-canvas)] theme-transition flex flex-col justify-between">
       <Preloader />
       <Navbar />
 

@@ -70,11 +70,6 @@
 
 .studio-backdrop {
   background-color: var(--bg-canvas);
-  background-image: radial-gradient(
-    62% 54% at 54% 48%,
-    rgba(255, 255, 255, 0.6) 0%,
-    transparent 70%
-  );
   transition: background-color 650ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 

@@ -220,7 +220,7 @@ export function CarouselView() {
       aria-label="Diagonal 3D Sneaker Showcase"
       onPointerDown={handlePointerDown}
       onWheel={handleWheel}
-      className="relative flex-1 w-full h-full overflow-hidden flex items-center justify-center select-none bg-[var(--bg-canvas)] theme-transition"
+      className="relative min-h-screen h-screen w-full overflow-hidden flex items-center justify-center select-none bg-[var(--bg-canvas)] theme-transition"
     >
       {/* Dynamic shoe-matched radial studio spotlight behind active sneaker */}
       <div
@@ -329,7 +329,7 @@ export function CarouselView() {
             type="button"
             onClick={() => openDetail()}
             data-testid="view-details-btn"
-            className="rounded-full border border-[#141414]/35 hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)] px-5 py-2 text-[12px] sm:text-[12.5px] font-medium tracking-[-0.01em] text-[#141414] theme-transition cursor-pointer active:scale-[0.97]"
+            className="rounded-full bg-white/55 backdrop-blur-md border border-black/10 hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] px-5 py-2 text-[12px] sm:text-[12.5px] font-medium tracking-[-0.01em] text-[#141414] theme-transition cursor-pointer active:scale-[0.97]"
           >
             View Details
           </button>
@@ -351,20 +351,20 @@ export function CarouselView() {
       </div>
 
       {/* Compact Pager Controls */}
-      <div className="absolute z-30 bottom-6 sm:bottom-8 right-5 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 flex items-center gap-2 rounded-full bg-white/80 backdrop-blur-md border border-black/[0.08] px-1.5 py-1 shadow-xs">
+      <div className="absolute z-30 bottom-6 sm:bottom-8 right-5 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 flex items-center gap-2 rounded-full bg-white/55 backdrop-blur-md border border-black/10 px-1.5 py-1 shadow-xs theme-transition">
         <button
           type="button"
           onClick={prevSneaker}
           aria-label="Previous sneaker"
           data-testid="carousel-prev-btn"
-          className="w-7 h-7 rounded-full flex items-center justify-center text-[#111111] hover:bg-black/[0.06] transition-colors cursor-pointer"
+          className="w-7 h-7 rounded-full border border-transparent flex items-center justify-center text-[#141414] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] theme-transition cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.8} />
         </button>
 
         <span
           data-testid="carousel-pager"
-          className="px-2 font-mono text-[11px] font-medium tracking-[0.06em] text-[#111111] tabular-nums"
+          className="px-2 font-mono text-[11px] font-medium tracking-[0.06em] text-[#141414] tabular-nums"
         >
           {activeSneaker.id} / 06
         </span>
@@ -374,7 +374,7 @@ export function CarouselView() {
           onClick={nextSneaker}
           aria-label="Next sneaker"
           data-testid="carousel-next-btn"
-          className="w-7 h-7 rounded-full flex items-center justify-center text-[#111111] hover:bg-black/[0.06] transition-colors cursor-pointer"
+          className="w-7 h-7 rounded-full border border-transparent flex items-center justify-center text-[#141414] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] theme-transition cursor-pointer"
         >
           <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.8} />
         </button>

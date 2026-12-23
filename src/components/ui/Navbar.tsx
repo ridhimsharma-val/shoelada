@@ -38,8 +38,11 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-40 px-5 sm:px-8 py-5 sm:py-6 flex justify-between items-center pointer-events-none bg-[color-mix(in_srgb,var(--bg-canvas)_80%,transparent)] backdrop-blur-md theme-transition ${
-        viewMode === 'detail' ? 'border-b border-black/[0.05]' : ''
+      data-testid="main-navbar"
+      className={`fixed top-0 left-0 right-0 z-50 px-5 sm:px-8 py-5 sm:py-6 flex justify-between items-center pointer-events-none theme-transition ${
+        viewMode === 'detail'
+          ? 'bg-[color-mix(in_srgb,var(--bg-canvas)_85%,transparent)] backdrop-blur-md border-b border-black/5'
+          : 'bg-transparent'
       }`}
     >
       {/* Left: Crisp geometric emblem + uppercase SHOELADA wordmark */}
@@ -94,7 +97,7 @@ export function Navbar() {
           aria-label="Open collection overlay"
           aria-expanded={isCollectionOpen}
           data-testid="navbar-collection-btn"
-          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#111111] hover:bg-black/[0.06] active:scale-95 transition-all cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#141414] hover:bg-[var(--accent-soft)] active:scale-95 theme-transition cursor-pointer"
         >
           <LayoutGrid className="w-3.5 h-3.5" strokeWidth={1.75} />
           <span className="hidden sm:inline">Collection</span>
@@ -105,7 +108,7 @@ export function Navbar() {
           onClick={toggleBag}
           aria-label={`Open shopping bag with ${bagCount} items`}
           data-testid="navbar-bag-btn"
-          className="relative p-2.5 -mr-2 rounded-full text-[#111111] hover:bg-black/[0.05] active:scale-95 transition-all cursor-pointer"
+          className="relative p-2.5 -mr-2 rounded-full text-[#141414] hover:bg-[var(--accent-soft)] active:scale-95 theme-transition cursor-pointer"
         >
           <ShoppingBag className="w-[19px] h-[19px]" strokeWidth={1.75} />
           {bagCount > 0 && (
