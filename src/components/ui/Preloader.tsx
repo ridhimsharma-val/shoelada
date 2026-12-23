@@ -57,14 +57,14 @@ export function Preloader({ onComplete }: PreloaderProps) {
     <div
       ref={containerRef}
       data-testid="preloader"
-      aria-label="Loading Shoelada studio"
+      aria-label="Loading शू studio"
       className="fixed inset-0 z-[100] bg-[#121212] text-white flex items-center justify-center select-none"
     >
       <span
         ref={wordRef}
-        className="font-display font-bold uppercase text-xl sm:text-2xl tracking-[0.42em] pl-[0.42em]"
+        className="font-hindi font-extrabold text-3xl sm:text-4xl leading-[1.3] pt-[2px] pb-[4px]"
       >
-        SHOELADA
+        शू
       </span>
     </div>
   );

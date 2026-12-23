@@ -45,19 +45,19 @@ export function CollectionOverlay() {
       ref={overlayRef}
       role="dialog"
       aria-modal="true"
-      aria-label="SHOELADA Collection Archive"
+      aria-label="शू Collection Archive"
       data-testid="collection-overlay"
-      className="fixed inset-0 z-50 bg-[#f2f2f2]/95 backdrop-blur-xl overflow-y-auto"
+      className="fixed inset-0 z-50 bg-[color-mix(in_srgb,var(--bg-canvas)_94%,transparent)] backdrop-blur-xl overflow-y-auto theme-transition"
     >
       <div className="max-w-6xl mx-auto px-5 sm:px-8 py-6 sm:py-8">
         {/* Top Overlay Header */}
         <div className="flex items-center justify-between gap-4 pb-6 border-b border-black/[0.08]">
           <div>
-            <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#737373] block">
-              Architectural Footwear Archive
+            <span className="font-sans text-[12px] font-medium uppercase tracking-[0.12em] text-black/55 block">
+              शू · Architectural Footwear Archive
             </span>
-            <h2 className="font-display font-bold text-[24px] sm:text-[28px] tracking-tight text-[#111111] mt-1">
-              Collection ({filteredSneakers.length})
+            <h2 className="font-display font-bold text-[24px] sm:text-[28px] tracking-[-0.025em] text-[#141414] mt-1 text-balance">
+              Collection (<span className="tabular-nums">{filteredSneakers.length}</span>)
             </h2>
           </div>
 
@@ -66,9 +66,9 @@ export function CollectionOverlay() {
             onClick={toggleCollection}
             aria-label="Close collection overlay"
             data-testid="close-collection-btn"
-            className="w-10 h-10 rounded-full bg-white/85 border border-black/[0.08] hover:border-black/30 flex items-center justify-center transition-all cursor-pointer active:scale-95"
+            className="w-10 h-10 rounded-full bg-white/85 border border-black/[0.08] hover:border-[var(--accent)] flex items-center justify-center transition-all duration-150 cursor-pointer active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
           >
-            <X className="w-4 h-4 text-[#111111]" />
+            <X className="w-4 h-4 text-[#141414]" />
           </button>
         </div>
 
@@ -89,10 +89,10 @@ export function CollectionOverlay() {
                 aria-selected={isSelected}
                 data-testid={`collection-filter-${slug}`}
                 onClick={() => setActiveFilter(tab)}
-                className={`rounded-full px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] border transition-all cursor-pointer ${
+                className={`rounded-full px-4 py-1.5 font-sans text-[12px] font-medium uppercase tracking-[0.06em] border theme-transition transition-all duration-150 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer ${
                   isSelected
-                    ? 'bg-[#111111] text-white border-[#111111] shadow-xs'
-                    : 'bg-white/75 text-[#555555] border-black/[0.08] hover:text-[#111111] hover:border-black/25'
+                    ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-[var(--accent)] shadow-xs'
+                    : 'bg-white/75 text-black/65 border-black/[0.08] hover:text-[#141414] hover:border-[var(--accent)]'
                 }`}
               >
                 {tab}
@@ -112,14 +112,14 @@ export function CollectionOverlay() {
               type="button"
               onClick={() => openDetail(index)}
               data-testid={`collection-card-${sneaker.id}`}
-              className="group rounded-2xl bg-white/90 hover:bg-white border border-black/[0.07] hover:border-black/25 p-5 text-left transition-all shadow-xs hover:shadow-lg cursor-pointer active:scale-[0.99]"
+              className="group rounded-2xl bg-white/85 hover:bg-white border border-black/[0.08] hover:border-[var(--accent)] p-5 text-left transition-all duration-150 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.06)] hover:shadow-lg cursor-pointer active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
             >
-              <div className="flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#737373]">
-                <span>{sneaker.sku}</span>
-                <span>{sneaker.category}</span>
+              <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.08em] text-black/55">
+                <span className="font-mono-tech tabular-nums">{sneaker.sku}</span>
+                <span className="font-sans font-medium">{sneaker.category}</span>
               </div>
 
-              <div className="my-4 aspect-[16/9] flex items-center justify-center rounded-xl bg-[#f2f2f2]/85 p-3">
+              <div className="my-4 aspect-[16/9] flex items-center justify-center rounded-xl bg-[var(--bg-surface)] theme-transition p-3">
                 <img
                   src={sneaker.image}
                   alt={sneaker.name}
@@ -131,15 +131,15 @@ export function CollectionOverlay() {
               </div>
 
               <div className="flex items-baseline justify-between gap-2">
-                <h3 className="font-display font-bold text-[19px] tracking-tight text-[#111111]">
+                <h3 className="font-display font-bold text-[19px] tracking-[-0.02em] text-[#141414]">
                   {sneaker.name}
                 </h3>
-                <span className="font-mono text-[15px] font-semibold tabular-nums text-[#111111]">
+                <span className="font-display text-[15px] font-semibold tabular-nums text-[#141414]">
                   {formatINR(sneaker.price)}
                 </span>
               </div>
 
-              <div className="mt-3 pt-3 border-t border-black/[0.06] flex items-center justify-between gap-2">
+              <div className="mt-3 pt-3 border-t border-black/[0.08] flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
                   {sneaker.colorways.map((cw) => (
                     <span
@@ -151,7 +151,7 @@ export function CollectionOverlay() {
                     />
                   ))}
                 </div>
-                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#737373]">
+                <span className="font-sans text-[11px] font-medium text-black/55 tabular-nums">
                   {sneaker.colorways.length} Colorways
                 </span>
               </div>

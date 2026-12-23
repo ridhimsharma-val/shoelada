@@ -55,7 +55,7 @@ export function Navbar() {
         }}
         aria-label="शू — Home"
         data-testid="navbar-home-btn"
-        className="pointer-events-auto group inline-flex items-center cursor-pointer hover:scale-105 transition-transform duration-200"
+        className="pointer-events-auto group inline-flex items-center rounded-full cursor-pointer hover:scale-105 active:scale-[0.985] transition-transform duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
       >
         <ShoeladaLogo />
       </button>
@@ -68,7 +68,7 @@ export function Navbar() {
           aria-label="Open collection overlay"
           aria-expanded={isCollectionOpen}
           data-testid="navbar-collection-btn"
-          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#141414] hover:bg-[var(--accent-soft)] active:scale-95 theme-transition cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-sans text-[12px] font-medium tracking-[0.04em] text-[#141414] hover:bg-[var(--accent-soft)] active:scale-[0.985] theme-transition transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer"
         >
           <LayoutGrid className="w-3.5 h-3.5" strokeWidth={1.75} />
           <span className="hidden sm:inline">Collection</span>
@@ -79,14 +79,14 @@ export function Navbar() {
           onClick={toggleBag}
           aria-label={`Open shopping bag with ${bagCount} items`}
           data-testid="navbar-bag-btn"
-          className="relative p-2.5 -mr-2 rounded-full text-[#141414] hover:bg-[var(--accent-soft)] active:scale-95 theme-transition cursor-pointer"
+          className="relative p-2.5 -mr-2 rounded-full text-[#141414] hover:bg-[var(--accent-soft)] active:scale-[0.985] theme-transition transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer"
         >
           <ShoppingBag className="w-[19px] h-[19px]" strokeWidth={1.75} />
           {bagCount > 0 && (
             <span
               ref={badgeRef}
               data-testid="bag-count-badge"
-              className="absolute top-1 right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] theme-transition flex items-center justify-center font-mono text-[10px] font-semibold leading-none tabular-nums shadow-xs"
+              className="absolute top-1 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] theme-transition flex items-center justify-center font-mono-tech text-[11px] font-medium leading-none tabular-nums shadow-xs"
             >
               {bagCount}
             </span>

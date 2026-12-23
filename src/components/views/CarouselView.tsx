@@ -307,20 +307,20 @@ export function CarouselView() {
       <div
         ref={editorialRef}
         data-testid="editorial-block"
-        className="absolute z-30 left-5 sm:left-8 lg:left-12 bottom-6 sm:bottom-auto sm:top-24 lg:top-28 max-w-[260px] sm:max-w-[320px]"
+        className="absolute z-30 left-5 sm:left-8 lg:left-12 bottom-6 sm:bottom-auto sm:top-24 lg:top-28 max-w-[280px] sm:max-w-[360px] transition-opacity duration-200"
       >
-        <h1 className="text-4xl md:text-5xl font-semibold tracking-tight text-[#111111] leading-[1.05]">
+        <h1 className="font-display text-[clamp(2.75rem,5vw,4.25rem)] font-bold tracking-[-0.035em] leading-[1.02] text-[#141414] text-balance">
           {activeSneaker.name}
         </h1>
 
-        <p className="mt-2.5 text-[12.5px] sm:text-[13.5px] leading-[1.5] text-[#555555] line-clamp-2">
+        <p className="mt-3 font-sans text-[14px] leading-[1.6] text-black/65 max-w-[44ch] line-clamp-2 text-pretty">
           {activeSneaker.description}
         </p>
 
-        <div className="mt-4 flex items-center gap-4">
+        <div className="mt-5 flex items-center gap-4">
           <span
             data-testid="carousel-inr-price"
-            className="font-mono text-[18px] sm:text-[20px] font-semibold tracking-tight tabular-nums text-[#111111]"
+            className="font-display text-[20px] sm:text-[22px] font-semibold tracking-[-0.02em] tabular-nums text-[#141414]"
           >
             {formatINR(activeSneaker.price)}
           </span>
@@ -329,7 +329,7 @@ export function CarouselView() {
             type="button"
             onClick={() => openDetail()}
             data-testid="view-details-btn"
-            className="rounded-full bg-white/55 backdrop-blur-md border border-black/10 hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] px-5 py-2 text-[12px] sm:text-[12.5px] font-medium tracking-[-0.01em] text-[#141414] theme-transition cursor-pointer active:scale-[0.97]"
+            className="rounded-full bg-white/70 backdrop-blur-md border border-black/[0.08] shadow-[0_4px_20px_-4px_rgba(0,0,0,0.08)] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] px-5 py-2 font-sans text-[13px] font-medium text-[#141414] theme-transition transition-all duration-150 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer"
           >
             View Details
           </button>
@@ -344,27 +344,27 @@ export function CarouselView() {
         <span
           ref={indexWatermarkRef}
           data-testid="right-index-watermark"
-          className="block font-mono text-3xl font-light tracking-tight text-black/25 tabular-nums"
+          className="block font-display font-extralight text-[clamp(4rem,8vw,7rem)] leading-none tracking-[-0.04em] text-black/[0.06] tabular-nums"
         >
           {activeSneaker.id}
         </span>
       </div>
 
       {/* Compact Pager Controls */}
-      <div className="absolute z-30 bottom-6 sm:bottom-8 right-5 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 flex items-center gap-2 rounded-full bg-white/55 backdrop-blur-md border border-black/10 px-1.5 py-1 shadow-xs theme-transition">
+      <div className="absolute z-30 bottom-6 sm:bottom-8 right-5 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 flex items-center gap-2 rounded-full bg-white/70 backdrop-blur-md border border-black/[0.08] px-3.5 py-1.5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.08)] theme-transition">
         <button
           type="button"
           onClick={prevSneaker}
           aria-label="Previous sneaker"
           data-testid="carousel-prev-btn"
-          className="w-7 h-7 rounded-full border border-transparent flex items-center justify-center text-[#141414] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] theme-transition cursor-pointer"
+          className="w-7 h-7 rounded-full border border-transparent flex items-center justify-center text-[#141414] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] active:scale-[0.985] theme-transition transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.8} />
         </button>
 
         <span
           data-testid="carousel-pager"
-          className="px-2 font-mono text-[11px] font-medium tracking-[0.06em] text-[#141414] tabular-nums"
+          className="px-1.5 font-mono-tech text-[12px] font-medium tracking-[0.04em] text-[#141414] tabular-nums"
         >
           {activeSneaker.id} / 06
         </span>
@@ -374,7 +374,7 @@ export function CarouselView() {
           onClick={nextSneaker}
           aria-label="Next sneaker"
           data-testid="carousel-next-btn"
-          className="w-7 h-7 rounded-full border border-transparent flex items-center justify-center text-[#141414] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] theme-transition cursor-pointer"
+          className="w-7 h-7 rounded-full border border-transparent flex items-center justify-center text-[#141414] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] active:scale-[0.985] theme-transition transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer"
         >
           <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.8} />
         </button>

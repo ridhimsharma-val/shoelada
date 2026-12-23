@@ -190,7 +190,7 @@ export function CheckoutModal() {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="SHOELADA Express Checkout"
+      aria-label="शू Express Checkout"
       data-testid="checkout-modal"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
     >
@@ -209,12 +209,12 @@ export function CheckoutModal() {
         className="relative z-10 w-full max-w-[520px] bg-white rounded-2xl shadow-2xl p-5 sm:p-6 border border-black/[0.08] max-h-[92dvh] overflow-y-auto"
       >
         {step !== 'receipt' && (
-          <div className="flex items-center justify-between gap-4 pb-4 border-b border-black/[0.07]">
+          <div className="flex items-center justify-between gap-4 pb-4 border-b border-black/[0.08]">
             <div>
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#737373] block">
-                Shoelada Dispatch
+              <span className="font-sans text-[11px] font-medium uppercase tracking-[0.12em] text-black/55 block">
+                शू · Dispatch
               </span>
-              <h2 className="font-display font-bold text-[20px] tracking-tight text-[#111111] mt-0.5">
+              <h2 className="font-display font-bold text-[20px] tracking-[-0.02em] text-[#141414] mt-0.5 text-balance">
                 {step === 'processing'
                   ? 'Authenticating Order'
                   : 'Shipping & Payment'}
@@ -452,46 +452,22 @@ export function CheckoutModal() {
               </button>
             </div>
 
-            {/* Authentic Minimalist Shoelada Shoebox Sticker */}
+            {/* Authentic Minimalist शू Shoebox Sticker */}
             <div
               ref={stickerRef}
               data-testid="shoebox-label-sticker"
-              className="border-2 border-black bg-[#fafafa] p-5 font-mono text-[#111111]"
+              className="border-2 border-black bg-[#fafafa] p-5 font-mono-tech text-[#141414]"
             >
-              {/* Top Header: SHOELADA Emblem + Order ID & Date */}
+              {/* Top Header: शू Emblem + Order ID & Date */}
               <div className="flex items-start justify-between gap-3 pb-4 border-b-2 border-black">
                 <div className="flex items-center gap-2.5">
-                  <svg
-                    width="22"
-                    height="22"
-                    viewBox="0 0 22 22"
-                    fill="none"
-                    aria-hidden="true"
-                    className="shrink-0"
-                  >
-                    <defs>
-                      <mask id="label-shoelada-mark">
-                        <circle cx="11" cy="11" r="10" fill="white" />
-                        <path
-                          d="M4.5 13.5 L11.5 6.5 L14.2 6.5 L7.2 13.5 Z"
-                          fill="black"
-                        />
-                        <path
-                          d="M9.8 15.2 L16.2 8.8 L17.6 10.2 L12.6 15.2 Z"
-                          fill="black"
-                        />
-                      </mask>
-                    </defs>
-                    <circle
-                      cx="11"
-                      cy="11"
-                      r="10"
-                      fill="#111111"
-                      mask="url(#label-shoelada-mark)"
-                    />
-                  </svg>
-                  <span className="font-display font-extrabold uppercase tracking-[0.22em] text-[15px] leading-none">
-                    SHOELADA
+                  <span className="w-7 h-7 rounded-full bg-[#141414] text-white flex items-center justify-center shrink-0">
+                    <span className="font-hindi text-[13px] font-extrabold leading-[1.2] pt-[1px]">
+                      शू
+                    </span>
+                  </span>
+                  <span className="font-hindi font-extrabold text-[18px] leading-[1.2]">
+                    शू
                   </span>
                 </div>
 

@@ -47,7 +47,7 @@ export function CompareModal() {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Compare SHOELADA Sneakers"
+      aria-label="Compare शू Sneakers"
       data-testid="compare-modal"
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
     >
@@ -64,12 +64,12 @@ export function CompareModal() {
         className="relative z-10 w-full max-w-3xl bg-white rounded-2xl shadow-2xl border border-black/[0.08] max-h-[90dvh] overflow-y-auto"
       >
         {/* Header */}
-        <div className="px-5 sm:px-7 py-4 sm:py-5 border-b border-black/[0.07] flex items-center justify-between gap-4">
+        <div className="px-5 sm:px-7 py-4 sm:py-5 border-b border-black/[0.08] flex items-center justify-between gap-4">
           <div>
-            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#737373] block">
-              Specification Comparison
+            <span className="font-sans text-[11px] font-medium uppercase tracking-[0.12em] text-black/55 block">
+              शू · Specification Comparison
             </span>
-            <h2 className="font-display font-bold text-[19px] sm:text-[22px] tracking-tight text-[#111111] mt-0.5">
+            <h2 className="font-display font-bold text-[19px] sm:text-[22px] tracking-[-0.025em] text-[#141414] mt-0.5 text-balance">
               Side-by-Side Matrix
             </h2>
           </div>
@@ -79,14 +79,14 @@ export function CompareModal() {
             onClick={closeCompare}
             aria-label="Close comparison modal"
             data-testid="close-compare-btn"
-            className="w-9 h-9 rounded-full hover:bg-black/[0.05] flex items-center justify-center cursor-pointer transition-colors"
+            className="w-9 h-9 rounded-full hover:bg-black/[0.05] active:scale-[0.985] flex items-center justify-center cursor-pointer transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
           >
-            <X className="w-4 h-4 text-[#111111]" />
+            <X className="w-4 h-4 text-[#141414]" />
           </button>
         </div>
 
         {/* Two Side-by-Side Columns */}
-        <div className="grid grid-cols-2 divide-x divide-black/[0.07]">
+        <div className="grid grid-cols-2 divide-x divide-black/[0.08]">
           {slots.map((slot) => {
             const sneakerIdx = compareIds[slot];
             const shoe = SNEAKERS[sneakerIdx] ?? SNEAKERS[0];
@@ -106,7 +106,7 @@ export function CompareModal() {
                     onChange={(e) =>
                       setCompareSlot(slot, Number(e.target.value))
                     }
-                    className="w-full rounded-xl bg-[#f2f2f2] border border-black/[0.08] hover:border-black/25 px-2.5 sm:px-3.5 py-2 font-display font-semibold text-[11.5px] sm:text-[13.5px] text-[#111111] focus:outline-none cursor-pointer truncate"
+                    className="w-full rounded-xl bg-[var(--bg-surface)] border border-black/[0.08] hover:border-[var(--accent)] px-2.5 sm:px-3.5 py-2 font-display font-semibold text-[12px] sm:text-[13.5px] text-[#141414] theme-transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer truncate"
                   >
                     {SNEAKERS.map((item, idx) => (
                       <option key={item.id} value={idx}>
@@ -116,7 +116,7 @@ export function CompareModal() {
                   </select>
 
                   {/* Side-Profile Silhouette */}
-                  <div className="mt-4 rounded-xl bg-[#f2f2f2]/90 border border-black/[0.05] p-3 sm:p-4 aspect-[16/9] flex items-center justify-center relative">
+                  <div className="mt-4 rounded-xl bg-[var(--bg-surface)] theme-transition border border-black/[0.06] p-3 sm:p-4 aspect-[16/9] flex items-center justify-center relative">
                     <img
                       src={shoe.image}
                       alt={`${shoe.name} side profile`}
@@ -128,48 +128,48 @@ export function CompareModal() {
                   </div>
 
                   <div className="mt-3 flex items-baseline justify-between gap-2">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#737373] truncate">
+                    <span className="font-mono-tech text-[11px] uppercase tracking-[0.08em] text-black/55 tabular-nums truncate">
                       {shoe.sku}
                     </span>
                     <span
                       data-testid={`compare-price-${slot}`}
-                      className="font-mono text-[15px] sm:text-[17px] font-semibold tabular-nums text-[#111111] shrink-0"
+                      className="font-display text-[15px] sm:text-[17px] font-semibold tabular-nums tracking-[-0.02em] text-[#141414] shrink-0"
                     >
                       {formatINR(shoe.price)}
                     </span>
                   </div>
 
                   {/* Comparison Rows */}
-                  <dl className="mt-4 divide-y divide-black/[0.06] border-t border-black/[0.06] text-[11px] sm:text-[12px]">
+                  <dl className="mt-4 divide-y divide-black/[0.08] border-t border-black/[0.08] font-sans text-[12px]">
                     <div className="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
-                      <dt className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#737373]">
+                      <dt className="font-mono-tech text-[11px] uppercase tracking-[0.08em] text-black/55">
                         Weight
                       </dt>
-                      <dd className="font-medium text-[#111111] sm:text-right">
+                      <dd className="font-medium text-[#141414] tabular-nums sm:text-right">
                         {shoe.specs.weight}
                       </dd>
                     </div>
 
                     <div className="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
-                      <dt className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#737373]">
+                      <dt className="font-mono-tech text-[11px] uppercase tracking-[0.08em] text-black/55">
                         Heel Drop
                       </dt>
-                      <dd className="font-medium text-[#111111] sm:text-right">
+                      <dd className="font-medium text-[#141414] tabular-nums sm:text-right">
                         {shoe.specs.drop}
                       </dd>
                     </div>
 
                     <div className="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
-                      <dt className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#737373]">
+                      <dt className="font-mono-tech text-[11px] uppercase tracking-[0.08em] text-black/55">
                         Sole Compound
                       </dt>
-                      <dd className="font-medium text-[#111111] sm:text-right">
+                      <dd className="font-medium text-[#141414] sm:text-right">
                         {shoe.specs.sole}
                       </dd>
                     </div>
 
                     <div className="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
-                      <dt className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#737373]">
+                      <dt className="font-mono-tech text-[11px] uppercase tracking-[0.08em] text-black/55">
                         Colorways
                       </dt>
                       <dd className="flex items-center gap-1.5 sm:justify-end">
@@ -192,7 +192,7 @@ export function CompareModal() {
                   type="button"
                   onClick={() => openDetail(sneakerIdx)}
                   data-testid={`compare-view-${slot}`}
-                  className="mt-5 w-full rounded-full bg-[#111111] hover:bg-[#262626] text-white py-2.5 sm:py-3 text-[12px] sm:text-[13px] font-medium transition-all cursor-pointer active:scale-[0.98]"
+                  className="mt-5 w-full rounded-full bg-[#141414] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)] text-white py-2.5 sm:py-3 font-sans text-[12.5px] sm:text-[13px] font-semibold theme-transition transition-all duration-150 cursor-pointer active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                 >
                   View Shoe
                 </button>

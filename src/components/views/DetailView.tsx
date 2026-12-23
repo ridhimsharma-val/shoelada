@@ -204,7 +204,6 @@ export function DetailView() {
   const activeView = sneaker.views[activeViewIndex] ?? sneaker.views[0];
   const isSideView = activeView.id === 'lateral';
   const hasRealAngleAsset = Boolean(verifiedAngles[activeView.image]);
-  const isFallbackMacro = !hasRealAngleAsset && !isSideView;
   const isFullBleedShot =
     hasRealAngleAsset ||
     (activeView.id !== 'lateral' && activeView.id !== 'medial');
@@ -647,7 +646,7 @@ export function DetailView() {
                 type="button"
                 onClick={handleBackToCollection}
                 data-testid="back-to-collection-btn"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-surface)] hover:bg-[var(--accent-soft)] border border-black/[0.06] px-3 py-1.5 text-[12px] font-medium text-[#141414] theme-transition cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-surface)] hover:bg-[var(--accent-soft)] border border-black/[0.08] shadow-[0_4px_20px_-4px_rgba(0,0,0,0.06)] px-3.5 py-1.5 font-sans text-[12px] font-medium text-[#141414] theme-transition transition-all duration-150 cursor-pointer active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap shrink-0"
               >
                 <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
                 <span className="sm:hidden">Back</span>
@@ -662,7 +661,7 @@ export function DetailView() {
                 }}
                 aria-label={`Compare ${sneaker.name}`}
                 data-testid="open-compare-btn"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-surface)] hover:bg-[var(--accent-soft)] border border-black/[0.06] p-1.5 sm:px-3 sm:py-1.5 text-[12px] font-medium text-[#141414] theme-transition cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-surface)] hover:bg-[var(--accent-soft)] border border-black/[0.08] shadow-[0_4px_20px_-4px_rgba(0,0,0,0.06)] p-1.5 sm:px-3.5 sm:py-1.5 font-sans text-[12px] font-medium text-[#141414] theme-transition transition-all duration-150 cursor-pointer active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap shrink-0"
               >
                 <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
                 <span className="hidden sm:inline">Compare</span>
@@ -677,10 +676,10 @@ export function DetailView() {
                     : `Copy share link for ${sneaker.name}`
                 }
                 data-testid="copy-link-btn"
-                className={`inline-flex items-center gap-1.5 rounded-full border theme-transition cursor-pointer active:scale-95 whitespace-nowrap shrink-0 ${
+                className={`inline-flex items-center gap-1.5 rounded-full border shadow-[0_4px_20px_-4px_rgba(0,0,0,0.06)] theme-transition transition-all duration-150 cursor-pointer active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap shrink-0 ${
                   linkCopied
-                    ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-[var(--accent)] px-2.5 py-1.5 text-[10.5px] font-mono shadow-xs'
-                    : 'bg-[var(--bg-surface)] hover:bg-[var(--accent-soft)] text-[#141414] border-black/[0.06] p-1.5 sm:px-2.5 sm:py-1.5'
+                    ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-[var(--accent)] px-3 py-1.5 font-sans text-[11px] font-medium'
+                    : 'bg-[var(--bg-surface)] hover:bg-[var(--accent-soft)] text-[#141414] border-black/[0.08] p-1.5 sm:px-2.5 sm:py-1.5'
                 }`}
               >
                 {linkCopied ? (
@@ -712,12 +711,12 @@ export function DetailView() {
                   ? 'Toggle tech hotspots'
                   : 'Return to Side Profile for hotspots'
               }
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.12em] theme-transition cursor-pointer active:scale-95 whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-sans text-[11px] font-medium uppercase tracking-[0.08em] theme-transition transition-all duration-150 cursor-pointer active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap shrink-0 ${
                 !isSideView
-                  ? 'bg-[color-mix(in_srgb,var(--bg-surface)_75%,transparent)] text-[#888888] border-black/[0.05] hover:text-[#141414]'
+                  ? 'bg-[color-mix(in_srgb,var(--bg-surface)_75%,transparent)] text-black/50 border-black/[0.06] hover:text-[#141414]'
                   : showHotspots
-                    ? 'bg-white text-[#141414] border-[var(--accent)] shadow-xs'
-                    : 'bg-[var(--bg-surface)] text-[#737373] border-black/[0.06] hover:text-[#141414]'
+                    ? 'bg-white text-[#141414] border-[var(--accent)] shadow-[0_4px_20px_-4px_rgba(0,0,0,0.08)]'
+                    : 'bg-[var(--bg-surface)] text-black/60 border-black/[0.08] hover:text-[#141414]'
               }`}
             >
               <span
@@ -732,13 +731,13 @@ export function DetailView() {
 
           {/* Nike-Style Gallery Row: Left Vertical Thumbnail Rail + Square Main Studio Box + Desktop Flyout */}
           <div className="relative flex items-start gap-2.5 sm:gap-3.5 w-full">
-            {/* Scrollable Vertical Angle Thumbnail Rail (Hover-to-Switch & Click, 1.5px Active Border) */}
+            {/* Scrollable Vertical Angle Thumbnail Rail (Clean Nike-Style Rounded Image Tiles) */}
             <nav
               ref={angleRailRef}
               aria-label={`${sneaker.name} camera angles`}
               data-testid="angle-rail"
               onClick={(e) => e.stopPropagation()}
-              className="relative w-16 max-h-[280px] sm:max-h-[420px] md:max-h-[480px] overflow-y-auto no-scrollbar flex flex-col gap-2 shrink-0 z-20"
+              className="relative w-16 max-h-[280px] sm:max-h-[420px] md:max-h-[480px] overflow-y-auto no-scrollbar flex flex-col gap-2 shrink-0 z-20 p-0.5 -m-0.5"
             >
               {sneaker.views.map((view, idx) => {
                 const isActiveAngle = idx === activeViewIndex;
@@ -755,51 +754,47 @@ export function DetailView() {
                     key={view.id}
                     type="button"
                     data-testid={`angle-thumb-${view.id}`}
+                    title={view.label}
                     aria-label={`${sneaker.name} — ${view.label}`}
                     aria-current={isActiveAngle ? 'true' : undefined}
                     onMouseEnter={() => handleSelectView(idx)}
                     onClick={() => handleSelectView(idx)}
-                    className={`group relative w-full aspect-square rounded-lg bg-[var(--bg-surface)] flex flex-col items-center justify-between overflow-hidden theme-transition cursor-pointer shrink-0 ${
+                    className={`group relative w-full aspect-square rounded-lg bg-[var(--bg-surface)] flex items-center justify-center overflow-hidden theme-transition transition-all duration-150 cursor-pointer shrink-0 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                       isFullBleedThumb ? 'p-0' : 'p-1.5'
                     } ${
                       isActiveAngle
                         ? 'border-[1.5px] border-[var(--accent)] ring-1 ring-[var(--accent-soft)] shadow-xs opacity-100'
-                        : 'border border-transparent hover:border-black/25 opacity-80 hover:opacity-100'
+                        : 'border border-black/[0.06] hover:border-black/25 opacity-80 hover:opacity-100'
                     }`}
                   >
-                    <div className="w-full flex-1 min-h-0 flex items-center justify-center overflow-hidden">
-                      <img
-                        src={thumbSrc}
-                        alt={view.label}
-                        draggable={false}
-                        style={{
-                          filter: activeColorway.filter,
-                          transform: hasRealThumb
-                            ? undefined
-                            : FALLBACK_THUMB_TRANSFORMS[view.id],
-                        }}
-                        onLoad={(e) => handleProbeOpaqueBg(e.currentTarget, thumbSrc)}
-                        onError={(e) => {
-                          e.currentTarget.src = sneaker.fallbackSvg;
-                        }}
-                        className={`w-full h-full pointer-events-none transition-transform duration-300 group-hover:scale-105 ${
-                          isFullBleedThumb ? 'object-cover' : 'object-contain'
-                        } ${
-                          !isFullBleedThumb && opaqueBgMap[thumbSrc]
-                            ? 'mix-blend-multiply'
-                            : ''
-                        }`}
-                      />
-                    </div>
-                    <span
-                      className={`max-w-full truncate font-mono text-[7px] leading-none tracking-[0.04em] uppercase text-[#555555] shrink-0 ${
-                        isFullBleedThumb
-                          ? 'absolute bottom-1 left-1/2 -translate-x-1/2 bg-white/85 backdrop-blur-xs px-1.5 py-0.5 rounded-full text-[#141414]'
+                    <img
+                      src={thumbSrc}
+                      alt={view.label}
+                      draggable={false}
+                      style={{
+                        filter: activeColorway.filter,
+                        transform: hasRealThumb
+                          ? undefined
+                          : FALLBACK_THUMB_TRANSFORMS[view.id],
+                      }}
+                      onLoad={(e) => handleProbeOpaqueBg(e.currentTarget, thumbSrc)}
+                      onError={(e) => {
+                        e.currentTarget.src = sneaker.fallbackSvg;
+                      }}
+                      className={`w-full h-full pointer-events-none transition-transform duration-300 group-hover:scale-105 ${
+                        isFullBleedThumb ? 'object-cover' : 'object-contain'
+                      } ${
+                        !isFullBleedThumb && opaqueBgMap[thumbSrc]
+                          ? 'mix-blend-multiply'
                           : ''
                       }`}
-                    >
-                      {view.shortLabel}
-                    </span>
+                    />
+                    {isActiveAngle && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[var(--accent)] shadow-xs theme-transition"
+                      />
+                    )}
                   </button>
                 );
               })}
@@ -993,15 +988,15 @@ export function DetailView() {
                           role="tooltip"
                           data-testid={`hotspot-callout-${displayedSpotIndex + 1}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="w-[215px] sm:w-[240px] rounded-xl bg-white/95 backdrop-blur-sm border border-black/[0.09] shadow-[0_14px_30px_rgba(0,0,0,0.12)] px-3.5 py-2.5 text-left pointer-events-auto"
+                          className="w-[215px] sm:w-[240px] rounded-xl bg-white/95 backdrop-blur-md border border-black/[0.08] shadow-[0_14px_30px_rgba(0,0,0,0.12)] px-3.5 py-2.5 text-left pointer-events-auto"
                         >
-                          <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#737373] block">
+                          <span className="font-mono-tech text-[11px] uppercase tracking-[0.1em] text-black/55 tabular-nums block">
                             SPEC 0{displayedSpotIndex + 1}
                           </span>
-                          <h3 className="font-display font-semibold text-[12.5px] text-[#111111] leading-snug mt-0.5">
+                          <h3 className="font-display font-semibold text-[13px] text-[#141414] leading-snug mt-0.5">
                             {displayedSpot.title}
                           </h3>
-                          <p className="text-[11px] leading-snug text-[#555555] mt-1">
+                          <p className="font-sans text-[12px] leading-snug text-black/65 text-pretty mt-1">
                             {displayedSpot.detail}
                           </p>
                         </div>
@@ -1024,7 +1019,7 @@ export function DetailView() {
                       e.stopPropagation();
                       setActiveHotspotId(null);
                     }}
-                    className="inline-flex items-center gap-1.5 bg-white/90 hover:bg-white backdrop-blur-md text-[#111111] text-[11px] font-mono uppercase tracking-wider px-3 py-1.5 rounded-full border border-black/5 shadow-sm pointer-events-auto transition-colors cursor-pointer active:scale-95"
+                    className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 bg-white/80 hover:bg-white backdrop-blur-md border border-black/[0.08] shadow-[0_4px_20px_-4px_rgba(0,0,0,0.08)] text-[#141414] font-sans text-[12px] font-medium pointer-events-auto transition-all duration-150 cursor-pointer active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                   >
                     <RotateCcw className="w-3 h-3" strokeWidth={1.8} />
                     <span>Reset Zoom</span>
@@ -1032,17 +1027,15 @@ export function DetailView() {
                 ) : (
                   <div
                     data-testid="angle-studio-badge"
-                    className="max-w-[calc(100%-5rem)] truncate bg-white/85 backdrop-blur-md text-[#111111] text-[11px] font-mono uppercase tracking-wider px-3 py-1.5 rounded-full border border-black/5 shadow-sm pointer-events-auto"
+                    className="max-w-[calc(100%-5rem)] truncate rounded-full px-3.5 py-1.5 bg-white/70 backdrop-blur-md border border-black/[0.08] shadow-[0_4px_20px_-4px_rgba(0,0,0,0.08)] text-[#141414] text-[11px] font-mono-tech font-medium uppercase tracking-[0.06em] tabular-nums pointer-events-auto"
                   >
                     <span className="sm:hidden">
                       0{activeViewIndex + 1} / 0{sneaker.views.length} ·{' '}
                       {activeView.shortLabel}
-                      {isFallbackMacro ? ' · Macro' : ''}
                     </span>
                     <span className="hidden sm:inline">
                       0{activeViewIndex + 1} / 0{sneaker.views.length} ·{' '}
-                      {activeView.studioTag}
-                      {isFallbackMacro ? ' · Studio Macro' : ''}
+                      {activeView.label}
                     </span>
                   </div>
                 )}
@@ -1056,7 +1049,7 @@ export function DetailView() {
                       e.stopPropagation();
                       handleSelectView(activeViewIndex - 1);
                     }}
-                    className="bg-white/90 hover:bg-white text-black w-8 h-8 rounded-full border border-black/5 shadow-sm flex items-center justify-center pointer-events-auto transition-colors cursor-pointer active:scale-95"
+                    className="bg-white/75 hover:bg-white backdrop-blur-md text-[#141414] w-8 h-8 rounded-full border border-black/[0.08] shadow-[0_4px_20px_-4px_rgba(0,0,0,0.08)] flex items-center justify-center pointer-events-auto transition-all duration-150 cursor-pointer active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                   >
                     <ChevronLeft className="w-4 h-4" strokeWidth={1.8} />
                   </button>
@@ -1069,7 +1062,7 @@ export function DetailView() {
                       e.stopPropagation();
                       handleSelectView(activeViewIndex + 1);
                     }}
-                    className="bg-white/90 hover:bg-white text-black w-8 h-8 rounded-full border border-black/5 shadow-sm flex items-center justify-center pointer-events-auto transition-colors cursor-pointer active:scale-95"
+                    className="bg-white/75 hover:bg-white backdrop-blur-md text-[#141414] w-8 h-8 rounded-full border border-black/[0.08] shadow-[0_4px_20px_-4px_rgba(0,0,0,0.08)] flex items-center justify-center pointer-events-auto transition-all duration-150 cursor-pointer active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                   >
                     <ChevronRight className="w-4 h-4" strokeWidth={1.8} />
                   </button>
@@ -1110,18 +1103,22 @@ export function DetailView() {
         >
           <div className="space-y-6">
           {/* Product Header */}
-          <div className="space-y-1.5">
+          <div
+            className={`space-y-1.5 transition-opacity duration-200 ${
+              isColorwayTransitioning ? 'opacity-80' : 'opacity-100'
+            }`}
+          >
             <div className="flex items-center justify-between gap-2">
               <span
                 data-testid="detail-eyebrow"
-                className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--accent)] theme-transition"
+                className="font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent)] theme-transition"
               >
-                Just In · Edition {sneaker.id}
+                Just In · Edition <span className="font-mono-tech tabular-nums">{sneaker.id}</span>
               </span>
               <div className="flex items-center gap-2 shrink-0">
                 <span
                   data-testid="detail-panel-sku"
-                  className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#737373]"
+                  className="font-mono-tech text-[11px] uppercase tracking-[0.08em] text-black/55 tabular-nums"
                 >
                   {activeSku}
                 </span>
@@ -1134,13 +1131,13 @@ export function DetailView() {
               </div>
             </div>
 
-            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.06] text-[#111111]">
+            <h1 className="font-display text-3xl md:text-4xl font-bold tracking-[-0.03em] leading-[1.08] text-[#141414] text-balance">
               {sneaker.name}
             </h1>
 
             <p
               data-testid="detail-category-subtitle"
-              className="text-[14px] font-medium text-[#525252]"
+              className="font-sans text-[14px] font-medium text-black/60"
             >
               {CATEGORY_SUBTITLES[sneaker.category]}
             </p>
@@ -1148,13 +1145,13 @@ export function DetailView() {
             <div className="pt-2.5">
               <div
                 data-testid="detail-inr-price"
-                className="font-mono text-[22px] font-semibold tracking-tight tabular-nums text-[#111111]"
+                className="font-display text-[24px] font-semibold tracking-[-0.02em] tabular-nums text-[#141414]"
               >
-                MRP : {formatINR(sneaker.price)}
+                MRP {formatINR(sneaker.price)}
               </div>
               <p
                 data-testid="detail-tax-caption"
-                className="font-mono text-[11px] text-[#737373] mt-0.5 leading-relaxed"
+                className="font-sans text-[12px] text-black/55 mt-0.5 leading-snug"
               >
                 Inclusive of all taxes
               </p>
@@ -1166,11 +1163,11 @@ export function DetailView() {
             <div className="flex items-center justify-between mb-2.5">
               <span
                 data-testid="detail-colorway-subtitle"
-                className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#737373]"
+                className="font-sans text-[12px] font-medium text-[#141414]"
               >
-                Colour · {activeColorway.name}
+                Colour · <span className="text-black/65">{activeColorway.name}</span>
               </span>
-              <span className="font-mono text-[10.5px] text-[#737373]">
+              <span className="font-mono-tech text-[11px] text-black/55 tabular-nums">
                 {sneaker.colorways.length} Editions
               </span>
             </div>
@@ -1192,10 +1189,10 @@ export function DetailView() {
                     aria-label={`${sneaker.name} — ${cw.name} colorway`}
                     aria-current={isCurrent ? 'true' : undefined}
                     title={cw.name}
-                    className={`group relative w-16 h-16 rounded-md bg-[var(--bg-surface)] p-1.5 flex items-center justify-center overflow-hidden theme-transition cursor-pointer shrink-0 ${
+                    className={`group relative w-16 h-16 rounded-md bg-[var(--bg-surface)] p-1.5 flex items-center justify-center overflow-hidden theme-transition transition-all duration-150 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer shrink-0 ${
                       isCurrent
                         ? 'border-[1.5px] border-[var(--accent)] ring-2 ring-[var(--accent-soft)] shadow-xs opacity-100'
-                        : 'border border-transparent hover:border-black/25 opacity-85 hover:opacity-100'
+                        : 'border border-black/[0.06] hover:border-black/25 opacity-85 hover:opacity-100'
                     }`}
                   >
                     <img
@@ -1223,14 +1220,14 @@ export function DetailView() {
 
           {/* Interactive 2-Column Size Selector with Live UK | US | EU Switcher + Size Guide */}
           <div>
-            <div className="flex items-center justify-between mb-2.5 gap-2">
-              <div className="flex items-center gap-1.5 min-w-0">
-                <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#737373] truncate">
+            <div className="flex flex-wrap items-center justify-between mb-2.5 gap-x-3 gap-y-2">
+              <div className="flex items-center gap-1.5 shrink-0">
+                <span className="font-sans text-[12px] font-semibold uppercase tracking-[0.06em] text-[#141414] whitespace-nowrap">
                   Select Size
                 </span>
                 <span
                   data-testid="selected-size-readout"
-                  className="font-mono text-[11px] font-medium text-[#111111] shrink-0"
+                  className="font-sans text-[12.5px] font-medium tabular-nums text-black/70 whitespace-nowrap"
                 >
                   · {selectedSize}
                 </span>
@@ -1242,7 +1239,7 @@ export function DetailView() {
                   role="group"
                   aria-label="Size unit selector"
                   data-testid="size-unit-toggle"
-                  className="inline-flex items-center rounded-full bg-[var(--bg-surface)] theme-transition border border-black/[0.06] p-0.5"
+                  className="inline-flex items-center rounded-full bg-[var(--bg-surface)] theme-transition border border-black/[0.08] p-0.5"
                 >
                   {SIZE_UNITS.map((unit) => {
                     const isActiveUnit = sizeUnit === unit;
@@ -1253,10 +1250,10 @@ export function DetailView() {
                         onClick={() => setSizeUnit(unit)}
                         aria-pressed={isActiveUnit}
                         data-testid={`unit-btn-${unit.toLowerCase()}`}
-                        className={`px-2 py-0.5 rounded-full font-mono text-[10px] tracking-[0.08em] theme-transition cursor-pointer ${
+                        className={`px-2.5 py-0.5 rounded-full font-sans text-[11px] font-medium tracking-[0.04em] theme-transition transition-all duration-150 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer ${
                           isActiveUnit
-                            ? 'bg-[var(--accent)] text-[var(--accent-ink)] font-medium shadow-xs'
-                            : 'text-[#737373] hover:text-[#141414]'
+                            ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs'
+                            : 'text-black/55 hover:text-[#141414]'
                         }`}
                       >
                         {unit}
@@ -1269,7 +1266,7 @@ export function DetailView() {
                   type="button"
                   onClick={() => setIsSizeGuideOpen(true)}
                   data-testid="size-guide-btn"
-                  className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[var(--accent)] hover:opacity-80 theme-transition cursor-pointer"
+                  className="inline-flex items-center gap-1 font-sans text-[12px] font-medium text-[var(--accent)] hover:opacity-80 theme-transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] rounded cursor-pointer"
                 >
                   <Ruler className="w-3.5 h-3.5" strokeWidth={1.7} />
                   <span className="underline underline-offset-4">Size Guide</span>
@@ -1294,10 +1291,10 @@ export function DetailView() {
                     aria-checked={isSelected}
                     data-testid={`size-option-${slug}`}
                     onClick={() => setSelectedSize(sizeLabel)}
-                    className={`py-3 rounded-lg font-mono text-[13px] font-medium border theme-transition cursor-pointer active:scale-[0.98] ${
+                    className={`py-3 rounded-lg font-sans text-[13.5px] font-medium tabular-nums border theme-transition transition-all duration-150 cursor-pointer active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                       isSelected
                         ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-[var(--accent)] shadow-xs'
-                        : 'bg-white/80 text-[#141414] border-black/15 hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]'
+                        : 'bg-white/80 text-[#141414] border-black/[0.08] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]'
                     }`}
                   >
                     {sizeLabel}
@@ -1314,7 +1311,7 @@ export function DetailView() {
               disabled={isAnimatingAdd}
               onClick={handleAddToBag}
               data-testid="detail-add-to-bag-btn"
-              className="w-full rounded-full py-4 px-6 text-[14px] font-medium tracking-[-0.01em] bg-[#141414] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)] text-white shadow-[0_12px_28px_rgba(17,17,17,0.18)] inline-flex items-center justify-center gap-2 theme-transition cursor-pointer active:scale-[0.98] disabled:cursor-wait"
+              className="w-full rounded-full py-4 px-6 font-sans text-[14.5px] font-semibold tracking-[-0.01em] bg-[#141414] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)] text-white shadow-[0_12px_28px_rgba(17,17,17,0.16)] inline-flex items-center justify-center gap-2 theme-transition transition-all duration-150 cursor-pointer active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:cursor-wait"
             >
               {addedFeedback ? (
                 <>
@@ -1331,14 +1328,14 @@ export function DetailView() {
               onClick={() => toggleWishlist(activeSku)}
               aria-pressed={isWishlisted}
               data-testid="detail-favourite-btn"
-              className="w-full rounded-full py-3.5 px-6 text-[14px] font-medium tracking-[-0.01em] bg-white/85 border border-black/20 hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] text-[#141414] inline-flex items-center justify-center gap-2 theme-transition cursor-pointer active:scale-[0.98]"
+              className="w-full rounded-full py-3.5 px-6 font-sans text-[14.5px] font-medium tracking-[-0.01em] bg-white/85 border border-black/[0.08] shadow-[0_4px_20px_-4px_rgba(0,0,0,0.06)] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] text-[#141414] inline-flex items-center justify-center gap-2 theme-transition transition-all duration-150 cursor-pointer active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
             >
               <span>{isWishlisted ? 'Favourited' : 'Favourite'}</span>
               <Heart
                 className={`w-4 h-4 transition-colors ${
                   isWishlisted
                     ? 'fill-[#ef4444] text-[#ef4444]'
-                    : 'text-[#111111]'
+                    : 'text-[#141414]'
                 }`}
                 strokeWidth={1.8}
               />
@@ -1346,33 +1343,42 @@ export function DetailView() {
           </div>
 
           {/* Editorial Description + 2 Nike-Style Bullet Highlights */}
-          <div className="pt-2 border-t border-black/[0.08] space-y-3.5">
-            <p className="text-[14px] leading-[1.65] text-[#333333]">
+          <div
+            className={`pt-2 border-t border-black/[0.08] space-y-3.5 transition-opacity duration-200 ${
+              isColorwayTransitioning ? 'opacity-80' : 'opacity-100'
+            }`}
+          >
+            <p className="font-sans text-[14px] leading-[1.6] text-black/65 max-w-[44ch] text-pretty">
               {sneaker.description}
             </p>
 
             <ul
               data-testid="detail-bullets"
-              className="space-y-1.5 text-[13px] text-[#111111]"
+              className="space-y-1.5 font-sans text-[13px] leading-snug text-[#141414]"
             >
               <li>• Colour Shown: {activeColorway.subtitle}</li>
-              <li>• Style: {activeSku}</li>
+              <li>
+                • Style:{' '}
+                <span className="font-mono-tech text-[12px] tabular-nums text-black/75">
+                  {activeSku}
+                </span>
+              </li>
             </ul>
           </div>
 
           {/* Pincode Delivery Checker */}
           <div
             data-testid="pincode-checker-box"
-            className="rounded-xl border border-black/[0.1] bg-[var(--bg-surface)] theme-transition p-4 space-y-3"
+            className="rounded-xl border border-black/[0.08] bg-[var(--bg-surface)] theme-transition p-4 space-y-3"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Truck className="w-4 h-4 text-[#111111]" strokeWidth={1.7} />
-                <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#111111] font-medium">
+                <Truck className="w-4 h-4 text-[#141414]" strokeWidth={1.7} />
+                <span className="font-sans text-[12px] font-semibold text-[#141414]">
                   Delivery &amp; Returns
                 </span>
               </div>
-              <span className="font-mono text-[10px] text-[#737373]">
+              <span className="font-sans text-[11px] font-medium text-black/55">
                 India Studio Dispatch
               </span>
             </div>
@@ -1394,12 +1400,12 @@ export function DetailView() {
                 placeholder="Enter Pincode"
                 aria-label="Enter 6-digit Indian pincode"
                 data-testid="pincode-input"
-                className="flex-1 min-w-0 rounded-lg bg-white/90 border border-black/15 focus:border-[var(--accent)] focus:outline-none px-3 py-2 font-mono text-[12.5px] text-[#141414] placeholder:text-[#999999] theme-transition"
+                className="flex-1 min-w-0 rounded-lg bg-white/90 border border-black/[0.08] focus:border-[var(--accent)] focus:outline-none px-3 py-2 font-sans text-[13px] tabular-nums text-[#141414] placeholder:text-black/40 theme-transition"
               />
               <button
                 type="submit"
                 data-testid="pincode-check-btn"
-                className="shrink-0 rounded-lg bg-[#141414] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)] text-white px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] theme-transition cursor-pointer"
+                className="shrink-0 rounded-lg bg-[#141414] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)] text-white px-4 py-2 font-sans text-[12px] font-semibold theme-transition transition-all duration-150 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer"
               >
                 Check
               </button>
@@ -1408,8 +1414,8 @@ export function DetailView() {
             {pincodeResult && (
               <div
                 data-testid="pincode-result"
-                className={`text-[12px] leading-relaxed ${
-                  pincodeResult.valid ? 'text-[#111111]' : 'text-[#b91c1c]'
+                className={`font-sans text-[12.5px] leading-snug ${
+                  pincodeResult.valid ? 'text-[#141414]' : 'text-[#b91c1c]'
                 }`}
               >
                 {pincodeResult.valid ? (
@@ -1420,35 +1426,37 @@ export function DetailView() {
                         strokeWidth={2.4}
                       />
                       <span>
-                        {pincodeResult.message} ({pincodeResult.pincode})
+                        {pincodeResult.message} (
+                        <span className="font-mono-tech text-[11.5px] tabular-nums">
+                          {pincodeResult.pincode}
+                        </span>
+                        )
                       </span>
                     </p>
-                    <p className="font-mono text-[11px] text-[#525252] pl-5">
+                    <p className="text-[12px] text-black/60 pl-5">
                       14-day return and size exchange
                     </p>
                   </div>
                 ) : (
-                  <p className="font-mono text-[11.5px]">
-                    {pincodeResult.message}
-                  </p>
+                  <p className="text-[12px]">{pincodeResult.message}</p>
                 )}
               </div>
             )}
           </div>
 
           {/* Collapsible Accordions: Specs & Care + Return & Exchange Policy */}
-          <div className="divide-y divide-black/[0.12] border-t border-b border-black/[0.12]">
+          <div className="divide-y divide-black/[0.08] border-t border-b border-black/[0.08]">
             <div>
               <button
                 type="button"
                 onClick={() => setIsSpecsOpen((prev) => !prev)}
                 aria-expanded={isSpecsOpen}
                 data-testid="specs-accordion-btn"
-                className="w-full flex items-center justify-between py-3.5 font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#111111] hover:opacity-75 transition-opacity cursor-pointer"
+                className="w-full flex items-center justify-between py-3.5 font-sans text-[13px] font-semibold text-[#141414] hover:opacity-75 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] rounded cursor-pointer"
               >
                 <span>Specs &amp; Care</span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform duration-300 ${
+                  className={`w-4 h-4 transition-transform duration-300 ${
                     isSpecsOpen ? 'rotate-180' : ''
                   }`}
                   strokeWidth={1.8}
@@ -1464,36 +1472,36 @@ export function DetailView() {
                 }`}
               >
                 <div className="overflow-hidden">
-                  <div className="grid grid-cols-2 border-t border-l border-black/[0.09] bg-[var(--bg-surface)] theme-transition">
-                    <div className="p-3 border-r border-b border-black/[0.09]">
-                      <span className="block font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#737373]">
+                  <div className="grid grid-cols-2 rounded-lg overflow-hidden border border-black/[0.08] bg-[var(--bg-surface)] theme-transition">
+                    <div className="p-3 border-r border-b border-black/[0.08]">
+                      <span className="block font-mono-tech text-[11px] uppercase tracking-[0.08em] text-black/55">
                         WEIGHT
                       </span>
-                      <span className="block text-[12px] font-medium text-[#111111] mt-1">
+                      <span className="block font-sans text-[13px] font-medium tabular-nums text-[#141414] mt-1">
                         {sneaker.specs.weight}
                       </span>
                     </div>
-                    <div className="p-3 border-r border-b border-black/[0.09]">
-                      <span className="block font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#737373]">
+                    <div className="p-3 border-b border-black/[0.08]">
+                      <span className="block font-mono-tech text-[11px] uppercase tracking-[0.08em] text-black/55">
                         HEEL DROP
                       </span>
-                      <span className="block text-[12px] font-medium text-[#111111] mt-1">
+                      <span className="block font-sans text-[13px] font-medium tabular-nums text-[#141414] mt-1">
                         {sneaker.specs.drop}
                       </span>
                     </div>
-                    <div className="p-3 border-r border-b border-black/[0.09]">
-                      <span className="block font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#737373]">
+                    <div className="p-3 border-r border-black/[0.08]">
+                      <span className="block font-mono-tech text-[11px] uppercase tracking-[0.08em] text-black/55">
                         MIDSOLE
                       </span>
-                      <span className="block text-[12px] font-medium text-[#111111] mt-1">
+                      <span className="block font-sans text-[13px] font-medium text-[#141414] mt-1">
                         {sneaker.specs.sole}
                       </span>
                     </div>
-                    <div className="p-3 border-r border-b border-black/[0.09]">
-                      <span className="block font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#737373]">
+                    <div className="p-3">
+                      <span className="block font-mono-tech text-[11px] uppercase tracking-[0.08em] text-black/55">
                         CARE
                       </span>
-                      <span className="block text-[12px] font-medium text-[#111111] mt-1">
+                      <span className="block font-sans text-[13px] font-medium text-[#141414] mt-1">
                         {sneaker.specs.care}
                       </span>
                     </div>
@@ -1508,11 +1516,11 @@ export function DetailView() {
                 onClick={() => setIsReturnsOpen((prev) => !prev)}
                 aria-expanded={isReturnsOpen}
                 data-testid="returns-accordion-btn"
-                className="w-full flex items-center justify-between py-3.5 font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#111111] hover:opacity-75 transition-opacity cursor-pointer"
+                className="w-full flex items-center justify-between py-3.5 font-sans text-[13px] font-semibold text-[#141414] hover:opacity-75 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] rounded cursor-pointer"
               >
                 <span>Return &amp; Exchange Policy</span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform duration-300 ${
+                  className={`w-4 h-4 transition-transform duration-300 ${
                     isReturnsOpen ? 'rotate-180' : ''
                   }`}
                   strokeWidth={1.8}
@@ -1528,13 +1536,13 @@ export function DetailView() {
                 }`}
               >
                 <div className="overflow-hidden">
-                  <div className="rounded-lg bg-[var(--bg-surface)] theme-transition p-3.5 space-y-2 text-[12px] leading-relaxed text-[#444444]">
+                  <div className="rounded-lg bg-[var(--bg-surface)] theme-transition border border-black/[0.06] p-3.5 space-y-2 font-sans text-[13px] leading-relaxed text-black/70 text-pretty">
                     <p>
                       Enjoy complimentary 14-day return and size exchange on all
-                      unworn studio pairs returned in their original Shoelada box
+                      unworn studio pairs returned in their original शू box
                       with shoebox certificate intact.
                     </p>
-                    <p className="font-mono text-[10.5px] text-[#737373]">
+                    <p className="text-[12px] text-black/55">
                       Doorstep reverse pickup scheduled within 24 hours across
                       serviceable Indian pincodes.
                     </p>
@@ -1555,7 +1563,7 @@ export function DetailView() {
           >
             <div
               data-testid="hover-zoom-flyout"
-              className="sticky top-24 w-full h-[calc(100vh-7.5rem)] bg-[var(--bg-surface)] theme-transition rounded-xl border border-black/10 shadow-xl overflow-hidden"
+              className="sticky top-24 w-full h-[calc(100vh-7.5rem)] bg-[var(--bg-surface)] theme-transition rounded-xl border border-black/[0.08] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.18)] overflow-hidden"
             >
               <div
                 data-testid="hover-zoom-flyout-content"
@@ -1598,7 +1606,7 @@ export function DetailView() {
 
               <div
                 data-testid="loupe-badge"
-                className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-white/90 backdrop-blur-xs border border-black/[0.07] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-[#555555] shadow-xs"
+                className="pointer-events-none absolute bottom-3.5 left-3.5 rounded-full bg-white/75 backdrop-blur-md border border-black/[0.08] px-3.5 py-1.5 font-mono-tech text-[11px] font-medium uppercase tracking-[0.06em] text-[#141414] shadow-[0_4px_20px_-4px_rgba(0,0,0,0.08)]"
               >
                 2.5× STUDIO LOUPE · {activeView.shortLabel}
               </div>
@@ -1607,23 +1615,23 @@ export function DetailView() {
         </aside>
       </div>
 
-      {/* Phase 4: "More From Shoelada" Related Sneakers Shelf */}
+      {/* Phase 4: "More From शू" Related Sneakers Shelf */}
       <section
-        aria-label="More From Shoelada"
+        aria-label="More From शू"
         data-testid="more-from-shoelada"
-        className="max-w-[1280px] mx-auto px-6 mt-16 border-t border-black/10 pt-10 pb-16"
+        className="max-w-[1280px] mx-auto px-6 mt-16 border-t border-black/[0.08] pt-10 pb-16"
       >
         <div className="flex items-end justify-between gap-4 mb-7">
           <div>
-            <span className="block font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#737373] mb-1">
+            <span className="block font-sans text-[12px] font-medium text-black/55 tabular-nums mb-1">
               Studio Archive · {relatedSneakers.length} Silhouettes
             </span>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[#111111]">
-              More From Shoelada
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-[#141414] text-balance">
+              More From शू
             </h2>
           </div>
 
-          <span className="hidden sm:inline-block font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#737373]">
+          <span className="hidden sm:inline-block font-sans text-[12px] font-medium text-black/55">
             Select to inspect
           </span>
         </div>
@@ -1654,7 +1662,7 @@ export function DetailView() {
                     }}
                     aria-label={`View ${item.name} product details`}
                     data-testid={`related-select-${item.id}`}
-                    className="w-full h-full p-6 flex items-center justify-center cursor-pointer text-left"
+                    className="w-full h-full p-6 flex items-center justify-center cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                   >
                     <img
                       src={item.image}
@@ -1672,7 +1680,7 @@ export function DetailView() {
 
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-3.5 left-3.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]"
+                    className="pointer-events-none absolute top-3.5 left-3.5 font-mono-tech text-[11px] uppercase tracking-[0.08em] text-black/50 tabular-nums"
                   >
                     {item.id}
                   </span>
@@ -1690,13 +1698,13 @@ export function DetailView() {
                         : `Save ${item.name} to wishlist`
                     }
                     data-testid={`related-heart-${item.id}`}
-                    className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white/95 hover:bg-white border border-black/10 shadow-xs flex items-center justify-center transition-all cursor-pointer active:scale-90"
+                    className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white/95 hover:bg-white border border-black/[0.08] shadow-[0_4px_20px_-4px_rgba(0,0,0,0.08)] flex items-center justify-center transition-all duration-150 cursor-pointer active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                   >
                     <Heart
                       className={`w-4 h-4 transition-colors ${
                         isItemWishlisted
                           ? 'fill-[#ef4444] text-[#ef4444]'
-                          : 'text-[#111111]'
+                          : 'text-[#141414]'
                       }`}
                       strokeWidth={1.8}
                     />
@@ -1709,17 +1717,17 @@ export function DetailView() {
                     e.stopPropagation();
                     handleSelectRelated(targetIndex);
                   }}
-                  className="mt-3 text-left space-y-0.5 cursor-pointer"
+                  className="mt-3 text-left space-y-0.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] rounded"
                 >
                   <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="font-display text-[16px] font-semibold tracking-[-0.02em] text-[#111111] group-hover:underline underline-offset-4">
+                    <h3 className="font-display text-[16px] font-semibold tracking-[-0.02em] text-[#141414] group-hover:underline underline-offset-4">
                       {item.name}
                     </h3>
-                    <span className="font-mono text-[14px] font-medium tabular-nums text-[#111111] shrink-0">
+                    <span className="font-display text-[15px] font-semibold tabular-nums text-[#141414] shrink-0">
                       {formatINR(item.price)}
                     </span>
                   </div>
-                  <p className="text-[12.5px] text-[#737373]">
+                  <p className="font-sans text-[13px] text-black/60">
                     {CATEGORY_SUBTITLES[item.category]}
                   </p>
                 </button>

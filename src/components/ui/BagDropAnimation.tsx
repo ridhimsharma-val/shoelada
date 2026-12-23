@@ -316,44 +316,20 @@ export function BagDropAnimation({
               <span className="w-[5px] sm:w-[6px] h-[5px] sm:h-[6px] rounded-full bg-[#0b0b0b] ring-1 ring-white/20" />
             </div>
 
-            {/* Centered White SHOELADA Emblem + Wordmark */}
+            {/* Centered White शू Emblem */}
             <div className="relative z-10 flex flex-col items-center">
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 22 22"
-                fill="none"
-                aria-hidden="true"
-                className="mb-1.5 sm:mb-2 w-5 h-5 sm:w-6 sm:h-6"
-              >
-                <defs>
-                  <mask id="bag-shoelada-mark">
-                    <circle cx="11" cy="11" r="10" fill="white" />
-                    <path
-                      d="M4.5 13.5 L11.5 6.5 L14.2 6.5 L7.2 13.5 Z"
-                      fill="black"
-                    />
-                    <path
-                      d="M9.8 15.2 L16.2 8.8 L17.6 10.2 L12.6 15.2 Z"
-                      fill="black"
-                    />
-                  </mask>
-                </defs>
-                <circle
-                  cx="11"
-                  cy="11"
-                  r="10"
-                  fill="#ffffff"
-                  mask="url(#bag-shoelada-mark)"
-                />
-              </svg>
-              <span className="font-display font-extrabold uppercase tracking-[0.24em] pl-[0.24em] text-[11px] sm:text-[13px] text-white leading-none">
-                SHOELADA
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border border-white/25 bg-white/10 flex items-center justify-center mb-1.5 sm:mb-2">
+                <span className="font-hindi text-[20px] sm:text-[24px] font-extrabold leading-[1.3] pt-[1px] pb-[2px] text-white">
+                  शू
+                </span>
+              </div>
+              <span className="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-white/55">
+                Studio Archive
               </span>
             </div>
 
-            <span className="relative z-10 font-mono text-[7px] sm:text-[8px] uppercase tracking-[0.22em] text-white/40">
-              STUDIO ARCHIVE
+            <span className="relative z-10 font-mono-tech text-[9px] uppercase tracking-[0.18em] text-white/40">
+              Edition
             </span>
           </div>
 

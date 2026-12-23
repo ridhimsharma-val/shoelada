@@ -177,28 +177,28 @@ export function SizeGuideModal({
       ref={backdropRef}
       role="dialog"
       aria-modal="true"
-      aria-label={`Size Guide for Shoelada ${sneakerName}`}
+      aria-label={`Size Guide for शू · ${sneakerName}`}
       data-testid="size-guide-modal"
       onClick={onClose}
-      className="fixed inset-0 z-[80] bg-black/45 flex items-center justify-center p-4"
+      className="fixed inset-0 z-[80] bg-black/45 backdrop-blur-xs flex items-center justify-center p-4"
     >
       <div
         ref={cardRef}
         data-testid="size-guide-card"
         onClick={(e) => e.stopPropagation()}
-        className="max-w-4xl w-[92vw] max-h-[90vh] overflow-y-auto bg-white rounded-2xl shadow-2xl p-6 md:p-8"
+        className="max-w-4xl w-[92vw] max-h-[90vh] overflow-y-auto bg-white rounded-2xl border border-black/[0.08] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.25)] p-6 md:p-8"
       >
         {/* Top Row: Heading, Active Sneaker Subtitle & Close Button */}
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-medium tracking-tight text-[#111111]">
+            <h2 className="font-display text-2xl font-bold tracking-[-0.025em] text-[#141414] text-balance">
               Size Guide
             </h2>
             <p
               data-testid="size-guide-sneaker-name"
-              className="text-sm text-neutral-500 mt-1"
+              className="font-sans text-sm text-black/60 mt-1"
             >
-              Shoelada {sneakerName}
+              शू · {sneakerName}
             </p>
           </div>
 
@@ -207,7 +207,7 @@ export function SizeGuideModal({
             onClick={onClose}
             aria-label="Close Size Guide"
             data-testid="close-size-guide-btn"
-            className="w-9 h-9 rounded-full hover:bg-neutral-100 flex items-center justify-center text-[#111111] transition-colors cursor-pointer shrink-0"
+            className="w-9 h-9 rounded-full hover:bg-neutral-100 active:scale-[0.985] flex items-center justify-center text-[#141414] transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" strokeWidth={1.75} />
           </button>
@@ -215,7 +215,7 @@ export function SizeGuideModal({
 
         {/* Sub-Row: Physical Dimensions Caption & in | cm Segmented Pill Toggle */}
         <div className="mt-6 mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <p className="text-sm text-[#111111]">
+          <p className="font-sans text-sm text-[#141414] text-pretty">
             Below are product&apos;s physical dimensions
           </p>
 
@@ -223,7 +223,7 @@ export function SizeGuideModal({
             role="group"
             aria-label="Foot length unit"
             data-testid="size-guide-unit-toggle"
-            className="bg-neutral-100 rounded-full p-0.5 flex items-center self-start sm:self-auto"
+            className="bg-neutral-100 rounded-full p-0.5 border border-black/[0.06] flex items-center self-start sm:self-auto"
           >
             {(['in', 'cm'] as LengthUnit[]).map((unit) => {
               const isActive = lengthUnit === unit;
@@ -234,10 +234,10 @@ export function SizeGuideModal({
                   onClick={() => setLengthUnit(unit)}
                   aria-pressed={isActive}
                   data-testid={`size-guide-unit-${unit}`}
-                  className={`rounded-full px-5 py-1.5 text-sm theme-transition cursor-pointer ${
+                  className={`rounded-full px-5 py-1.5 font-sans text-sm theme-transition transition-all duration-150 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer ${
                     isActive
-                      ? 'bg-white border border-[var(--accent)] font-medium text-[var(--accent)]'
-                      : 'border border-transparent text-neutral-600 hover:text-[#111111]'
+                      ? 'bg-white border border-[var(--accent)] font-medium text-[var(--accent)] shadow-xs'
+                      : 'border border-transparent text-neutral-600 hover:text-[#141414]'
                   }`}
                 >
                   {unit}
@@ -248,26 +248,26 @@ export function SizeGuideModal({
         </div>
 
         {/* Physical Dimensions Table */}
-        <div className="overflow-x-auto rounded-lg">
+        <div className="overflow-x-auto rounded-xl border border-black/[0.08]">
           <table
             data-testid="size-guide-table"
-            className="w-full border-collapse border border-neutral-200/80 text-sm text-left"
+            className="w-full border-collapse text-sm text-left"
           >
             <thead>
               <tr>
-                <th className="py-3.5 px-4 border border-neutral-200/80 bg-white font-medium text-[#111111] whitespace-nowrap">
+                <th className="py-3.5 px-4 border-b border-r border-black/[0.08] bg-white font-display font-semibold text-[13px] text-[#141414] whitespace-nowrap">
                   Size
                 </th>
-                <th className="py-3.5 px-4 border border-neutral-200/80 bg-neutral-50/70 font-medium text-[#111111] whitespace-nowrap">
+                <th className="py-3.5 px-4 border-b border-r border-black/[0.08] bg-neutral-50/70 font-display font-semibold text-[13px] text-[#141414] whitespace-nowrap">
                   Product Foot Length
                 </th>
-                <th className="py-3.5 px-4 border border-neutral-200/80 bg-white font-medium text-[#111111] whitespace-nowrap">
+                <th className="py-3.5 px-4 border-b border-r border-black/[0.08] bg-white font-display font-semibold text-[13px] text-[#141414] whitespace-nowrap">
                   Product US Size
                 </th>
-                <th className="py-3.5 px-4 border border-neutral-200/80 bg-neutral-50/70 font-medium text-[#111111] whitespace-nowrap">
+                <th className="py-3.5 px-4 border-b border-r border-black/[0.08] bg-neutral-50/70 font-display font-semibold text-[13px] text-[#141414] whitespace-nowrap">
                   Product EU Size
                 </th>
-                <th className="py-3.5 px-4 border border-neutral-200/80 bg-white font-medium text-[#111111] whitespace-nowrap">
+                <th className="py-3.5 px-4 border-b border-black/[0.08] bg-white font-display font-semibold text-[13px] text-[#141414] whitespace-nowrap">
                   Product CM/JP
                 </th>
               </tr>
@@ -300,10 +300,10 @@ export function SizeGuideModal({
                     }}
                     data-testid={`size-guide-row-${row.uk.toLowerCase().replace(/\s+/g, '-')}`}
                     aria-selected={isSelected}
-                    className="group cursor-pointer text-[#111111] transition-colors"
+                    className="group cursor-pointer text-[#141414] transition-colors"
                   >
                     <td
-                      className={`py-3.5 px-4 border border-neutral-200/80 font-medium whitespace-nowrap theme-transition ${
+                      className={`py-3.5 px-4 border-t border-r border-black/[0.08] font-display font-semibold text-[13.5px] whitespace-nowrap theme-transition ${
                         isSelected
                           ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
                           : 'bg-white group-hover:bg-[var(--accent-soft)]'
@@ -320,7 +320,7 @@ export function SizeGuideModal({
                       </span>
                     </td>
                     <td
-                      className={`py-3.5 px-4 border border-neutral-200/80 whitespace-nowrap theme-transition ${
+                      className={`py-3.5 px-4 border-t border-r border-black/[0.08] font-sans text-[13.5px] tabular-nums whitespace-nowrap theme-transition ${
                         isSelected
                           ? 'bg-[var(--accent-soft)]'
                           : 'bg-neutral-50/70 group-hover:bg-[var(--accent-soft)]'
@@ -329,7 +329,7 @@ export function SizeGuideModal({
                       {footLengthText}
                     </td>
                     <td
-                      className={`py-3.5 px-4 border border-neutral-200/80 whitespace-nowrap theme-transition ${
+                      className={`py-3.5 px-4 border-t border-r border-black/[0.08] font-sans text-[13.5px] tabular-nums whitespace-nowrap theme-transition ${
                         isSelected
                           ? 'bg-[var(--accent-soft)]'
                           : 'bg-white group-hover:bg-[var(--accent-soft)]'
@@ -338,7 +338,7 @@ export function SizeGuideModal({
                       {row.usSize}
                     </td>
                     <td
-                      className={`py-3.5 px-4 border border-neutral-200/80 whitespace-nowrap theme-transition ${
+                      className={`py-3.5 px-4 border-t border-r border-black/[0.08] font-sans text-[13.5px] tabular-nums whitespace-nowrap theme-transition ${
                         isSelected
                           ? 'bg-[var(--accent-soft)]'
                           : 'bg-neutral-50/70 group-hover:bg-[var(--accent-soft)]'
@@ -347,7 +347,7 @@ export function SizeGuideModal({
                       {row.euSize}
                     </td>
                     <td
-                      className={`py-3.5 px-4 border border-neutral-200/80 whitespace-nowrap theme-transition ${
+                      className={`py-3.5 px-4 border-t border-black/[0.08] font-sans text-[13.5px] tabular-nums whitespace-nowrap theme-transition ${
                         isSelected
                           ? 'bg-[var(--accent-soft)]'
                           : 'bg-white group-hover:bg-[var(--accent-soft)]'
